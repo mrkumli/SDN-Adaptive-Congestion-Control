@@ -70,7 +70,7 @@ function HostRow({ id, name, role, value, carried, metered, max, step, onChange 
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between text-xs">
         <span className="text-zinc-200"><span className="font-medium">{name}</span> <span className="text-zinc-500">{role}</span></span>
-        <span className="font-mono text-zinc-400">carried {carried.toFixed(1)} Mbps</span>
+        <span className="font-mono text-zinc-400">next reading: {carried.toFixed(1)} Mbps</span>
       </div>
       <Slider id={id} label={`${name} offered demand`} value={value} min={0} max={max} step={step} unit=" Mbps" onChange={onChange} />
       <div className="relative h-2 rounded bg-zinc-800" aria-hidden="true">
@@ -121,7 +121,7 @@ function checks(s) {
   const m = c.off ? Math.max(c.off.h1, c.off.h3) : null, lim = (PINNED * LIMIT).toFixed(1), all = c.low && !c.pinned && c.cdOk
   return [
     { ok: c.low, text: `Utilization ${p}% ${c.low ? 'is below' : 'is not below'} ${s.low}%` },
-    { ok: !c.pinned, text: m === null ? 'Guard: offered load unknown, counted as pinned' : c.pinned ? `Guard: a bulk host offers ${m.toFixed(1)} Mbps > ${lim}` : `Guard clear: busiest bulk host offers ${m.toFixed(1)} Mbps ≤ ${lim}` },
+    { ok: !c.pinned, text: m === null ? 'Guard: offered load unknown, counted as pinned' : c.pinned ? `Guard: simulated offered load of ${m.toFixed(1)} Mbps > ${lim}` : `Guard Clear: simulated offered load of ${m.toFixed(1)} Mbps ≤ ${lim}` },
     { ok: c.cdOk, text: c.cdOk ? 'Cooldown elapsed' : `Cooldown: ${c.cdLeft} s left` },
     { ok: null, text: all ? `lo ${c.loBefore} → ${c.lo} of ${N_LOW}` : `lo ${c.loBefore} → 0${c.loBefore ? ' (reset: a condition failed)' : ''}` },
   ]
@@ -143,11 +143,15 @@ export default function Task2() {
   const guardBad = restricted && (offMax === null || offMax > PINNED * LIMIT)
   const guard = !restricted ? 'Only used while RESTRICTED'
     : offMax === null ? 'Offered load unknown, counted as pinned'
-    : guardBad ? `PINNED: busiest bulk host offers ${offMax.toFixed(1)} Mbps > ${lim}`
-    : `Clear: busiest bulk host offers ${offMax.toFixed(1)} Mbps ≤ ${lim}`
+    : guardBad ? `PINNED: simulated offered load of ${offMax.toFixed(1)} Mbps > ${lim}`
+    : `Clear: simulated offered load of ${offMax.toFixed(1)} Mbps ≤ ${lim}`
   const set = (host) => (value) => dispatch({ type: 'demand', host, value })
   const activeStage = ACTIVE[sim.phase], list = checks(sim)
   const u = sim.util == null ? '–' : `${Math.round(sim.util * 100)}%`
+  // sim.chk holds the counters from just before the controller reset them, so 3/3 and 5/5 stay visible for that one reading.
+  const justRestricted = sim.ev === 'RESTRICT_APPLIED', justRestored = sim.ev === 'RESTORE_APPLIED'
+  const shownHi = justRestricted ? sim.chk.hi : sim.hi, shownLo = justRestored ? sim.chk.lo : sim.lo
+  const cdElapsed = started ? Math.min(COOLDOWN, sim.t - sim.tState) : COOLDOWN
 
   return (
     <div className="space-y-6">
@@ -185,9 +189,10 @@ export default function Task2() {
 
       {sim.ev && (
         <div role="status" className="animate-pulse rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm text-amber-200">
+          <span className="font-mono font-semibold">{sim.ev}</span>{' · '}
           {sim.ev === 'RESTRICT_APPLIED'
-            ? 'ACTION: ONOS meters and flows installed. h1 and h3 are capped at 3 Mbps each; h2 is untouched.'
-            : 'ACTION: ONOS flows and meters deleted. Normal forwarding restored; no host is restricted.'}
+            ? `${N_HIGH}/${N_HIGH} high readings. ONOS meters and flows would be installed: h1 and h3 capped at 3 Mbps each, h2 untouched.`
+            : `${N_LOW}/${N_LOW} qualifying low readings. ONOS flows and meters would be deleted: normal forwarding restored.`}
         </div>
       )}
 
@@ -212,22 +217,29 @@ export default function Task2() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-md border border-zinc-800 p-3">
-              <p className="text-xs text-zinc-500">Utilization (last reading)</p>
+              <p className="text-xs text-zinc-500">Simulated utilization (last reading)</p>
               <p className="mt-1 font-mono text-lg text-zinc-100">{u}</p>
               <p className="text-[11px] text-zinc-500">{restricted ? `Recovery needs below ${sim.low}%` : `Restriction needs above ${sim.high}%`}</p>
             </div>
             <div className="rounded-md border border-zinc-800 p-3">
-              <div className="flex justify-between text-xs"><span className="text-zinc-500">Cooldown ({COOLDOWN} s)</span>
-                <span className="font-mono text-zinc-400">{!started ? 'none yet' : cdLeft > 0 ? `${cdLeft.toFixed(0)} s left` : 'elapsed'}</span></div>
-              <div className="mt-2 h-1.5 rounded bg-zinc-800"><div className="h-full rounded bg-zinc-400 transition-all" style={{ width: `${started ? (cdLeft / COOLDOWN) * 100 : 0}%` }} /></div>
+              <div className="flex justify-between text-xs"><span className="text-zinc-500">Cooldown ({COOLDOWN} s since last change)</span>
+                <span className="font-mono text-zinc-400">{!started ? 'not active (startup)' : cdLeft > 0 ? `${cdLeft.toFixed(0)} s left` : 'elapsed'}</span></div>
+              <div className="mt-2 h-1.5 rounded bg-zinc-800" role="progressbar" aria-label="Cooldown elapsed" aria-valuemin={0} aria-valuemax={COOLDOWN} aria-valuenow={cdElapsed}>
+                <div className={`h-full rounded transition-all ${cdLeft > 0 ? 'bg-zinc-400' : 'bg-emerald-400'}`} style={{ width: `${(cdElapsed / COOLDOWN) * 100}%` }} /></div>
+              <p className="mt-1 font-mono text-[11px] text-zinc-500">{started ? `${cdElapsed.toFixed(0)} / ${COOLDOWN} s elapsed` : 'No earlier state change, so nothing is delayed'}</p>
             </div>
             <div className="rounded-md border border-zinc-800 p-3">
               <p className="text-xs text-zinc-500">Recovery guard (offered load)</p>
               <p className={`mt-1 text-xs ${restricted ? (guardBad ? 'text-red-300' : 'text-emerald-300') : 'text-zinc-500'}`}>{guard}</p>
             </div>
             <div className="space-y-2 rounded-md border border-zinc-800 p-3">
-              <Pips label="Detect (hi)" n={sim.hi} total={N_HIGH} on={!restricted} color="bg-amber-400" />
-              <Pips label="Low (lo)" n={sim.lo} total={N_LOW} on={restricted} color="bg-emerald-400" />
+              <Pips label="Detect (hi)" n={shownHi} total={N_HIGH} on={!restricted || justRestricted} color="bg-amber-400" />
+              <Pips label="Low (lo)" n={shownLo} total={N_LOW} on={restricted || justRestored} color="bg-emerald-400" />
+              {(justRestricted || justRestored) && (
+                <p className="text-[11px] text-amber-200">
+                  {justRestricted ? `hi reached ${N_HIGH}/${N_HIGH}` : `lo reached ${N_LOW}/${N_LOW}`}: {sim.ev}. The controller then resets the counter to 0 and restarts the cooldown.
+                </p>
+              )}
             </div>
           </div>
           <div className="border-t border-zinc-800 pt-3">
@@ -274,9 +286,9 @@ export default function Task2() {
             <div><dt className="text-xs text-zinc-500">Why</dt><dd className="mt-0.5 text-zinc-300">{ex.why}</dd></div>
           </dl>
           <dl className="space-y-3 text-sm">
-            <div><dt className="text-xs text-zinc-500">Python function</dt><dd className="mt-0.5 font-mono text-[13px] text-zinc-200">{ex.fn}</dd></div>
-            <div><dt className="text-xs text-zinc-500">ONOS REST request</dt><dd className="mt-0.5 break-all font-mono text-[13px] text-zinc-200">{ex.rest}</dd></div>
-            <div><dt className="text-xs text-zinc-500">OpenFlow mechanism</dt><dd className="mt-0.5 text-zinc-300">{ex.of}</dd></div>
+            <div><dt className="text-xs text-zinc-500">Real controller: Python function</dt><dd className="mt-0.5 font-mono text-[13px] text-zinc-200">{ex.fn}</dd></div>
+            <div><dt className="text-xs text-zinc-500">Real controller: ONOS REST request</dt><dd className="mt-0.5 break-all font-mono text-[13px] text-zinc-200">{ex.rest}</dd></div>
+            <div><dt className="text-xs text-zinc-500">Real controller: OpenFlow mechanism</dt><dd className="mt-0.5 text-zinc-300">{ex.of}</dd></div>
           </dl>
         </div>
         <pre className="mt-4 overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950 py-2 font-mono text-[12.5px] leading-6">
