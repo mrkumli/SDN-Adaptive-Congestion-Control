@@ -332,3 +332,29 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 - The planning PDF's "9,000 satellites" claim and its LEO survey are unverified. LEO is excluded.
 
 **Open decisions:** keep the old topology (recommended), access link speed (10 Mbps recommended), queue size, forwarding ownership, and the deadline.
+
+## 17. Session handoff (2026-11-30): start here
+
+**Done and verified:**
+- Audit.
+- Step 1: append-only logs, no-overwrite runs, per-run log slices.
+- Step 2: REST timeouts, rollback and retry. Mock-tested, plus a live normal-path check.
+- Live ONOS check: meters reach ADDED ≤ 1.28 s; 2 s polling confirmed.
+- Parts 2–3 analysis: `docs/`.
+- Phase 0a: `results/final/`, 15/15 valid.
+
+**Next: Phase 0b.** A de-risking spike, using scratch scripts only and no repo code changes. Via ONOS REST on a minimal 2-leaf / 2-spine Mininet test fabric, test:
+1. A SELECT group with 2 buckets is created through `POST /onos/v1/groups/{deviceId}`, and different TCP flows (different `--cport`) take different buckets.
+2. A single flow with METER + GROUP instructions is accepted and enforced.
+3. OVS bucket `watch_port` liveness: whether a select group skips the bucket of a downed link.
+4. What happens to REST-installed flows, groups and meters after an ONOS stop/start (`allowExtraneousRules=false`).
+
+Record each result in `docs/PARTS_2_3_ANALYSIS.md` §7 and REFERENCES D3.
+
+**Open user decisions** (needed before Phase 1): keep the old topology, access link speed 10 vs 100 Mbps, `max_queue_size`, whether our app owns forwarding (`fwd` off + static ARP), and the deadline.
+
+**User rules:**
+- Never run git or GitHub write operations; give the user the commands instead.
+- No `sudo`: the user runs Mininet and sudo commands.
+- Don't start or stop ONOS without asking.
+- Be concise. End each phase with: done / files / verified / unresolved / next.
