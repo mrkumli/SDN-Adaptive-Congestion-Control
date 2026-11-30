@@ -174,7 +174,12 @@ There is no requirements.txt. The Python dependencies are `requests` and `matplo
 
 ONOS needs `JAVA_TOOL_OPTIONS="-Djdk.util.zip.disableZip64ExtraFieldValidation=true"`.
 
-The earlier "ONOS empty host list" issue was not re-checked (ONOS is down). The control loop does not depend on the ONOS host list (it uses fixed IPs and ports), but `fwd` does need hosts to be learned, which the pingAll warm-up handles.
+**Live check (2026-11-30):**
+- 3 devices on OF_13, 2 inter-switch links (4 unidirectional), and all 5 hosts discovered. The earlier empty-host-list issue is **not present**.
+- The apps `openflow`, `hostprovider`, `lldpprovider` and `fwd` are ACTIVE.
+- Live cfg confirms `portStatsPollFrequency=2`, `flowPollFrequency=2` and `adaptiveFlowSampling=false`.
+
+Earlier note on the empty host list: The control loop does not depend on the ONOS host list (it uses fixed IPs and ports), but `fwd` does need hosts to be learned, which the pingAll warm-up handles.
 
 ## 11. Implementation status
 
@@ -183,10 +188,10 @@ The earlier "ONOS empty host list" issue was not re-checked (ONOS is down). The 
 | Topology, ONOS connection, OF1.3 | Implemented. Verified historically; the logs show the switches working. Not re-run in this audit. |
 | Monitoring / utilization | Implemented and verified by the logs (~70% restricted ≈ 2×3 + 1 Mbps; ~98% congested) |
 | Detection (80% × 3) | Implemented and verified (logs) |
-| Meter restriction | Implemented and verified indirectly: bulk receiver throughput ≈ 2.9 Mbps, utilization ~70%. Meter state on the switch was never checked (no `ovs-ofctl dump-meters` evidence). |
+| Meter restriction | Verified. Live 2026-11-30: `restrict()` returns in ~574 ms; both meters and all 4 flows reach ONOS state ADDED within 1.28 s (an upper bound, since ONOS confirms ADDED on its 2 s stats poll); `restore()` returns to 0 flows / 0 meters. Effect seen in the data: bulk ≈ 2.9 Mbps, utilization ~70%. |
 | Recovery (50% × 5, cooldown) | Implemented and verified (logs) |
 | Offered-load guard | Implemented, **not exercised** by any recorded experiment |
-| ONOS/REST failure handling | Implemented in step 2 (timeouts, rollback, retry). Verified with mocks only. |
+| ONOS/REST failure handling | Implemented in step 2 (timeouts, rollback, retry). The failure paths are verified with mocks. The normal path is verified live: startup cleanup, 2.03 s sampling, clean Ctrl-C exit. |
 | Experiments B/C ×3 | Done. Raw data present. |
 | Scenario A | 1 old-format run only |
 | Scenario D | Only as the post window plus recovery timing |
