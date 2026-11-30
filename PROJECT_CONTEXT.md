@@ -336,7 +336,13 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 - Goteti's multipath was a custom Intent app.
 - The planning PDF's "9,000 satellites" claim and its LEO survey are unverified. LEO is excluded.
 
-**Open decisions:** keep the old topology (recommended), access link speed (10 Mbps recommended), queue size, forwarding ownership, and the deadline.
+**Decisions (user, 2026-11-30):**
+- Keep the old topology as Part 1; the fabric is added as new files.
+- Access links 10 Mbps (1:1).
+- `max_queue_size=100`.
+- Our app owns forwarding from Phase 2: `fwd` off, static ARP.
+- Deadline **< 1 week**, so a reduced roadmap:
+  1 → 2 (5 collision trials) → 4 (controller bucket pruning only) → 5 → 3 (S1 only, if time) → 6 (S2, S3, B7b, + S1; 3 runs each) → 7 (docs; dashboard only if time).
 
 ## 17. Session handoff (2026-11-30): start here
 
@@ -354,11 +360,14 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - (3) No `watch_port` via REST, so failover is controller-driven.
   - (4) Flows purged after an ONOS restart; group and meter orphaned.
 
-Leftover after the spike: ONOS still lists group 4097 on the offline device `of:0000000000000201` as PENDING_DELETE. This is because cleanup ran after the restart, and the switch then went away. If Phase 1 reuses that DPID, ONOS may apply this delete on reconnect. So use different group ids, or check `/groups` first.
+- Phase 1 fabric (2026-11-30): `topology/fabric_config.py` (single source of truth) and `topology/fabric.py` (CLI, or `--check`, or `--static-arp`). **PASS**, `results/phase1/check_20261130_230125.json`:
+  - 6/6 devices; exactly the 16 expected directed links (3.1 s after start);
+  - `pingall` 0% loss; 56/56 pairs 3/3; **0 duplicate replies** under `fwd`;
+  - 8/8 hosts at the right leaf/port;
+  - RTT 4.2–17.8 ms; `fwd` installed 138 flows.
+  - The leftover spike group 4097 is gone (ONOS lists no groups).
 
-**Next: Phase 1 (fabric)**, once the open decisions below are made. Optional before it: a short retest of a FAILOVER group (`watchPort` + `watchGroup`) and of `fwd` duplicates on the looped fabric (seen in the 0b T3b fallback).
-
-**Open user decisions** (needed before Phase 1): keep the old topology, access link speed 10 vs 100 Mbps, `max_queue_size`, whether our app owns forwarding (`fwd` off + static ARP), and the deadline.
+**Next: Phase 2** (proactive ECMP + per-uplink telemetry): `app/fabric_ctl.py` and `app/telemetry.py`, with `fwd` off, `--static-arp`, per-leaf SELECT groups (ids from `GROUP_ID_BASE`), and idempotent startup cleanup and re-install (spike T4). Deactivating `fwd` is an ONOS app change, so ask first.
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

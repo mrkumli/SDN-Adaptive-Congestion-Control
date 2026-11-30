@@ -318,7 +318,7 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 **Caveats:**
 - **T3a, 8/8 failures:** iperf3 opens a control connection and a data connection, and each is hashed separately. A test therefore succeeds only if both land on the live bucket (probability ≈ 1/4 per test). So 8/8 failures is the expected outcome with no liveness. It can't show *which* flows hit the dead bucket. The conclusion (no automatic failover) does not depend on this.
 - **REST semantics:** a flow that references a group that doesn't exist is accepted by REST (200) and silently never installed. Our app must check the group state is ADDED before pointing flows at it.
-- **Duplicates under `fwd`:** the duplicates seen in T3b (`fwd` on a looped fabric) contradict our [D1] reading that `fwd` is loop-safe. Re-check this in Phase 1's `fwd` pingall before relying on `fwd` as baseline E0.
+- **Duplicates under `fwd`:** the duplicates seen in T3b (`fwd` on a looped fabric) contradict our [D1] reading that `fwd` is loop-safe. **Phase 1 re-check (normal ARP, hosts learned): 0 duplicate replies over 56 pairs × 3 pings.** So the T3b duplicates are specific to that run's conditions: static ARP, and a destination ONOS had not learned, so `fwd` flooded. They are not general `fwd` behaviour. If `fwd` is used as baseline E0, run it without static ARP.
 
 **Design consequences:**
 1. **SELECT-group ECMP is the plan of record.** The static-split fallback is not needed.
@@ -382,7 +382,7 @@ Difficulty ratings are relative. No hour estimates.
 |---|---|---|---|---|---|---|
 | **0a** | Finish Part 1: clean re-run (former step 3) | ONOS | `run_suite.py`, `experiment.py`, `analyze.py` | `results/final/` with valid B/C/A/G runs; fixed figures; README numbers replaced | Low | R4 |
 | **0b** | De-risking spike — **DONE 2026-11-30 (§7.1)** | ONOS | scratch scripts only | Via REST on a 2-leaf test fabric: (1) SELECT group installs and splits flows; (2) METER + GROUP on one flow; (3) bucket `watch_port` liveness behaviour; (4) state after an ONOS restart. Each result recorded. | Medium (highest risk) | D2, D3, D4, D6 |
-| 1 | Fabric topology | 0b | `topology/fabric.py`, `fabric_config.py` | pingall 0% loss with `fwd`; ONOS sees 6 devices, 16 directed links, 8 hosts; flood/ARP behaviour logged | Low | P1–P3, D1 |
+| 1 | Fabric topology — **DONE 2026-11-30, PASS** (`results/phase1/`) | 0b | `topology/fabric.py`, `fabric_config.py` | pingall 0% loss with `fwd`; ONOS sees 6 devices, 16 directed links, 8 hosts; flood/ARP behaviour logged | Low | P1–P3, D1 |
 | 2 | Proactive ECMP + telemetry | 1 | `app/fabric_ctl.py`, `app/telemetry.py` | `fwd` off, static ARP, pingall OK; per-uplink rates within ±10% of iperf3; S1b collision trials | Medium | P1, P2, P5, D2 |
 | 3 | Elephant reroute | 2 | `app/elephants.py`, controller loop | S1 passes 5/5; path inference matches spine counters | High | R3, P4 |
 | 4 | Link-failure recovery | 2 | `fabric_ctl.py` | S2 and B6 pass; measured outage times | Medium | P1 §4, D2 |
@@ -394,7 +394,7 @@ Difficulty ratings are relative. No hour estimates.
 
 ---
 
-## 11. Open decisions (need your input)
+## 11. Open decisions — **decided 2026-11-30** (see PROJECT_CONTEXT §16): keep (1); 10 Mbps (2); 100 packets (3); app owns forwarding (4); 0a done (5); deadline < 1 week, reduced roadmap (6)
 
 1. **Keep the old topology** as Part 1 evidence and *add* the fabric, rather than replace it. Recommended: keep.
 2. **Access link speed:** 10 Mbps (1:1, recommended) or 100 Mbps.
