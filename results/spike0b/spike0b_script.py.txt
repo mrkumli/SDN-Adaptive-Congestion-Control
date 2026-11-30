@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Phase 0b de-risking spike (SCRATCH, not repo code).
+
+2-leaf / 2-spine Mininet fabric driven only through ONOS 2.7 REST:
+  T1  SELECT group (2 buckets) on lf1: do different TCP flows (--cport) take different buckets?
+  T2  one flow with METER + GROUP instructions: accepted, and is the rate enforced?
+  T3  liveness on link down: (a) SELECT bucket sent with watchPort via REST, (b) FAILOVER group with watchPort
+  T4  REST-installed flows / groups / meters across an ONOS stop + start   (interactive; skip with --no-restart)
+
+  h1 p1 -+                       +- p1 h3
+         lf1 p3 -- sp1 p1/p2 -- p3 lf2
+  h2 p2 -+   p4 -- sp2 p1/p2 -- p4   +- p2 h4
+
+Forward path h1/h2 -> h3/h4 is the thing under test. Reverse path (lf2 -> lf1) is pinned to sp2,
+so a down lf1-sp1 link cannot break the return traffic (local liveness can't see a remote failure).
+
+Run:  sudo python3 spike0b.py OUTDIR [--no-restart]
+All raw evidence goes to OUTDIR/spike0b.log and OUTDIR/spike0b.json.
+"""
+import base64, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+from mininet.net import Mininet
+from mininet.node import RemoteController, OVSSwitch
+from mininet.link import TCLink
+from mininet.topo import Topo
+from mininet.log import setLogLevel
+
+ONOS = 'http://127.0.0.1:8181/onos/v1'
+HDR = {'Authorization': 'Basic ' + base64.b64encode(b'onos:rocks').decode(), 'Accept': 'application/json'}
+# NB: ONOS 2.7 answers 415 to a body-less request that carries Content-Type: application/json
+APP = 'org.onosproject.dcnspike'
+DPID = {'sp1': '0000000000000101', 'sp2': '0000000000000102', 'lf1': '0000000000000201', 'lf2': '0000000000000202'}
+DEV = {k: 'of:' + v for k, v in DPID.items()}
+IP = {f'h{i}': f'10.0.0.{i}' for i in range(1, 5)}
+SEL, FO = 0x1001, 0x1002            # appCookies (and group ids) of the SELECT and FAILOVER groups on lf1
+BW = 10                             # Mbps on every link
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'spike0b_out'
+RESTART = '--no-restart' not in sys.argv
+os.makedirs(OUT, exist_ok=True)
+LOG = open(os.path.join(OUT, 'spike0b.log'), 'a')
+R = {'started': time.strftime('%Y-%m-%d %H:%M:%S')}
+
+
+def log(*a):
+    s = ' '.join(str(x) for x in a)
+    print(s, flush=True); LOG.write(s + '\n'); LOG.flush()
+
+
+def save():
+    json.dump(R, open(os.path.join(OUT, 'spike0b.json'), 'w'), indent=1, default=str)
+
+
+def rest(method, path, body=None, timeout=5):
+    """Returns (status, headers, parsed-json-or-text). Never raises on HTTP errors: they are results here."""
+    data = json.dumps(body).encode() if body is not None else None
+    hdr = dict(HDR, **({'Content-Type': 'application/json'} if data is not None else {}))
+    req = urllib.request.Request(ONOS + path, data=data, method=method, headers=hdr)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            txt = r.read().decode()
+            return r.status, dict(r.headers), (json.loads(txt) if txt.strip().startswith(('{', '[')) else txt)
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read().decode()[:500]
+    except Exception as e:
+        return None, {}, repr(e)
+
+
+def sh(cmd):
+    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
+
+
+def ovs(sw, what):
+    return sh(f'ovs-ofctl -O OpenFlow13 {what} {sw}')
+
+
+def tx_bytes(sw, port):
+    m = re.search(rf'port\s+{port}:.*?tx pkts=(\d+), bytes=(\d+)', ovs(sw, 'dump-ports').replace('\n', ' '))
+    return int(m.group(2)) if m else -1
+
+
+def onos_state(tag):
+    """Snapshot of what ONOS believes (our app's flows, groups, meters on lf1)."""
+    _, _, f = rest('GET', f'/flows/application/{APP}')
+    _, _, g = rest('GET', f"/groups/{DEV['lf1']}")
+    _, _, m = rest('GET', f"/meters/{DEV['lf1']}")
+    s = {'flows': sorted((x['deviceId'][-4:], x['state']) for x in f.get('flows', [])) if isinstance(f, dict) else f,
+         'groups': [(x['id'], x['type'], x['state'], x.get('appCookie')) for x in g.get('groups', [])] if isinstance(g, dict) else g,
+         'meters': [(x['id'], x['state'], x['appId']) for x in m.get('meters', [])] if isinstance(m, dict) else m}
+    log(f'[{tag}] ONOS: {len(s["flows"]) if isinstance(s["flows"], list) else s["flows"]} app flows '
+        f'{sorted(set(st for _, st in s["flows"])) if isinstance(s["flows"], list) else ""}; groups {s["groups"]}; meters {s["meters"]}')
+    return s
+
+
+def ovs_state(tag):
+    """Snapshot of what the switches actually hold (priority>=40000 = ours)."""
+    s = {}
+    for sw in ('lf1', 'lf2', 'sp1', 'sp2'):
+        fl = [l.strip() for l in ovs(sw, 'dump-flows').splitlines() if re.search(r'priority=4\d{4}', l)]
+        s[sw] = {'our_flows': len(fl), 'flows': fl}
+    s['lf1']['groups'] = [l.strip() for l in ovs('lf1', 'dump-groups').splitlines()[1:]]
+    s['lf1']['meters'] = [l.strip() for l in ovs('lf1', 'dump-meters').splitlines()[1:]]
+    log(f'[{tag}] OVS: ours lf1={s["lf1"]["our_flows"]} lf2={s["lf2"]["our_flows"]} sp1={s["sp1"]["our_flows"]} '
+        f'sp2={s["sp2"]["our_flows"]}; lf1 groups={len(s["lf1"]["groups"])} meters={sum(l.startswith("meter=") for l in s["lf1"]["meters"])}')
+    for l in s['lf1']['groups'] + s['lf1']['meters']: log('     ', l)
+    return s
+
+
+class Fabric(Topo):
+    def build(self):
+        sw = {n: self.addSwitch(n, dpid=d, protocols='OpenFlow13') for n, d in DPID.items()}
+        for i in range(1, 5):
+            self.addHost(f'h{i}', ip=f'10.0.0.{i}/24', mac=f'00:00:00:00:00:0{i}')
+        opt = dict(bw=BW, delay='1ms', max_queue_size=100)
+        self.addLink('h1', sw['lf1'], port2=1, **opt); self.addLink('h2', sw['lf1'], port2=2, **opt)
+        self.addLink('h3', sw['lf2'], port2=1, **opt); self.addLink('h4', sw['lf2'], port2=2, **opt)
+        for lf in ('lf1', 'lf2'):
+            sp_port = 1 if lf == 'lf1' else 2
+            self.addLink(sw[lf], sw['sp1'], port1=3, port2=sp_port, **opt)
+            self.addLink(sw[lf], sw['sp2'], port1=4, port2=sp_port, **opt)
+
+
+def flow(dev, prio, crit, instr):
+    c = [{'type': 'ETH_TYPE', 'ethType': '0x0800'}] + crit
+    return {'priority': prio, 'timeout': 0, 'isPermanent': True, 'deviceId': DEV[dev],
+            'selector': {'criteria': c}, 'treatment': {'instructions': instr}}
+
+
+dst = lambda h: {'type': 'IPV4_DST', 'ip': IP[h] + '/32'}
+src = lambda h: {'type': 'IPV4_SRC', 'ip': IP[h] + '/32'}
+out = lambda p: {'type': 'OUTPUT', 'port': str(p)}
+
+
+def wait_added(kind, deadline=10):
+    t0 = time.time()
+    while time.time() - t0 < deadline:
+        s = onos_state(f'wait {kind}')
+        fl = s['flows'] if isinstance(s['flows'], list) else []
+        if all(st == 'ADDED' for _, st in fl) and fl and all(g[2] == 'ADDED' for g in s['groups']) \
+                and all(m[1] == 'ADDED' for m in s['meters']):
+            return round(time.time() - t0, 2)
+        time.sleep(0.5)
+    return None
+
+
+def iperf(h, dsth, cport, t=2):
+    o = h.cmd(f'timeout {t + 8} iperf3 -c {IP[dsth]} -t {t} --cport {cport} -J')
+    try:
+        j = json.loads(o)
+        if 'error' in j: return None, j['error']
+        return round(j['end']['sum_received']['bits_per_second'] / 1e6, 2), None
+    except Exception:
+        return None, 'no/invalid output (timeout?)'
+
+
+def which_spine(net, h, dsth, cport, t=2):
+    """Run one TCP flow; the spine whose down-port toward lf2 carried the bytes is the bucket it took."""
+    b0 = {s: tx_bytes(s, 2) for s in ('sp1', 'sp2')}
+    mbps, err = iperf(net[h], dsth, cport, t)
+    d = {s: tx_bytes(s, 2) - b0[s] for s in ('sp1', 'sp2')}
+    sp = max(d, key=d.get) if max(d.values()) > 100_000 else None
+    log(f'  {h}->{dsth} cport={cport}: {mbps} Mbps err={err} | bytes toward lf2 sp1={d["sp1"]} sp2={d["sp2"]} -> {sp}')
+    return {'h': h, 'cport': cport, 'mbps': mbps, 'err': err, 'd_sp1': d['sp1'], 'd_sp2': d['sp2'], 'spine': sp}
+
+
+def ping_gap(net, h, dsth, n, interval, during=None, at=None):
+    """Fast ping; optionally call during() after `at` s. Returns loss and the longest gap of missing replies."""
+    p = net[h].popen(f'ping -n -i {interval} -c {n} -W 1 {IP[dsth]}', stdout=subprocess.PIPE, text=True)
+    if during: time.sleep(at); t_ev = time.time(); during()
+    o = p.communicate()[0]
+    seqs = sorted(int(x) for x in re.findall(r'icmp_seq=(\d+)', o))
+    missing = sorted(set(range(1, n + 1)) - set(seqs))
+    run = best = 0; prev = None
+    for s in missing:
+        run = run + 1 if prev == s - 1 else 1; best = max(best, run); prev = s
+    r = {'sent': n, 'recv': len(seqs), 'lost': len(missing), 'max_gap_pkts': best,
+         'max_gap_ms': round(best * interval * 1000)}
+    log(f'  ping {h}->{dsth}: {r}')
+    return r
+
+
+def install_base():
+    """Forwarding owned by us (priority 40000 beats fwd's 10 and the IPv4 punt rule)."""
+    log('\n== install base forwarding + groups')
+    # T1/T3a: SELECT group on lf1 toward lf2 (watchPort included on purpose: does the REST codec keep it?)
+    sel = {'type': 'SELECT', 'id': SEL, 'appCookie': hex(SEL), 'deviceId': DEV['lf1'], 'buckets': [
+        {'type': 'SELECT', 'weight': 1, 'watchPort': '3', 'treatment': {'instructions': [out(3)]}},
+        {'type': 'SELECT', 'weight': 1, 'watchPort': '4', 'treatment': {'instructions': [out(4)]}}]}
+    # T3b: FAILOVER group on lf1 toward lf2: primary sp1 (p3), backup sp2 (p4)
+    fo = {'type': 'FAILOVER', 'id': FO, 'appCookie': hex(FO), 'deviceId': DEV['lf1'], 'buckets': [
+        {'type': 'FAILOVER', 'weight': 1, 'watchPort': '3', 'treatment': {'instructions': [out(3)]}},
+        {'type': 'FAILOVER', 'weight': 1, 'watchPort': '4', 'treatment': {'instructions': [out(4)]}}]}
+    R['group_post'] = {}
+    for name, g in (('select', sel), ('failover', fo)):
+        st, hd, body = rest('POST', f"/groups/{DEV['lf1']}", g)
+        R['group_post'][name] = {'status': st, 'location': hd.get('Location'), 'body': body}
+        log(f'  POST group {name}: {st} {hd.get("Location")} {body if st not in (200, 201) else ""}')
+    fl = [flow('lf1', 40000, [dst('h1')], [out(1)]), flow('lf1', 40000, [dst('h2')], [out(2)]),
+          flow('lf1', 40000, [dst('h3')], [{'type': 'GROUP', 'groupId': SEL}]),   # T1: h? -> h3 via SELECT
+          flow('lf1', 40000, [dst('h4')], [{'type': 'GROUP', 'groupId': FO}]),    # T3b: h? -> h4 via FAILOVER
+          flow('lf2', 40000, [dst('h3')], [out(1)]), flow('lf2', 40000, [dst('h4')], [out(2)]),
+          flow('lf2', 40000, [dst('h1')], [out(4)]), flow('lf2', 40000, [dst('h2')], [out(4)])]  # reverse pinned to sp2
+    for sp in ('sp1', 'sp2'):
+        fl += [flow(sp, 40000, [dst(h)], [out(1 if h in ('h1', 'h2') else 2)]) for h in IP]
+    st, _, body = rest('POST', f'/flows?appId={APP}', {'flows': fl})
+    R['flows_post'] = {'status': st, 'n': len(fl), 'body': body if st not in (200, 201) else 'ok'}
+    log(f'  POST {len(fl)} flows: {st}')
+    R['base_added_s'] = wait_added('base')
+    log(f'  all base state ADDED after {R["base_added_s"]} s (None = not within 10 s)')
+    R['onos_groups_raw'] = rest('GET', f"/groups/{DEV['lf1']}")[2]
+
+
+def main():
+    setLogLevel('warning')
+    for comp in ('org.onosproject.net.flow.impl.FlowRuleManager', 'org.onosproject.net.group.impl.GroupManager',
+                 'org.onosproject.net.meter.impl.MeterManager'):
+        R.setdefault('onos_cfg', {})[comp] = rest('GET', f'/configuration/{comp}')[2]
+    log('ONOS cfg:', json.dumps(R['onos_cfg'])[:1500])
+    net = Mininet(topo=Fabric(), switch=OVSSwitch, link=TCLink, autoSetMacs=False,
+                  controller=lambda n: RemoteController(n, ip='127.0.0.1', port=6653))
+    net.start(); net.staticArp()
+    for h in net.hosts:
+        h.cmd('sysctl -qw net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1')
+    try:
+        for i in range(60):
+            av = [rest('GET', f'/devices/{d}')[2] for d in DEV.values()]
+            if all(isinstance(a, dict) and a.get('available') for a in av): break
+            time.sleep(1)
+        else:
+            raise RuntimeError(f'switches not available in ONOS after 60 s: {av}')
+        log(f'devices available after ~{i} s; drivers:', [a.get('driver') if isinstance(a, dict) else a for a in av])
+        R['ovs_version'] = sh('ovs-vsctl --version').splitlines()[0]
+        R['fail_mode'] = {sw: sh(f'ovs-vsctl get-fail-mode {sw}').strip() for sw in DPID}; log('fail modes:', R['fail_mode'])
+        install_base(); R['state_base'] = ovs_state('base'); save()
+        net['h3'].cmd('iperf3 -s -D'); time.sleep(1)
+
+        log('\n== T1 SELECT group: per-flow bucket choice (TCP h1/h2 -> h3, distinct --cport)')
+        t1 = [which_spine(net, 'h1', 'h3', 40000 + i) for i in range(1, 13)]
+        t1 += [which_spine(net, 'h2', 'h3', 41000 + i) for i in range(1, 5)]
+        R['T1'] = t1
+        log(f'  T1 spines: {[x["spine"] for x in t1]}')
+        R['T1_bucket_stats_ovs'] = ovs('lf1', 'dump-group-stats'); log(R['T1_bucket_stats_ovs'])
+        save()
+
+        log('\n== T2 METER + GROUP on one flow (h2 -> h3 tcp, 3 Mbps DROP meter, then SELECT group)')
+        st, hd, body = rest('POST', f"/meters/{DEV['lf1']}", {'deviceId': DEV['lf1'], 'unit': 'KB_PER_SEC', 'burst': True,
+                            'bands': [{'type': 'DROP', 'rate': 3000, 'burstSize': 300}]})
+        mid = int(hd['Location'].rstrip('/').split('/')[-1]) if st in (200, 201) else None
+        log(f'  POST meter: {st} id={mid} {body if st not in (200, 201) else ""}')
+        f = flow('lf1', 45000, [src('h2'), dst('h3')], [{'type': 'METER', 'meterId': mid}, {'type': 'GROUP', 'groupId': SEL}])
+        st2, _, body2 = rest('POST', f'/flows?appId={APP}', {'flows': [f]})
+        log(f'  POST METER+GROUP flow: {st2} {body2 if st2 not in (200, 201) else ""}')
+        R['T2'] = {'meter_post': st, 'meter_id': mid, 'flow_post': st2, 'added_s': wait_added('T2')}
+        R['T2']['ovs_flow'] = [l.strip() for l in ovs('lf1', 'dump-flows').splitlines() if 'priority=45000' in l]
+        log('  OVS:', R['T2']['ovs_flow'])
+        R['T2']['metered'] = [which_spine(net, 'h2', 'h3', 42000 + i, t=5) for i in range(1, 4)]
+        R['T2']['unmetered_ref'] = [which_spine(net, 'h1', 'h3', 43000 + i, t=5) for i in range(1, 3)]
+        R['T2']['meter_stats_ovs'] = ovs('lf1', 'dump-meters') + ovs('lf1', 'meter-stats'); log(R['T2']['meter_stats_ovs'])
+        save()
+
+        log('\n== T3 liveness. lf1 groups as OVS holds them (look for watch_port):')
+        R['T3'] = {'groups_before': ovs('lf1', 'dump-groups')}; log(R['T3']['groups_before'])
+        log('  T3b FAILOVER: ping h1->h4 every 10 ms, lf1-sp1 down at t=2 s')
+        R['T3']['fo_link_down'] = ping_gap(net, 'h1', 'h4', 500, 0.01,
+                                           during=lambda: net.configLinkStatus('lf1', 'sp1', 'down'), at=2)
+        b0 = {s: tx_bytes(s, 2) for s in ('sp1', 'sp2')}
+        R['T3']['fo_after'] = ping_gap(net, 'h1', 'h4', 50, 0.02)
+        R['T3']['fo_after_path'] = {s: tx_bytes(s, 2) - b0[s] for s in ('sp1', 'sp2')}
+        log(f'  FAILOVER path after down (bytes toward lf2): {R["T3"]["fo_after_path"]}')
+        time.sleep(2)
+        R['T3']['onos_links_down'] = len(rest('GET', '/links')[2].get('links', []))
+        R['T3']['onos_groups_down'] = onos_state('link down')['groups']
+        log('  T3a SELECT with lf1-sp1 down: TCP h1 -> h3, distinct --cport')
+        R['T3']['sel_link_down'] = [which_spine(net, 'h1', 'h3', 44000 + i) for i in range(1, 9)]
+        net.configLinkStatus('lf1', 'sp1', 'up'); time.sleep(3)
+        R['T3']['sel_link_up_again'] = [which_spine(net, 'h1', 'h3', 45000 + i) for i in range(1, 5)]
+        save()
+
+        if RESTART:
+            log('\n== T4 ONOS restart')
+            R['T4'] = {'onos_before': onos_state('before stop'), 'ovs_before': ovs_state('before stop')}
+            save()
+            input('\n>>> Stop ONOS now in another terminal, wait until it has exited, then press Enter... ')
+            time.sleep(3)
+            R['T4']['rest_while_down'] = rest('GET', '/devices', timeout=2)[0]
+            R['T4']['ovs_down'] = ovs_state('ONOS down')
+            R['T4']['ping_down'] = ping_gap(net, 'h1', 'h3', 20, 0.1)
+            R['T4']['metered_down'] = iperf(net['h2'], 'h3', 46001, t=4)
+            log(f'  metered h2->h3 while ONOS down: {R["T4"]["metered_down"]}')
+            save()
+            input('\n>>> Start ONOS now, then press Enter (the script waits until lf1 is available)... ')
+            t0 = time.time()
+            while time.time() - t0 < 300:
+                d = rest('GET', f"/devices/{DEV['lf1']}", timeout=2)[2]
+                if isinstance(d, dict) and d.get('available'): break
+                time.sleep(2)
+            R['T4']['lf1_available_after_s'] = round(time.time() - t0, 1); log(f'  lf1 available after {R["T4"]["lf1_available_after_s"]} s')
+            for wait in (15, 45):
+                time.sleep(wait)
+                tag = f'+{round(time.time() - t0)} s after start'
+                R['T4'][tag] = {'onos': onos_state(tag), 'ovs': ovs_state(tag),
+                                'ping': ping_gap(net, 'h1', 'h3', 20, 0.1), 'metered': iperf(net['h2'], 'h3', 47000 + wait, t=4)}
+                log(f'  metered h2->h3: {R["T4"][tag]["metered"]}')
+                save()
+            R['T4']['onos_cfg_after'] = rest('GET', '/configuration/org.onosproject.net.flow.impl.FlowRuleManager')[2]
+    except BaseException:
+        import traceback; log(traceback.format_exc()); raise
+    finally:
+        log('\n== cleanup (REST delete of our flows / groups / meters, then net.stop)')
+        log('  flows', rest('DELETE', f'/flows/application/{APP}')[0])
+        for c in (SEL, FO): log('  group', hex(c), rest('DELETE', f"/groups/{DEV['lf1']}/{hex(c)}")[0])
+        m = rest('GET', f"/meters/{DEV['lf1']}")[2]
+        for x in (m.get('meters', []) if isinstance(m, dict) else []):
+            log('  meter', x['id'], rest('DELETE', f"/meters/{DEV['lf1']}/{x['id']}")[0])
+        save()
+        net['h3'].cmd('pkill iperf3')
+        net.stop()
+        log('done; results in', os.path.abspath(OUT))
+
+
+if __name__ == '__main__':
+    main()

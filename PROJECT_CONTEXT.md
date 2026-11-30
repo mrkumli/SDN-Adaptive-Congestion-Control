@@ -316,7 +316,12 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 
 **Phase order:**
 - 0a: clean Part 1 re-run. **DONE 2026-11-30: `results/final/`, 15/15 valid.**
-- 0b: REST spike covering SELECT groups, METER+GROUP, OVS `watch_port` liveness, and state after an ONOS restart. This is the highest risk.
+- 0b: REST spike covering SELECT groups, METER+GROUP, OVS `watch_port` liveness, and state after an ONOS restart. **DONE 2026-11-30:** `results/spike0b/`, details in `docs/PARTS_2_3_ANALYSIS.md` §7.1.
+  - SELECT ECMP works: 16 flows split 9/7.
+  - METER+GROUP works: 2.93 vs 9.45 Mbps.
+  - REST SELECT buckets get **no `watch_port`**, so the controller must prune dead buckets.
+  - After an ONOS restart, our flows are **purged** while the group and meter stay orphaned, so the app must clean up and re-install at startup.
+  - The FAILOVER-group test is untested (REST also needs `watchGroup`).
 - 1: fabric.
 - 2: ECMP + telemetry.
 - 3: elephant reroute.
@@ -343,13 +348,15 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 - Parts 2–3 analysis: `docs/`.
 - Phase 0a: `results/final/`, 15/15 valid.
 
-**Next: Phase 0b.** A de-risking spike, using scratch scripts only and no repo code changes. Via ONOS REST on a minimal 2-leaf / 2-spine Mininet test fabric, test:
-1. A SELECT group with 2 buckets is created through `POST /onos/v1/groups/{deviceId}`, and different TCP flows (different `--cport`) take different buckets.
-2. A single flow with METER + GROUP instructions is accepted and enforced.
-3. OVS bucket `watch_port` liveness: whether a select group skips the bucket of a downed link.
-4. What happens to REST-installed flows, groups and meters after an ONOS stop/start (`allowExtraneousRules=false`).
+- Phase 0b spike (2026-11-30): `results/spike0b/`, `docs/PARTS_2_3_ANALYSIS.md` §7.1, REFERENCES D3/D6.
+  - (1) SELECT: PASS.
+  - (2) METER+GROUP: PASS.
+  - (3) No `watch_port` via REST, so failover is controller-driven.
+  - (4) Flows purged after an ONOS restart; group and meter orphaned.
 
-Record each result in `docs/PARTS_2_3_ANALYSIS.md` §7 and REFERENCES D3.
+Leftover after the spike: ONOS still lists group 4097 on the offline device `of:0000000000000201` as PENDING_DELETE. This is because cleanup ran after the restart, and the switch then went away. If Phase 1 reuses that DPID, ONOS may apply this delete on reconnect. So use different group ids, or check `/groups` first.
+
+**Next: Phase 1 (fabric)**, once the open decisions below are made. Optional before it: a short retest of a FAILOVER group (`watchPort` + `watchGroup`) and of `fwd` duplicates on the looped fabric (seen in the 0b T3b fallback).
 
 **Open user decisions** (needed before Phase 1): keep the old topology, access link speed 10 vs 100 Mbps, `max_queue_size`, whether our app owns forwarding (`fwd` off + static ARP), and the deadline.
 

@@ -1,0 +1,860 @@
+{
+ "started": "2026-11-30 22:46:12",
+ "onos_cfg": {
+  "org.onosproject.net.flow.impl.FlowRuleManager": {
+   "org.onosproject.net.flow.impl.FlowRuleManager": {
+    "importExtraneousRules": "false",
+    "fallbackFlowPollFrequency": "30",
+    "purgeOnDisconnection": "false",
+    "allowExtraneousRules": "false"
+   }
+  },
+  "org.onosproject.net.group.impl.GroupManager": {
+   "org.onosproject.net.group.impl.GroupManager": {
+    "fallbackGroupPollFrequency": "30",
+    "purgeOnDisconnection": "false"
+   }
+  },
+  "org.onosproject.net.meter.impl.MeterManager": {
+   "org.onosproject.net.meter.impl.MeterManager": {
+    "fallbackMeterPollFrequency": "30",
+    "numThreads": "12",
+    "userDefinedIndex": "false",
+    "purgeOnDisconnection": "false"
+   }
+  }
+ },
+ "ovs_version": "ovs-vsctl (Open vSwitch) 3.3.9",
+ "fail_mode": {
+  "sp1": "secure",
+  "sp2": "secure",
+  "lf1": "secure",
+  "lf2": "secure"
+ },
+ "group_post": {
+  "select": {
+   "status": 201,
+   "location": "http://127.0.0.1:8181/onos/v1/groups/of:0000000000000201/4097",
+   "body": ""
+  },
+  "failover": {
+   "status": 400,
+   "location": null,
+   "body": "{\"code\":400,\"message\":\"watchGroup member is required in Group\"}"
+  }
+ },
+ "flows_post": {
+  "status": 200,
+  "n": 16,
+  "body": "ok"
+ },
+ "base_added_s": null,
+ "onos_groups_raw": {
+  "groups": [
+   {
+    "id": 4097,
+    "state": "ADDED",
+    "life": 0,
+    "packets": 0,
+    "bytes": 0,
+    "referenceCount": 1,
+    "type": "SELECT",
+    "deviceId": "of:0000000000000201",
+    "appId": "org.onosproject.rest",
+    "appCookie": "0x1001",
+    "givenGroupId": 4097,
+    "buckets": [
+     {
+      "type": "SELECT",
+      "weight": 1,
+      "packets": 0,
+      "bytes": 0,
+      "bucketId": -303255121,
+      "treatment": {
+       "instructions": [
+        {
+         "type": "OUTPUT",
+         "port": "3"
+        }
+       ],
+       "deferred": []
+      }
+     },
+     {
+      "type": "SELECT",
+      "weight": 1,
+      "packets": 0,
+      "bytes": 0,
+      "bucketId": -303225330,
+      "treatment": {
+       "instructions": [
+        {
+         "type": "OUTPUT",
+         "port": "4"
+        }
+       ],
+       "deferred": []
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "state_base": {
+  "lf1": {
+   "our_flows": 6,
+   "flows": [
+    "cookie=0x1000050c838ea, duration=10.652s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x100009c6ecbea, duration=10.652s, table=0, n_packets=10, n_bytes=1400, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x100004b6249d8, duration=10.652s, table=0, n_packets=10, n_bytes=1400, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+    "cookie=0xb20000bb5394ab, duration=10.096s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:2",
+    "cookie=0xb20000a509c033, duration=10.096s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=group:4097",
+    "cookie=0xb20000127d3bfc, duration=10.096s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1"
+   ],
+   "groups": [
+    "group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4"
+   ],
+   "meters": []
+  },
+  "lf2": {
+   "our_flows": 7,
+   "flows": [
+    "cookie=0x10000a956ba8f, duration=10.648s, table=0, n_packets=10, n_bytes=1400, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x10000e0d1bc46, duration=10.648s, table=0, n_packets=10, n_bytes=1400, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x100000dc43ca0, duration=10.647s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+    "cookie=0xb20000ad09bb33, duration=10.114s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:4",
+    "cookie=0xb20000c45c06dd, duration=10.114s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:4",
+    "cookie=0xb2000043988c43, duration=10.115s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+    "cookie=0xb2000099e97ed0, duration=10.115s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:1"
+   ]
+  },
+  "sp1": {
+   "our_flows": 7,
+   "flows": [
+    "cookie=0x10000d3db8c4d, duration=10.640s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x100007c7abf93, duration=10.640s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x10000c242f15f, duration=10.640s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+    "cookie=0xb20000a3ca56d0, duration=10.122s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1",
+    "cookie=0xb20000a8b11148, duration=10.122s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+    "cookie=0xb20000554e1f33, duration=10.122s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+    "cookie=0xb20000e62b5b27, duration=10.122s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2"
+   ]
+  },
+  "sp2": {
+   "our_flows": 7,
+   "flows": [
+    "cookie=0x1000032fab19a, duration=10.650s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x100007780ea0c, duration=10.650s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+    "cookie=0x10000bb83678e, duration=10.649s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+    "cookie=0xb20000247a323f, duration=10.130s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+    "cookie=0xb200002a6367b8, duration=10.130s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+    "cookie=0xb200003a684a7b, duration=10.130s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+    "cookie=0xb200004ff2f3ea, duration=10.130s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1"
+   ]
+  }
+ },
+ "T1": [
+  {
+   "h": "h1",
+   "cport": 40001,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 350,
+   "d_sp2": 2899368,
+   "spine": "sp2"
+  },
+  {
+   "h": "h1",
+   "cport": 40002,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 2888923,
+   "d_sp2": 1982,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40003,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 2894630,
+   "d_sp2": 280,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40004,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 1359,
+   "d_sp2": 2888709,
+   "spine": "sp2"
+  },
+  {
+   "h": "h1",
+   "cport": 40005,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 2892149,
+   "d_sp2": 1708,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40006,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 2893029,
+   "d_sp2": 280,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40007,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 2899439,
+   "d_sp2": 280,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40008,
+   "mbps": 9.12,
+   "err": null,
+   "d_sp1": 1642,
+   "d_sp2": 2906033,
+   "spine": "sp2"
+  },
+  {
+   "h": "h1",
+   "cport": 40009,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 203,
+   "d_sp2": 2899296,
+   "spine": "sp2"
+  },
+  {
+   "h": "h1",
+   "cport": 40010,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 2897941,
+   "d_sp2": 1690,
+   "spine": "sp1"
+  },
+  {
+   "h": "h1",
+   "cport": 40011,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 280,
+   "d_sp2": 2894827,
+   "spine": "sp2"
+  },
+  {
+   "h": "h1",
+   "cport": 40012,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 2893861,
+   "d_sp2": 1705,
+   "spine": "sp1"
+  },
+  {
+   "h": "h2",
+   "cport": 41001,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 2893182,
+   "d_sp2": 280,
+   "spine": "sp1"
+  },
+  {
+   "h": "h2",
+   "cport": 41002,
+   "mbps": 9.14,
+   "err": null,
+   "d_sp1": 0,
+   "d_sp2": 2892815,
+   "spine": "sp2"
+  },
+  {
+   "h": "h2",
+   "cport": 41003,
+   "mbps": 9.12,
+   "err": null,
+   "d_sp1": 1623,
+   "d_sp2": 2904393,
+   "spine": "sp2"
+  },
+  {
+   "h": "h2",
+   "cport": 41004,
+   "mbps": 9.13,
+   "err": null,
+   "d_sp1": 2898885,
+   "d_sp2": 280,
+   "spine": "sp1"
+  }
+ ],
+ "T1_bucket_stats_ovs": "OFPST_GROUP reply (OF1.3) (xid=0x6):\n group_id=4097,duration=50.607s,ref_count=1,packet_count=16523,byte_count=45844337,bucket0:packet_count=9186,byte_count=25554597,bucket1:packet_count=7337,byte_count=20289740\n",
+ "T2": {
+  "meter_post": 201,
+  "meter_id": 1,
+  "flow_post": 200,
+  "added_s": null,
+  "ovs_flow": [
+   "cookie=0xb200000d16406f, duration=10.034s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=45000,ip,nw_src=10.0.0.2,nw_dst=10.0.0.3 actions=meter:1,group:4097"
+  ],
+  "metered": [
+   {
+    "h": "h2",
+    "cport": 42001,
+    "mbps": 2.93,
+    "err": null,
+    "d_sp1": 1916072,
+    "d_sp2": 763,
+    "spine": "sp1"
+   },
+   {
+    "h": "h2",
+    "cport": 42002,
+    "mbps": 2.93,
+    "err": null,
+    "d_sp1": 1911629,
+    "d_sp2": 2061,
+    "spine": "sp1"
+   },
+   {
+    "h": "h2",
+    "cport": 42003,
+    "mbps": 2.93,
+    "err": null,
+    "d_sp1": 280,
+    "d_sp2": 1919363,
+    "spine": "sp2"
+   }
+  ],
+  "unmetered_ref": [
+   {
+    "h": "h1",
+    "cport": 43001,
+    "mbps": 9.45,
+    "err": null,
+    "d_sp1": 6640501,
+    "d_sp2": 1988,
+    "spine": "sp1"
+   },
+   {
+    "h": "h1",
+    "cport": 43002,
+    "mbps": 9.46,
+    "err": null,
+    "d_sp1": 1987,
+    "d_sp2": 6634511,
+    "spine": "sp2"
+   }
+  ],
+  "meter_stats_ovs": "OFPST_METER_CONFIG reply (OF1.3) (xid=0x2):\nmeter=1 kbps burst bands=\ntype=drop rate=3000 burst_size=300\nOFPST_METER reply (OF1.3) (xid=0x2):\nmeter:1 flow_count:1 packet_in_count:3618 byte_in_count:6711534 duration:36.440s bands:\n0: packet_count:420 byte_count:964576\n"
+ },
+ "T3": {
+  "groups_before": "OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):\n group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4\n",
+  "fo_link_down": {
+   "sent": 500,
+   "recv": 692,
+   "lost": 0,
+   "max_gap_pkts": 0,
+   "max_gap_ms": 0
+  },
+  "fo_after": {
+   "sent": 50,
+   "recv": 50,
+   "lost": 0,
+   "max_gap_pkts": 0,
+   "max_gap_ms": 0
+  },
+  "fo_after_path": {
+   "sp1": 280,
+   "sp2": 5180
+  },
+  "onos_links_down": 6,
+  "onos_groups_down": [
+   [
+    4097,
+    "SELECT",
+    "ADDED",
+    "0x1001"
+   ]
+  ],
+  "sel_link_down": [
+   {
+    "h": "h1",
+    "cport": 44001,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 1120,
+    "d_sp2": 1120,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44002,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 910,
+    "d_sp2": 840,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44003,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 840,
+    "d_sp2": 840,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44004,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 1043,
+    "d_sp2": 1043,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44005,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 1120,
+    "d_sp2": 1190,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44006,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 840,
+    "d_sp2": 840,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44007,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 840,
+    "d_sp2": 1673,
+    "spine": null
+   },
+   {
+    "h": "h1",
+    "cport": 44008,
+    "mbps": null,
+    "err": "no/invalid output (timeout?)",
+    "d_sp1": 840,
+    "d_sp2": 1673,
+    "spine": null
+   }
+  ],
+  "sel_link_up_again": [
+   {
+    "h": "h1",
+    "cport": 45001,
+    "mbps": 9.14,
+    "err": null,
+    "d_sp1": 1642,
+    "d_sp2": 2891885,
+    "spine": "sp2"
+   },
+   {
+    "h": "h1",
+    "cport": 45002,
+    "mbps": 9.12,
+    "err": null,
+    "d_sp1": 280,
+    "d_sp2": 2900092,
+    "spine": "sp2"
+   },
+   {
+    "h": "h1",
+    "cport": 45003,
+    "mbps": 9.13,
+    "err": null,
+    "d_sp1": 2894958,
+    "d_sp2": 280,
+    "spine": "sp1"
+   },
+   {
+    "h": "h1",
+    "cport": 45004,
+    "mbps": 9.13,
+    "err": null,
+    "d_sp1": 2897925,
+    "d_sp2": 1561,
+    "spine": "sp1"
+   }
+  ]
+ },
+ "T4": {
+  "onos_before": {
+   "flows": [
+    [
+     "0101",
+     "ADDED"
+    ],
+    [
+     "0101",
+     "ADDED"
+    ],
+    [
+     "0101",
+     "ADDED"
+    ],
+    [
+     "0101",
+     "ADDED"
+    ],
+    [
+     "0102",
+     "ADDED"
+    ],
+    [
+     "0102",
+     "ADDED"
+    ],
+    [
+     "0102",
+     "ADDED"
+    ],
+    [
+     "0102",
+     "ADDED"
+    ],
+    [
+     "0201",
+     "ADDED"
+    ],
+    [
+     "0201",
+     "ADDED"
+    ],
+    [
+     "0201",
+     "ADDED"
+    ],
+    [
+     "0201",
+     "ADDED"
+    ],
+    [
+     "0201",
+     "PENDING_ADD"
+    ],
+    [
+     "0202",
+     "ADDED"
+    ],
+    [
+     "0202",
+     "ADDED"
+    ],
+    [
+     "0202",
+     "ADDED"
+    ],
+    [
+     "0202",
+     "ADDED"
+    ]
+   ],
+   "groups": [
+    [
+     4097,
+     "SELECT",
+     "ADDED",
+     "0x1001"
+    ]
+   ],
+   "meters": [
+    [
+     "1",
+     "ADDED",
+     "org.onosproject.rest"
+    ]
+   ]
+  },
+  "ovs_before": {
+   "lf1": {
+    "our_flows": 7,
+    "flows": [
+     "cookie=0xb200000d16406f, duration=137.878s, table=0, n_packets=3618, n_bytes=6711534, send_flow_rem priority=45000,ip,nw_src=10.0.0.2,nw_dst=10.0.0.3 actions=meter:1,group:4097",
+     "cookie=0x1000050c838ea, duration=189.031s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x100009c6ecbea, duration=189.031s, table=0, n_packets=97, n_bytes=13580, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x100004b6249d8, duration=189.031s, table=0, n_packets=97, n_bytes=13580, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+     "cookie=0xb20000bb5394ab, duration=188.475s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:2",
+     "cookie=0xb20000a509c033, duration=188.475s, table=0, n_packets=25703, n_bytes=70862442, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=group:4097",
+     "cookie=0xb20000127d3bfc, duration=188.475s, table=0, n_packets=19873, n_bytes=1323934, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1"
+    ],
+    "groups": [
+     "group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4"
+    ],
+    "meters": [
+     "meter=1 kbps burst bands=",
+     "type=drop rate=3000 burst_size=300"
+    ]
+   },
+   "lf2": {
+    "our_flows": 7,
+    "flows": [
+     "cookie=0x10000a956ba8f, duration=189.027s, table=0, n_packets=124, n_bytes=17360, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x10000e0d1bc46, duration=189.027s, table=0, n_packets=124, n_bytes=17360, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x100000dc43ca0, duration=189.026s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+     "cookie=0xb20000ad09bb33, duration=188.493s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:4",
+     "cookie=0xb20000c45c06dd, duration=188.493s, table=0, n_packets=19874, n_bytes=1324000, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:4",
+     "cookie=0xb2000043988c43, duration=188.493s, table=0, n_packets=742, n_bytes=72716, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+     "cookie=0xb2000099e97ed0, duration=188.493s, table=0, n_packets=28844, n_bytes=76602294, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:1"
+    ]
+   },
+   "sp1": {
+    "our_flows": 7,
+    "flows": [
+     "cookie=0x10000d3db8c4d, duration=189.019s, table=0, n_packets=95, n_bytes=13300, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x100007c7abf93, duration=189.019s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x10000c242f15f, duration=189.019s, table=0, n_packets=95, n_bytes=13300, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+     "cookie=0xb20000a3ca56d0, duration=188.501s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1",
+     "cookie=0xb20000a8b11148, duration=188.501s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+     "cookie=0xb20000554e1f33, duration=188.501s, table=0, n_packets=15892, n_bytes=41962812, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+     "cookie=0xb20000e62b5b27, duration=188.501s, table=0, n_packets=192, n_bytes=18816, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2"
+    ]
+   },
+   "sp2": {
+    "our_flows": 7,
+    "flows": [
+     "cookie=0x1000032fab19a, duration=189.030s, table=0, n_packets=122, n_bytes=17080, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x100007780ea0c, duration=189.030s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+     "cookie=0x10000bb83678e, duration=189.029s, table=0, n_packets=122, n_bytes=17080, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+     "cookie=0xb20000247a323f, duration=188.510s, table=0, n_packets=12952, n_bytes=34639482, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+     "cookie=0xb200002a6367b8, duration=188.510s, table=0, n_packets=550, n_bytes=53900, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+     "cookie=0xb200003a684a7b, duration=188.510s, table=0, n_packets=19874, n_bytes=1324000, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+     "cookie=0xb200004ff2f3ea, duration=188.510s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1"
+    ]
+   }
+  },
+  "rest_while_down": null,
+  "ovs_down": {
+   "lf1": {
+    "our_flows": 4,
+    "flows": [
+     "cookie=0xb200000d16406f, duration=165.056s, table=0, n_packets=3618, n_bytes=6711534, send_flow_rem priority=45000,ip,nw_src=10.0.0.2,nw_dst=10.0.0.3 actions=meter:1,group:4097",
+     "cookie=0xb20000bb5394ab, duration=215.653s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:2",
+     "cookie=0xb20000a509c033, duration=215.653s, table=0, n_packets=25839, n_bytes=71213479, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=group:4097",
+     "cookie=0xb20000127d3bfc, duration=215.653s, table=0, n_packets=20006, n_bytes=1332021, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1"
+    ],
+    "groups": [
+     "group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4"
+    ],
+    "meters": [
+     "meter=1 kbps burst bands=",
+     "type=drop rate=3000 burst_size=300"
+    ]
+   },
+   "lf2": {
+    "our_flows": 4,
+    "flows": [
+     "cookie=0xb20000ad09bb33, duration=215.670s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:4",
+     "cookie=0xb20000c45c06dd, duration=215.670s, table=0, n_packets=20006, n_bytes=1332021, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:4",
+     "cookie=0xb2000043988c43, duration=215.670s, table=0, n_packets=742, n_bytes=72716, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+     "cookie=0xb2000099e97ed0, duration=215.670s, table=0, n_packets=28981, n_bytes=76956293, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:1"
+    ]
+   },
+   "sp1": {
+    "our_flows": 4,
+    "flows": [
+     "cookie=0xb20000a3ca56d0, duration=215.676s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1",
+     "cookie=0xb20000a8b11148, duration=215.676s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+     "cookie=0xb20000554e1f33, duration=215.676s, table=0, n_packets=16021, n_bytes=42315950, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+     "cookie=0xb20000e62b5b27, duration=215.676s, table=0, n_packets=192, n_bytes=18816, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2"
+    ]
+   },
+   "sp2": {
+    "our_flows": 4,
+    "flows": [
+     "cookie=0xb20000247a323f, duration=215.683s, table=0, n_packets=12960, n_bytes=34640343, send_flow_rem priority=40000,ip,nw_dst=10.0.0.3 actions=output:2",
+     "cookie=0xb200002a6367b8, duration=215.683s, table=0, n_packets=550, n_bytes=53900, send_flow_rem priority=40000,ip,nw_dst=10.0.0.4 actions=output:2",
+     "cookie=0xb200003a684a7b, duration=215.683s, table=0, n_packets=20006, n_bytes=1332021, send_flow_rem priority=40000,ip,nw_dst=10.0.0.1 actions=output:1",
+     "cookie=0xb200004ff2f3ea, duration=215.683s, table=0, n_packets=5809, n_bytes=388921, send_flow_rem priority=40000,ip,nw_dst=10.0.0.2 actions=output:1"
+    ]
+   }
+  },
+  "ping_down": {
+   "sent": 20,
+   "recv": 20,
+   "lost": 0,
+   "max_gap_pkts": 0,
+   "max_gap_ms": 0
+  },
+  "metered_down": [
+   2.88,
+   null
+  ],
+  "lf1_available_after_s": 10.4,
+  "+25 s after start": {
+   "onos": {
+    "flows": [],
+    "groups": [
+     [
+      4097,
+      "SELECT",
+      "ADDED",
+      "0x1001"
+     ]
+    ],
+    "meters": [
+     [
+      "1",
+      "ADDED",
+      "org.onosproject.rest"
+     ]
+    ]
+   },
+   "ovs": {
+    "lf1": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x100009c6ecbea, duration=14.993s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100004b6249d8, duration=14.993s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x1000050c838ea, duration=14.993s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ],
+     "groups": [
+      "group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4"
+     ],
+     "meters": [
+      "meter=1 kbps burst bands=",
+      "type=drop rate=3000 burst_size=300"
+     ]
+    },
+    "lf2": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000a956ba8f, duration=14.998s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x10000e0d1bc46, duration=14.998s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100000dc43ca0, duration=14.998s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ]
+    },
+    "sp1": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000c242f15f, duration=15.002s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x10000d3db8c4d, duration=15.002s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100007c7abf93, duration=15.002s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ]
+    },
+    "sp2": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000bb83678e, duration=15.005s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100007780ea0c, duration=15.005s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x1000032fab19a, duration=15.005s, table=0, n_packets=8, n_bytes=1120, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions"
+     ]
+    }
+   },
+   "ping": {
+    "sent": 20,
+    "recv": 20,
+    "lost": 0,
+    "max_gap_pkts": 0,
+    "max_gap_ms": 0
+   },
+   "metered": [
+    9.52,
+    null
+   ]
+  },
+  "+77 s after start": {
+   "onos": {
+    "flows": [],
+    "groups": [
+     [
+      4097,
+      "SELECT",
+      "ADDED",
+      "0x1001"
+     ]
+    ],
+    "meters": [
+     [
+      "1",
+      "ADDED",
+      "org.onosproject.rest"
+     ]
+    ]
+   },
+   "ovs": {
+    "lf1": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x100009c6ecbea, duration=66.412s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100004b6249d8, duration=66.412s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x1000050c838ea, duration=66.412s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ],
+     "groups": [
+      "group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4"
+     ],
+     "meters": [
+      "meter=1 kbps burst bands=",
+      "type=drop rate=3000 burst_size=300"
+     ]
+    },
+    "lf2": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000a956ba8f, duration=66.419s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x10000e0d1bc46, duration=66.419s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100000dc43ca0, duration=66.419s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ]
+    },
+    "sp1": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000c242f15f, duration=66.427s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x10000d3db8c4d, duration=66.427s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100007c7abf93, duration=66.427s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions"
+     ]
+    },
+    "sp2": {
+     "our_flows": 3,
+     "flows": [
+      "cookie=0x10000bb83678e, duration=66.434s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x88cc actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x100007780ea0c, duration=66.434s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=40000,arp actions=CONTROLLER:65535,clear_actions",
+      "cookie=0x1000032fab19a, duration=66.434s, table=0, n_packets=42, n_bytes=5880, send_flow_rem priority=40000,dl_type=0x8942 actions=CONTROLLER:65535,clear_actions"
+     ]
+    }
+   },
+   "ping": {
+    "sent": 20,
+    "recv": 20,
+    "lost": 0,
+    "max_gap_pkts": 0,
+    "max_gap_ms": 0
+   },
+   "metered": [
+    9.51,
+    null
+   ]
+  },
+  "onos_cfg_after": {
+   "org.onosproject.net.flow.impl.FlowRuleManager": {
+    "importExtraneousRules": "false",
+    "fallbackFlowPollFrequency": "30",
+    "purgeOnDisconnection": "false",
+    "allowExtraneousRules": "false"
+   }
+  }
+ }
+}

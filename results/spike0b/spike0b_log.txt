@@ -1,0 +1,146 @@
+ONOS cfg: {"org.onosproject.net.flow.impl.FlowRuleManager": {"org.onosproject.net.flow.impl.FlowRuleManager": {"importExtraneousRules": "false", "fallbackFlowPollFrequency": "30", "purgeOnDisconnection": "false", "allowExtraneousRules": "false"}}, "org.onosproject.net.group.impl.GroupManager": {"org.onosproject.net.group.impl.GroupManager": {"fallbackGroupPollFrequency": "30", "purgeOnDisconnection": "false"}}, "org.onosproject.net.meter.impl.MeterManager": {"org.onosproject.net.meter.impl.MeterManager": {"fallbackMeterPollFrequency": "30", "numThreads": "12", "userDefinedIndex": "false", "purgeOnDisconnection": "false"}}}
+devices available after ~0 s; drivers: ['default', 'default', 'default', 'default']
+fail modes: {'sp1': 'secure', 'sp2': 'secure', 'lf1': 'secure', 'lf2': 'secure'}
+
+== install base forwarding + groups
+  POST group select: 201 http://127.0.0.1:8181/onos/v1/groups/of:0000000000000201/4097 
+  POST group failover: 400 None {"code":400,"message":"watchGroup member is required in Group"}
+  POST 16 flows: 200
+[wait base] ONOS: 16 app flows ['PENDING_ADD']; groups [(4097, 'SELECT', 'PENDING_ADD', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'PENDING_ADD', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+[wait base] ONOS: 16 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters []
+  all base state ADDED after None s (None = not within 10 s)
+[base] OVS: ours lf1=6 lf2=7 sp1=7 sp2=7; lf1 groups=1 meters=0
+      group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+
+== T1 SELECT group: per-flow bucket choice (TCP h1/h2 -> h3, distinct --cport)
+  h1->h3 cport=40001: 9.13 Mbps err=None | bytes toward lf2 sp1=350 sp2=2899368 -> sp2
+  h1->h3 cport=40002: 9.14 Mbps err=None | bytes toward lf2 sp1=2888923 sp2=1982 -> sp1
+  h1->h3 cport=40003: 9.13 Mbps err=None | bytes toward lf2 sp1=2894630 sp2=280 -> sp1
+  h1->h3 cport=40004: 9.14 Mbps err=None | bytes toward lf2 sp1=1359 sp2=2888709 -> sp2
+  h1->h3 cport=40005: 9.14 Mbps err=None | bytes toward lf2 sp1=2892149 sp2=1708 -> sp1
+  h1->h3 cport=40006: 9.14 Mbps err=None | bytes toward lf2 sp1=2893029 sp2=280 -> sp1
+  h1->h3 cport=40007: 9.13 Mbps err=None | bytes toward lf2 sp1=2899439 sp2=280 -> sp1
+  h1->h3 cport=40008: 9.12 Mbps err=None | bytes toward lf2 sp1=1642 sp2=2906033 -> sp2
+  h1->h3 cport=40009: 9.13 Mbps err=None | bytes toward lf2 sp1=203 sp2=2899296 -> sp2
+  h1->h3 cport=40010: 9.13 Mbps err=None | bytes toward lf2 sp1=2897941 sp2=1690 -> sp1
+  h1->h3 cport=40011: 9.13 Mbps err=None | bytes toward lf2 sp1=280 sp2=2894827 -> sp2
+  h1->h3 cport=40012: 9.13 Mbps err=None | bytes toward lf2 sp1=2893861 sp2=1705 -> sp1
+  h2->h3 cport=41001: 9.14 Mbps err=None | bytes toward lf2 sp1=2893182 sp2=280 -> sp1
+  h2->h3 cport=41002: 9.14 Mbps err=None | bytes toward lf2 sp1=0 sp2=2892815 -> sp2
+  h2->h3 cport=41003: 9.12 Mbps err=None | bytes toward lf2 sp1=1623 sp2=2904393 -> sp2
+  h2->h3 cport=41004: 9.13 Mbps err=None | bytes toward lf2 sp1=2898885 sp2=280 -> sp1
+  T1 spines: ['sp2', 'sp1', 'sp1', 'sp2', 'sp1', 'sp1', 'sp1', 'sp2', 'sp2', 'sp1', 'sp2', 'sp1', 'sp1', 'sp2', 'sp2', 'sp1']
+OFPST_GROUP reply (OF1.3) (xid=0x6):
+ group_id=4097,duration=50.607s,ref_count=1,packet_count=16523,byte_count=45844337,bucket0:packet_count=9186,byte_count=25554597,bucket1:packet_count=7337,byte_count=20289740
+
+
+== T2 METER + GROUP on one flow (h2 -> h3 tcp, 3 Mbps DROP meter, then SELECT group)
+  POST meter: 201 id=1 
+  POST METER+GROUP flow: 200 
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'PENDING_ADD', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[wait T2] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+  OVS: ['cookie=0xb200000d16406f, duration=10.034s, table=0, n_packets=0, n_bytes=0, send_flow_rem priority=45000,ip,nw_src=10.0.0.2,nw_dst=10.0.0.3 actions=meter:1,group:4097']
+  h2->h3 cport=42001: 2.93 Mbps err=None | bytes toward lf2 sp1=1916072 sp2=763 -> sp1
+  h2->h3 cport=42002: 2.93 Mbps err=None | bytes toward lf2 sp1=1911629 sp2=2061 -> sp1
+  h2->h3 cport=42003: 2.93 Mbps err=None | bytes toward lf2 sp1=280 sp2=1919363 -> sp2
+  h1->h3 cport=43001: 9.45 Mbps err=None | bytes toward lf2 sp1=6640501 sp2=1988 -> sp1
+  h1->h3 cport=43002: 9.46 Mbps err=None | bytes toward lf2 sp1=1987 sp2=6634511 -> sp2
+OFPST_METER_CONFIG reply (OF1.3) (xid=0x2):
+meter=1 kbps burst bands=
+type=drop rate=3000 burst_size=300
+OFPST_METER reply (OF1.3) (xid=0x2):
+meter:1 flow_count:1 packet_in_count:3618 byte_in_count:6711534 duration:36.440s bands:
+0: packet_count:420 byte_count:964576
+
+
+== T3 liveness. lf1 groups as OVS holds them (look for watch_port):
+OFPST_GROUP_DESC reply (OF1.3) (xid=0x2):
+ group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+
+  T3b FAILOVER: ping h1->h4 every 10 ms, lf1-sp1 down at t=2 s
+  ping h1->h4: {'sent': 500, 'recv': 692, 'lost': 0, 'max_gap_pkts': 0, 'max_gap_ms': 0}
+  ping h1->h4: {'sent': 50, 'recv': 50, 'lost': 0, 'max_gap_pkts': 0, 'max_gap_ms': 0}
+  FAILOVER path after down (bytes toward lf2): {'sp1': 280, 'sp2': 5180}
+[link down] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+  T3a SELECT with lf1-sp1 down: TCP h1 -> h3, distinct --cport
+  h1->h3 cport=44001: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=1120 sp2=1120 -> None
+  h1->h3 cport=44002: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=910 sp2=840 -> None
+  h1->h3 cport=44003: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=840 sp2=840 -> None
+  h1->h3 cport=44004: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=1043 sp2=1043 -> None
+  h1->h3 cport=44005: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=1120 sp2=1190 -> None
+  h1->h3 cport=44006: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=840 sp2=840 -> None
+  h1->h3 cport=44007: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=840 sp2=1673 -> None
+  h1->h3 cport=44008: None Mbps err=no/invalid output (timeout?) | bytes toward lf2 sp1=840 sp2=1673 -> None
+  h1->h3 cport=45001: 9.14 Mbps err=None | bytes toward lf2 sp1=1642 sp2=2891885 -> sp2
+  h1->h3 cport=45002: 9.12 Mbps err=None | bytes toward lf2 sp1=280 sp2=2900092 -> sp2
+  h1->h3 cport=45003: 9.13 Mbps err=None | bytes toward lf2 sp1=2894958 sp2=280 -> sp1
+  h1->h3 cport=45004: 9.13 Mbps err=None | bytes toward lf2 sp1=2897925 sp2=1561 -> sp1
+
+== T4 ONOS restart
+[before stop] ONOS: 17 app flows ['ADDED', 'PENDING_ADD']; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[before stop] OVS: ours lf1=7 lf2=7 sp1=7 sp2=7; lf1 groups=1 meters=1
+      group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+      meter=1 kbps burst bands=
+      type=drop rate=3000 burst_size=300
+[ONOS down] OVS: ours lf1=4 lf2=4 sp1=4 sp2=4; lf1 groups=1 meters=1
+      group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+      meter=1 kbps burst bands=
+      type=drop rate=3000 burst_size=300
+  ping h1->h3: {'sent': 20, 'recv': 20, 'lost': 0, 'max_gap_pkts': 0, 'max_gap_ms': 0}
+  metered h2->h3 while ONOS down: (2.88, None)
+  lf1 available after 10.4 s
+[+25 s after start] ONOS: 0 app flows []; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[+25 s after start] OVS: ours lf1=3 lf2=3 sp1=3 sp2=3; lf1 groups=1 meters=1
+      group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+      meter=1 kbps burst bands=
+      type=drop rate=3000 burst_size=300
+  ping h1->h3: {'sent': 20, 'recv': 20, 'lost': 0, 'max_gap_pkts': 0, 'max_gap_ms': 0}
+  metered h2->h3: (9.52, None)
+[+77 s after start] ONOS: 0 app flows []; groups [(4097, 'SELECT', 'ADDED', '0x1001')]; meters [('1', 'ADDED', 'org.onosproject.rest')]
+[+77 s after start] OVS: ours lf1=3 lf2=3 sp1=3 sp2=3; lf1 groups=1 meters=1
+      group_id=4097,type=select,bucket=actions=output:3,bucket=actions=output:4
+      meter=1 kbps burst bands=
+      type=drop rate=3000 burst_size=300
+  ping h1->h3: {'sent': 20, 'recv': 20, 'lost': 0, 'max_gap_pkts': 0, 'max_gap_ms': 0}
+  metered h2->h3: (9.51, None)
+
+== cleanup (REST delete of our flows / groups / meters, then net.stop)
+  flows 204
+  group 0x1001 204
+  group 0x1002 204
+  meter 1 204
+done; results in /tmp/claude-1000/-home-mrkumli--claude-spares-spare-C9ApYb/401418eb-72b5-4b92-820a-53d2c5b76314/scratchpad/spike0b_run2

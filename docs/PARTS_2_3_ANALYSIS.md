@@ -38,7 +38,7 @@ The proposal is **sound in direction and appropriate in scope, but needs correct
 - per-leaf SELECT groups;
 - `fwd` deactivated.
 
-**Biggest technical risk:** whether ONOS 2.7's REST API plus its OVS driver correctly install SELECT groups, and groups combined with meters [D3]. This is a short Phase 0 spike that must come first.
+**Biggest technical risk:** whether ONOS 2.7's REST API plus its OVS driver correctly install SELECT groups, and groups combined with meters [D3]. This is a short Phase 0 spike that must come first. **Resolved by the Phase 0b spike (2026-11-30, §7.1):** both work. Two design changes follow: there is no data-plane liveness for SELECT buckets, and our flows are purged after an ONOS restart.
 
 **Recommendation in brief:**
 - **Implement:**
@@ -184,7 +184,7 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 ### 5.1 ECMP with SELECT groups
 
 - **How it works:** an OF1.3 SELECT group runs one bucket per packet. OVS ≥ 2.10 defaults to `dp_hash`, a symmetric L3/L4 5-tuple hash, so the choice is per flow and does not reorder packets within a TCP flow [D2]. ICMP has no ports, so a given host pair always pings over one path.
-- **ONOS support:** the REST API has group endpoints [D3]. Whether the OVS driver translates SELECT groups, and a METER + GROUP instruction pair on one flow, is **unverified**. This is the **Phase 0 spike**.
+- **ONOS support:** the REST API has group endpoints [D3]. SELECT groups and a METER + GROUP instruction pair on one flow both install and work on our ONOS 2.7 / OVS 3.3.9 [Obs, §7.1 T1–T2].
 - **Fallback if groups fail:** destination-based static split (e.g. h5 via sp1, h6 via sp2), installed as plain flows. It is deterministic, but it is "static multipath", not ECMP.
 - **Approach:** REST from Python, extending `onos_ctl.py`. No Java app.
 - **Loops:** none, given the up/down rules (§4.3).
@@ -226,7 +226,7 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 - **What ONOS already does:**
   - link detection, the `/links` view, and `/paths`;
   - `fwd`'s `fixBlackhole` repairs only `fwd`'s own flows [D1], so it is irrelevant once `fwd` is off.
-- **Data-plane fast path:** OVS supports `watch_port` liveness [D2]. If our SELECT buckets carry `watch_port` and OVS skips dead buckets, failover needs no controller [Hyp; Phase 0 check].
+- **Data-plane fast path:** OVS supports `watch_port` liveness [D2]. ~~If our SELECT buckets carry `watch_port`, failover needs no controller.~~ **Not available via REST** [Obs, §7.1 T3]: the ONOS 2.7 REST codec drops `watchPort` on SELECT buckets, OVS holds the buckets without `watch_port`, and flows were lost while the link was down. Failover is therefore the controller path below. A FAILOVER group remains untested.
 - **Controller path:** on DOWN in telemetry:
   1. remove the dead bucket from every G(·, destination) that uses it;
   2. re-pin any elephants on it.
@@ -267,7 +267,7 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 | B5 | Short burst | Bursts of 2, 4, 6, 8 s | No reaction below about 6 s | 0 events for 2–4 s | Events vs burst length | 0 events for bursts < 2 polls × 2 s | Polling aliasing |
 | B6 | Partition | `link lf1 sp1 down` + `link lf1 sp2 down` | Logs NO_PATH; no crash; restores on link-up | 100% loss lf1→remote; recovers after | Loss, controller log | No crash; correct NO_PATH; recovery ≤ 5 s after link-up | Exceptions; stale groups |
 | B7a | REST outage | Block TCP 8181 (iptables, user runs) mid-run | No new decisions; logs failures | Forwarding continues (permanent rules) | iperf3 continuity, log | Zero data-plane disruption; no decisions while blocked | Controller crash |
-| B7b | ONOS stop | `onos-service stop` mid-run | Same as B7a | Flows persist (`purgeOnDisconnection=false`, OVS secure fail mode). **After ONOS restart, extraneous rules may be purged** (`allowExtraneousRules=false`) [D4], so the app must re-install. | Continuity; post-restart state | Traffic continues while ONOS is down; state restored after restart | ONOS purges our flows |
+| B7b | ONOS stop | `onos-service stop` mid-run | Same as B7a | Flows persist (`purgeOnDisconnection=false`, OVS secure fail mode). **After an ONOS restart, our flows are purged** (`allowExtraneousRules=false`) [D4, Obs §7.1 T4], so the app must re-install them. | Continuity; post-restart state | Traffic continues while ONOS is down; state restored after restart | ONOS purges our flows |
 | B8 | Many small flows | 16–32 parallel low-rate flows (`-P`, `-b`) | No reroute (below the 1 Mbps elephant threshold) | Uplink imbalance small | Uplink imbalance \|u1−u2\|/(u1+u2) | Imbalance ≤ 0.2; 0 reroutes | Too few flows for hashing to average out |
 
 ---
@@ -284,7 +284,9 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| ONOS 2.7 REST / OVS driver mishandles SELECT groups, or meter + group | Medium | High | **Phase 0 spike**; static-split fallback |
+| ONOS 2.7 REST / OVS driver mishandles SELECT groups, or meter + group | ~~Medium~~ **Retired** (§7.1) | High | Phase 0b: both work |
+| No data-plane liveness for SELECT buckets (REST drops `watchPort`) | **Certain** (§7.1 T3) | Medium | Controller prunes the dead bucket on LINK_REMOVED; measure the outage in S2 |
+| Our flows purged after an ONOS restart; group + meter left orphaned | **Certain** (§7.1 T4) | Medium | On startup: delete our groups/meters, then re-install everything (idempotent) |
 | Wrong path inference for elephants | Medium | High | Spine counters; verify against iperf3 rates |
 | Flows purged after an ONOS restart | Medium | Medium | Re-install on startup (startup cleanup already exists) |
 | ARP/flooding on loops (`fwd` test) | Low [D1] | Medium | Static ARP + proactive rules |
@@ -293,6 +295,44 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 | The Python REST design rules out reactive per-flow features | Certain | Medium | Stated as a limitation; traffic classes |
 
 ---
+
+### 7.1 Phase 0b spike results (2026-11-30)
+
+**Setup:**
+- 2-spine / 2-leaf Mininet fabric: sp1 and sp2; lf1 with h1 and h2; lf2 with h3 and h4.
+- All links 10 Mbps / 1 ms, `max_queue_size=100`, static ARP, IPv6 off, OVS 3.3.9 with fail-mode `secure`.
+- Every rule and group was installed via ONOS 2.7 REST under app `org.onosproject.dcnspike` at priority 40000. `fwd` stayed active but never matched our traffic.
+- Return traffic (lf2→lf1) was pinned to sp2.
+- The spine a flow took was read from the OVS TX counter of each spine's port toward lf2.
+
+**Evidence:** `results/spike0b/`: `spike0b_log.txt`, `spike0b.json` and the scratch script `spike0b_script.py.txt`. Run `spike0b_run2`; three earlier attempts aborted on a script bug (HTTP 415) and installed nothing.
+
+| # | Test | Result | Verdict |
+|---|---|---|---|
+| T1 | SELECT group, 2 buckets (`POST /groups/{dev}`); 16 TCP flows h1/h2→h3 with distinct `--cport` | Group created (201) and ADDED within ~1–2 s. OVS: `type=select,bucket=actions=output:3,bucket=actions=output:4`. **Flows split 9 to sp1 and 7 to sp2**, each flow on one spine only, each at ~9.13 Mbps. Bucket counters: 25.6 MB vs 20.3 MB. | **PASS**: per-flow hashing over both buckets |
+| T2 | One flow with METER (3 Mbps DROP) + GROUP (SELECT), h2→h3 | Meter 201, flow 200; both ADDED. OVS: `actions=meter:1,group:4097`. Metered flow **2.93 Mbps** ×3 (on both spines); unmetered h1→h3 **9.45** Mbps. Meter band dropped 420 packets. | **PASS**: meter applied before the group |
+| T3a | SELECT bucket sent with `watchPort`, lf1–sp1 down | The REST codec ignores `watchPort` for SELECT. The ONOS 2.7 `GroupBucketCodec` calls `createSelectGroupBucket(treatment, weight)` (read from the jar), and OVS shows **no `watch_port`**. With the link down, **8/8** iperf3 tests failed. ONOS removed the link from `/links` (6 directed links left) but **left the group unchanged**. After link-up, 4/4 tests passed again on both spines. | **NO data-plane failover**: the controller must prune the bucket |
+| T3b | FAILOVER group with `watchPort` | **Not tested.** `POST` returned 400 "watchGroup member is required in Group": the codec requires both `watchPort` and `watchGroup` for FAILOVER. The flow that pointed at the missing group was **accepted (200) but stayed PENDING_ADD forever**, and that traffic fell back to `fwd`. The ping results for this test are therefore invalid (692 replies to 500 requests, i.e. duplicates under `fwd` on the looped fabric). | **Open** (optional retest) |
+| T4 | ONOS stop → start with our rules, group and meter installed | **ONOS down:** OVS kept our flows, group and meter, and dropped ONOS's own ARP/LLDP/BDDP punt rules. Ping h1→h3 had 0% loss, and the metered flow was still **2.88 Mbps** (enforced). **ONOS start:** lf1 was available after 10.4 s. By +25 s, **all our flows were gone from ONOS and from OVS** (`allowExtraneousRules=false`). The **group and meter stayed on the switch and ONOS still listed them as ADDED**, with the original appCookie 0x1001 / appId `rest`. They are orphaned: the h2→h3 flow ran at **9.52 Mbps (unmetered)**. Ping still worked, via `fwd`. The state was unchanged at +77 s. | **Purge confirmed**: the app must re-install on startup |
+
+**Caveats:**
+- **T3a, 8/8 failures:** iperf3 opens a control connection and a data connection, and each is hashed separately. A test therefore succeeds only if both land on the live bucket (probability ≈ 1/4 per test). So 8/8 failures is the expected outcome with no liveness. It can't show *which* flows hit the dead bucket. The conclusion (no automatic failover) does not depend on this.
+- **REST semantics:** a flow that references a group that doesn't exist is accepted by REST (200) and silently never installed. Our app must check the group state is ADDED before pointing flows at it.
+- **Duplicates under `fwd`:** the duplicates seen in T3b (`fwd` on a looped fabric) contradict our [D1] reading that `fwd` is loop-safe. Re-check this in Phase 1's `fwd` pingall before relying on `fwd` as baseline E0.
+
+**Design consequences:**
+1. **SELECT-group ECMP is the plan of record.** The static-split fallback is not needed.
+2. **METER + GROUP in one flow works**, so meters at the source leaf can coexist with ECMP (§5.5).
+3. **Link failure** is handled by the controller only:
+   - on LINK_REMOVED, modify the group to drop the bucket;
+   - expect an outage of 1–2 poll periods plus REST time;
+   - measure it in S2.
+   - Optional: retest a FAILOVER group (with `watchGroup`) as a protection scheme; it gives up ECMP for that traffic.
+4. **Startup must be idempotent:**
+   - delete our app's flows, plus *our* groups and meters (by appCookie / appId);
+   - then re-install the full forwarding state.
+   - The current `restore()` already deletes the `rest` meters on s1. Generalize it to every device.
+5. **While ONOS is down, the data plane keeps forwarding and metering** with our rules (B7b, first half). The second half of B7b (state after restart) is now known: purged, then re-installed by the app.
 
 ## 8. Dashboard impact (minimum)
 
@@ -341,7 +381,7 @@ Difficulty ratings are relative. No hour estimates.
 | Phase | Objective | Depends on | Files | Deliverable / acceptance criteria | Difficulty | Refs |
 |---|---|---|---|---|---|---|
 | **0a** | Finish Part 1: clean re-run (former step 3) | ONOS | `run_suite.py`, `experiment.py`, `analyze.py` | `results/final/` with valid B/C/A/G runs; fixed figures; README numbers replaced | Low | R4 |
-| **0b** | De-risking spike | ONOS | scratch scripts only | Via REST on a 2-leaf test fabric: (1) SELECT group installs and splits flows; (2) METER + GROUP on one flow; (3) bucket `watch_port` liveness behaviour; (4) state after an ONOS restart. Each result recorded. | Medium (highest risk) | D2, D3, D4 |
+| **0b** | De-risking spike — **DONE 2026-11-30 (§7.1)** | ONOS | scratch scripts only | Via REST on a 2-leaf test fabric: (1) SELECT group installs and splits flows; (2) METER + GROUP on one flow; (3) bucket `watch_port` liveness behaviour; (4) state after an ONOS restart. Each result recorded. | Medium (highest risk) | D2, D3, D4, D6 |
 | 1 | Fabric topology | 0b | `topology/fabric.py`, `fabric_config.py` | pingall 0% loss with `fwd`; ONOS sees 6 devices, 16 directed links, 8 hosts; flood/ARP behaviour logged | Low | P1–P3, D1 |
 | 2 | Proactive ECMP + telemetry | 1 | `app/fabric_ctl.py`, `app/telemetry.py` | `fwd` off, static ARP, pingall OK; per-uplink rates within ±10% of iperf3; S1b collision trials | Medium | P1, P2, P5, D2 |
 | 3 | Elephant reroute | 2 | `app/elephants.py`, controller loop | S1 passes 5/5; path inference matches spine counters | High | R3, P4 |
