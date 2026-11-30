@@ -129,6 +129,47 @@ def install():
             'removed': rm, 'groups_added_s': g_s, 'flows_added_s': f_s, 'total_s': round(time.time() - t0, 2)}
 
 
+def group_ports():
+    """{(leaf, dst_leaf): {out_port: bucketId}} for our installed groups (from ONOS)."""
+    rev = {gid(a, b): (a, b) for a in C.LEAVES for b in C.LEAVES if a != b}
+    res = {}
+    for lf in C.LEAVES:
+        for g in _req('GET', f'/groups/{C.dev(lf)}').json().get('groups', []):
+            if g['id'] in rev:
+                res[rev[g['id']]] = {int(b['treatment']['instructions'][0]['port']): b['bucketId'] for b in g['buckets']}
+    return res
+
+
+def reconcile(links=None):
+    """Bring every leaf group's buckets in line with the live links (Phase 4 link-failure handling).
+    Adds missing buckets BEFORE removing dead ones, and never removes a group's last bucket: when a leaf pair
+    has no live path the pair is reported in no_path (its traffic is lost either way) and the dead bucket stays
+    until a path returns. Flows and spine rules are not touched: spines only send down, so once no leaf bucket
+    points at a dead uplink, nothing is sent into it. Returns what changed."""
+    t0 = time.time()
+    links = discover() if links is None else links
+    have = group_ports()
+    out = lambda p: {'type': 'SELECT', 'weight': 1, 'treatment': {'instructions': [{'type': 'OUTPUT', 'port': str(p)}]}}
+    changes, no_path = [], []
+    for lf in C.LEAVES:
+        for d in C.LEAVES:
+            if d == lf or (lf, d) not in have: continue
+            want = {links[(lf, sp)] for sp in C.SPINES if (lf, sp) in links and (sp, d) in links}
+            cur = have[(lf, d)]
+            g = hex(gid(lf, d))
+            add = sorted(want - set(cur))
+            if add:
+                _req('POST', f'/groups/{C.dev(lf)}/{g}/buckets', json={'buckets': [out(p) for p in add]})
+                changes.append((lf, d, 'add', add))
+            if not want:
+                no_path.append((lf, d)); continue
+            rm = sorted(set(cur) - want)
+            if rm:
+                _req('DELETE', f"/groups/{C.dev(lf)}/{g}/buckets/{','.join(str(cur[p]) for p in rm)}")
+                changes.append((lf, d, 'remove', rm))
+    return {'changes': changes, 'no_path': no_path, 'rest_s': round(time.time() - t0, 3)}
+
+
 def status():
     fl = our_flows(); gr = our_groups()
     return {'flows': len(fl), 'flow_states': sorted({f['state'] for f in fl}),

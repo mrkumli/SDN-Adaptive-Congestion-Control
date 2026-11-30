@@ -1,0 +1,545 @@
+{
+ "time": "2026-11-30 23:29:52",
+ "devices_s": 0.0,
+ "links_s": 3.1,
+ "installed_s": 9.5,
+ "pingall_loss_pct": 0.0,
+ "S2": {
+  "flows": [
+   {
+    "flow": "h1->h5:5201",
+    "cport": 47946,
+    "error": null,
+    "outage_s": 2.6,
+    "outage_start_rel_down_s": 0.0,
+    "mbps_before_down": 3.98,
+    "min_mbps_after_up": 0.0,
+    "zero_intervals_after_up": 25,
+    "received_mbps": 3.84,
+    "intervals_side": "sender"
+   },
+   {
+    "flow": "h1->h6:5201",
+    "cport": 34858,
+    "error": null,
+    "outage_s": 1.6,
+    "outage_start_rel_down_s": 0.0,
+    "mbps_before_down": 5.87,
+    "min_mbps_after_up": 0.0,
+    "zero_intervals_after_up": 30,
+    "received_mbps": 3.59,
+    "intervals_side": "sender"
+   },
+   {
+    "flow": "h2->h5:5202",
+    "cport": 52011,
+    "error": null,
+    "outage_s": 3.2,
+    "outage_start_rel_down_s": 3.8,
+    "mbps_before_down": 5.24,
+    "min_mbps_after_up": 0.0,
+    "zero_intervals_after_up": 29,
+    "received_mbps": 3.56,
+    "intervals_side": "sender"
+   },
+   {
+    "flow": "h2->h6:5202",
+    "cport": 20175,
+    "error": null,
+    "outage_s": 1.8,
+    "outage_start_rel_down_s": 4.8,
+    "mbps_before_down": 4.4,
+    "min_mbps_after_up": 0.0,
+    "zero_intervals_after_up": 27,
+    "received_mbps": 3.68,
+    "intervals_side": "sender"
+   }
+  ],
+  "pings": [
+   {
+    "ping": "h1->h5",
+    "replies": 2032,
+    "max_gap_s": 0.075,
+    "gap_start": 1796063428.324953,
+    "gap_start_rel_down_s": 0.83
+   },
+   {
+    "ping": "h2->h6",
+    "replies": 2011,
+    "max_gap_s": 0.055,
+    "gap_start": 1796063431.058514,
+    "gap_start_rel_down_s": 3.56
+   }
+  ],
+  "link_down_detected_s": 0.234,
+  "repair_applied_s": 0.302,
+  "repair": {
+   "changes": [
+    [
+     "lf1",
+     "lf2",
+     "remove",
+     [
+      3
+     ]
+    ],
+    [
+     "lf1",
+     "lf3",
+     "remove",
+     [
+      3
+     ]
+    ],
+    [
+     "lf1",
+     "lf4",
+     "remove",
+     [
+      3
+     ]
+    ],
+    [
+     "lf2",
+     "lf1",
+     "remove",
+     [
+      3
+     ]
+    ],
+    [
+     "lf3",
+     "lf1",
+     "remove",
+     [
+      3
+     ]
+    ],
+    [
+     "lf4",
+     "lf1",
+     "remove",
+     [
+      3
+     ]
+    ]
+   ],
+   "no_path": [],
+   "rest_s": 0.068
+  },
+  "link_up_detected_s": 0.215,
+  "readd_applied_s": 0.339,
+  "readd": {
+   "changes": [
+    [
+     "lf1",
+     "lf2",
+     "add",
+     [
+      3
+     ]
+    ],
+    [
+     "lf1",
+     "lf3",
+     "add",
+     [
+      3
+     ]
+    ],
+    [
+     "lf1",
+     "lf4",
+     "add",
+     [
+      3
+     ]
+    ],
+    [
+     "lf2",
+     "lf1",
+     "add",
+     [
+      3
+     ]
+    ],
+    [
+     "lf3",
+     "lf1",
+     "add",
+     [
+      3
+     ]
+    ],
+    [
+     "lf4",
+     "lf1",
+     "add",
+     [
+      3
+     ]
+    ]
+   ],
+   "no_path": [],
+   "rest_s": 0.124
+  },
+  "affected_flows": 4,
+  "max_flow_outage_s": 3.2
+ },
+ "B6": {
+  "no_path_logged": true,
+  "no_path_after_s": 0.324,
+  "no_path_pairs": [
+   [
+    "lf1",
+    "lf2"
+   ],
+   [
+    "lf1",
+    "lf3"
+   ],
+   [
+    "lf1",
+    "lf4"
+   ],
+   [
+    "lf2",
+    "lf1"
+   ],
+   [
+    "lf3",
+    "lf1"
+   ],
+   [
+    "lf4",
+    "lf1"
+   ]
+  ],
+  "replies_during_partition": 0,
+  "recovery_after_up_s": 0.06,
+  "controller_alive": true,
+  "repair_failed_events": 0
+ },
+ "pass": {
+  "S2_detect_and_repair": true,
+  "S2_some_flow_crossed_sp1": true,
+  "S2_some_flow_unaffected": false,
+  "S2_readd_after_up": true,
+  "B6_no_path_logged": true,
+  "B6_alive_and_recovered_5s": true
+ },
+ "events": [
+  [
+   1796063407.491,
+   "INSTALLED",
+   9450.0,
+   {
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 7.27,
+    "flows_added_s": 1.93,
+    "total_s": 9.45
+   }
+  ],
+  [
+   1796063427.731,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796063427.731,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796063427.799,
+   "REPAIR_APPLIED",
+   68.0232048034668,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.068
+   }
+  ],
+  [
+   1796063447.712,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796063447.712,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796063447.836,
+   "REPAIR_APPLIED",
+   124.26400184631348,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.124
+   }
+  ],
+  [
+   1796063466.976,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796063466.976,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp2"
+   }
+  ],
+  [
+   1796063466.977,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796063466.977,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp2>lf1"
+   }
+  ],
+  [
+   1796063467.018,
+   "NO_PATH",
+   41.689157485961914,
+   {
+    "pairs": [
+     [
+      "lf1",
+      "lf2"
+     ],
+     [
+      "lf1",
+      "lf3"
+     ],
+     [
+      "lf1",
+      "lf4"
+     ],
+     [
+      "lf2",
+      "lf1"
+     ],
+     [
+      "lf3",
+      "lf1"
+     ],
+     [
+      "lf4",
+      "lf1"
+     ]
+    ],
+    "changes": []
+   }
+  ],
+  [
+   1796063467.018,
+   "REPAIR_APPLIED",
+   41.689157485961914,
+   {
+    "changes": [],
+    "no_path": [
+     [
+      "lf1",
+      "lf2"
+     ],
+     [
+      "lf1",
+      "lf3"
+     ],
+     [
+      "lf1",
+      "lf4"
+     ],
+     [
+      "lf2",
+      "lf1"
+     ],
+     [
+      "lf3",
+      "lf1"
+     ],
+     [
+      "lf4",
+      "lf1"
+     ]
+    ],
+    "rest_s": 0.041
+   }
+  ],
+  [
+   1796063476.811,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796063476.811,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp2"
+   }
+  ],
+  [
+   1796063476.811,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796063476.811,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf1"
+   }
+  ],
+  [
+   1796063476.858,
+   "REPAIR_APPLIED",
+   46.94700241088867,
+   {
+    "changes": [],
+    "no_path": [],
+    "rest_s": 0.046
+   }
+  ]
+ ],
+ "samples_logged": 61
+}

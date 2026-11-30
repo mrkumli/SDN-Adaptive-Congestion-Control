@@ -50,6 +50,7 @@ class Telemetry:
             if s in NAME and d in NAME and l.get('state', 'ACTIVE') == 'ACTIVE':
                 live[(NAME[s], NAME[d])] = int(l['src']['port'])
         self.port.update(live)
+        self.live = live                                       # {(src, dst): src_port} of this sample, for the controller
         stats = {(st['device'], p['port']): p for st in _get('/statistics/ports')['statistics'] for p in st['ports']}
         out = {}
         for u in UPLINKS:

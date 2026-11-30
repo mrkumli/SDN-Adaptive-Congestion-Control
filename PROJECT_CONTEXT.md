@@ -376,7 +376,22 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - `fwd` was re-activated after the run (needed for Part 1). **Phase 2+ runs need it OFF.**
 - Telemetry fix: ONOS 2.7 REST port stats carry only an integer `durationSec` (no `durationNano`). Telemetry derives each interval as k × poll period, with k from the wall-clock gap between samples. Part 1's `monitor.py` divides by the integer second delta, so a single sample can be off by ×0.67–×2 when the delta reads 1 or 3 s. Part 1 code was not changed.
 
-**Next (reduced roadmap): Phase 4, link failure.** On a missing uplink, the controller re-plans and modifies the affected groups (bucket pruning); measure the outage in S2. Then Phase 5 (meters on the fabric).
+- Phase 4 link failure (2026-11-30):
+  - Code:
+    - `fabric_ctl.reconcile()` changes only the buckets that differ (ONOS REST bucket add/remove); it adds before removing and never removes a group's last bucket (NO_PATH);
+    - `app/fabric_app.py` is the controller loop (0.25 s; log `results/fabric_log.csv`, appended);
+    - the check script is `topology/phase4_check.py`.
+  - **Valid run: `results/phase4/check_20261130_232952.json` + `reanalysis_20261130_232952.json` (receiver-side, 1 s resolution):**
+    - S2 controller: lf1–sp1 down detected in 0.23 s, repair applied at 0.30 s (6 buckets); link-up detected 0.22 s, buckets re-added 0.34 s;
+    - S2 flows that crossed sp1 (2 of 4): **1–2 s** zero delivery, then recovered; flows on sp2: no failover outage. One 1 s congestion stall came 4 s later, with 4 flows on one 10 Mbps uplink;
+    - S2 after link-up: no zero seconds;
+    - S2 pings (20 ms): max gap 75 / 55 ms;
+    - B6: NO_PATH logged 0.32 s after the partition; 0 replies during it; replies resumed **0.06 s** after link-up; controller alive; 0 REPAIR_FAILED.
+  - The check JSON's own flow fields and `S2_some_flow_unaffected=false` are invalid: they used sender-side iperf3 intervals.
+  - Run `20261130_232429` is superseded for flow and ping outages: a never-read ping pipe blocked ping. Its controller timings and B6 are consistent with the valid run.
+  - Both measurement bugs are fixed in the check script (servers `-i 0.2`, receiver text parsed, ping output to files, raw output kept), so Phase 6 S2 runs get 0.2 s resolution.
+
+**Next: Phase 5 (meters on the fabric).** Generalize Part 1's meter restriction to the source leaf, with class-based matching (DSCP EF protected). The instructions become METER + GROUP, validated in spike T2.
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

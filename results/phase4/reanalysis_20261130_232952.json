@@ -1,0 +1,115 @@
+{
+ "source": "check_20261130_232952.json + raw_20261130_232952/ (receiver-side iperf3 server text, 1 s intervals)",
+ "method": "phase4_check.flow_outage (fixed parser), t_launch = t_down - 15 s, t_down = LINK_DOWN event - 0.234 s detection",
+ "why": "the check run itself used sender-side intervals (socket-buffer stalls), so its flow outage numbers and S2_some_flow_unaffected are invalid",
+ "flows": {
+  "h1_h5_5201": {
+   "outage_s": 2.0,
+   "outage_start_rel_down_s": 0.0,
+   "mbps_before_down": 4.19,
+   "min_mbps_after_up": 3.15,
+   "zero_intervals_after_up": 0,
+   "received_mbps": 3.84,
+   "intervals_side": "receiver",
+   "interval_s": 1.0
+  },
+  "h1_h6_5201": {
+   "outage_s": 1.0,
+   "outage_start_rel_down_s": 0.0,
+   "mbps_before_down": 5.45,
+   "min_mbps_after_up": 3.14,
+   "zero_intervals_after_up": 0,
+   "received_mbps": 3.59,
+   "intervals_side": "receiver",
+   "interval_s": 1.0
+  },
+  "h2_h5_5202": {
+   "outage_s": 1.0,
+   "outage_start_rel_down_s": 4.0,
+   "mbps_before_down": 5.24,
+   "min_mbps_after_up": 3.15,
+   "zero_intervals_after_up": 0,
+   "received_mbps": 3.56,
+   "intervals_side": "receiver",
+   "interval_s": 1.0
+  },
+  "h2_h6_5202": {
+   "outage_s": 0.0,
+   "outage_start_rel_down_s": null,
+   "mbps_before_down": 4.19,
+   "min_mbps_after_up": 4.19,
+   "zero_intervals_after_up": 0,
+   "received_mbps": 3.68,
+   "intervals_side": "receiver",
+   "interval_s": 1.0
+  }
+ },
+ "failover_affected": [
+  "h1_h5_5201",
+  "h1_h6_5201"
+ ],
+ "failover_outage_s": {
+  "h1_h5_5201": 2.0,
+  "h1_h6_5201": 1.0
+ },
+ "unaffected": [
+  "h2_h5_5202",
+  "h2_h6_5202"
+ ],
+ "pings": [
+  {
+   "ping": "h1->h5",
+   "replies": 2032,
+   "max_gap_s": 0.075,
+   "gap_start": 1796063428.324953,
+   "gap_start_rel_down_s": 0.83
+  },
+  {
+   "ping": "h2->h6",
+   "replies": 2011,
+   "max_gap_s": 0.055,
+   "gap_start": 1796063431.058514,
+   "gap_start_rel_down_s": 3.56
+  }
+ ],
+ "controller": {
+  "link_down_detected_s": 0.234,
+  "repair_applied_s": 0.302,
+  "link_up_detected_s": 0.215,
+  "readd_applied_s": 0.339
+ },
+ "B6": {
+  "no_path_logged": true,
+  "no_path_after_s": 0.324,
+  "no_path_pairs": [
+   [
+    "lf1",
+    "lf2"
+   ],
+   [
+    "lf1",
+    "lf3"
+   ],
+   [
+    "lf1",
+    "lf4"
+   ],
+   [
+    "lf2",
+    "lf1"
+   ],
+   [
+    "lf3",
+    "lf1"
+   ],
+   [
+    "lf4",
+    "lf1"
+   ]
+  ],
+  "replies_during_partition": 0,
+  "recovery_after_up_s": 0.06,
+  "controller_alive": true,
+  "repair_failed_events": 0
+ }
+}
