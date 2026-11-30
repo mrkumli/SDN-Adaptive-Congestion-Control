@@ -1,0 +1,92 @@
+[
+  {
+    "run": "final/A_run1",
+    "scenario": "A",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/A_run2",
+    "scenario": "A",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/A_run3",
+    "scenario": "A",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/B_run1",
+    "scenario": "B",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/C_run1",
+    "scenario": "C",
+    "valid": true,
+    "detail": "33 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/B_run2",
+    "scenario": "B",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/C_run2",
+    "scenario": "C",
+    "valid": true,
+    "detail": "33 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/B_run3",
+    "scenario": "B",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/C_run3",
+    "scenario": "C",
+    "valid": true,
+    "detail": "33 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/B_run4",
+    "scenario": "B",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/C_run4",
+    "scenario": "C",
+    "valid": true,
+    "detail": "34 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/B_run5",
+    "scenario": "B",
+    "valid": true,
+    "detail": "0 controller rows (must be 0)"
+  },
+  {
+    "run": "final/C_run5",
+    "scenario": "C",
+    "valid": true,
+    "detail": "33 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/G_run1",
+    "scenario": "G",
+    "valid": true,
+    "detail": "34 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  },
+  {
+    "run": "final/G_run2",
+    "scenario": "G",
+    "valid": true,
+    "detail": "33 controller rows, events ['RESTRICT_APPLIED', 'RESTORE_APPLIED']"
+  }
+]

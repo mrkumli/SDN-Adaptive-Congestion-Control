@@ -1,0 +1,25 @@
+window,metric,B_mean,B_sd,C_mean,C_sd
+pre,Ping avg (ms),10.048,0.014,10.062,0.004
+pre,Ping loss (%),0.0,0.0,0.0,0.0
+pre,UDP throughput (Mbps),1.0,0.0,1.0,0.0
+pre,UDP loss (%),0.0,0.0,0.0,0.0
+pre,UDP jitter (ms),0.012,0.005,0.014,0.004
+during_early,Ping avg (ms),504.748,0.273,209.464,43.023
+during_early,Ping loss (%),0.0,0.0,0.0,0.0
+during_early,UDP throughput (Mbps),0.905,0.0,1.0,0.0
+during_early,UDP loss (%),0.0,0.0,0.0,0.0
+during_early,UDP jitter (ms),1.651,0.065,1.327,0.154
+during_early,Bulk h1 (Mbps),4.316,0.048,4.002,0.235
+during_early,Bulk h3 (Mbps),4.281,0.0,3.774,0.265
+during_steady,Ping avg (ms),1481.124,38.037,10.578,0.072
+during_steady,Ping loss (%),17.778,3.928,0.0,0.0
+during_steady,UDP throughput (Mbps),0.822,0.02,1.0,0.0
+during_steady,UDP loss (%),17.542,2.121,0.0,0.0
+during_steady,UDP jitter (ms),4.255,1.061,0.596,0.036
+during_steady,Bulk h1 (Mbps),4.183,0.139,2.913,0.0
+during_steady,Bulk h3 (Mbps),4.194,0.27,2.889,0.032
+post,Ping avg (ms),73.346,7.933,10.05,0.004
+post,Ping loss (%),0.0,0.0,0.0,0.0
+post,UDP throughput (Mbps),1.057,0.001,1.0,0.0
+post,UDP loss (%),0.118,0.117,0.0,0.0
+post,UDP jitter (ms),0.384,0.227,0.011,0.001

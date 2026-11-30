@@ -1,0 +1,23 @@
+{
+  "t0": 1796059709.8382604,
+  "t_end": 1796059771.9118202,
+  "name": "final/C_run5",
+  "duration": 60,
+  "bulk": true,
+  "bulk_hosts": [
+    "h1",
+    "h3"
+  ],
+  "bulk_start": 10,
+  "bulk_stop": 40,
+  "ping_interval_s": 0.2,
+  "early_s": 12,
+  "controller_log_rows": 33,
+  "controller_events": [
+    "RESTRICT_APPLIED",
+    "RESTORE_APPLIED"
+  ],
+  "argv": [
+    "final/C_run5"
+  ]
+}

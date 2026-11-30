@@ -190,7 +190,7 @@ Earlier note on the empty host list: The control loop does not depend on the ONO
 | Detection (80% × 3) | Implemented and verified (logs) |
 | Meter restriction | Verified. Live 2026-11-30: `restrict()` returns in ~574 ms; both meters and all 4 flows reach ONOS state ADDED within 1.28 s (an upper bound, since ONOS confirms ADDED on its 2 s stats poll); `restore()` returns to 0 flows / 0 meters. Effect seen in the data: bulk ≈ 2.9 Mbps, utilization ~70%. |
 | Recovery (50% × 5, cooldown) | Implemented and verified (logs) |
-| Offered-load guard | Implemented, **not exercised** by any recorded experiment |
+| Offered-load guard | Implemented and verified: G runs in `results/final/` (2026-11-30) |
 | ONOS/REST failure handling | Implemented in step 2 (timeouts, rollback, retry). The failure paths are verified with mocks. The normal path is verified live: startup cleanup, 2.03 s sampling, clean Ctrl-C exit. |
 | Experiments B/C ×3 | Done. Raw data present. |
 | Scenario A | 1 old-format run only |
@@ -200,6 +200,23 @@ Earlier note on the empty host list: The control loop does not depend on the ONO
 | Report / presentation | Claimed complete in README; **not in the repo** (unknown) |
 
 ## 12. Existing results — what the data actually supports
+
+**FINAL DATASET (2026-11-30): `results/final/`. Use this for the README and report.**
+
+- **Runs:** A×3, B×5, C×5 (interleaved), G×2. All 15 valid per `suite_log.json`.
+- **Steady window, B → C:**
+  - ping 1481 ± 38 → 10.58 ± 0.07 ms;
+  - ping loss 17.8 → 0%;
+  - UDP loss 17.5 → 0%;
+  - jitter 4.26 → 0.60 ms;
+  - bulk 4.18 / 4.19 → 2.91 / 2.89 Mbps.
+- **Early window, C:** RTT 209 ± 43 ms (B: 505 ms).
+- **Timing:** detect 6.8–8.5 s (mean 7.3), restrict action 521–552 ms, recover 10.4–11.2 s.
+- **G:** the guard held RESTRICTED for 11 readings per run at about 40% utilization, with h1 offering about 3.3 Mbps. Restore came 11.1–11.7 s after bulk stop. This is the **first experimental evidence for the guard.**
+- The README was updated to these numbers.
+- The dashboard still shows the old root-level data until Phase 7 (`build_data.py` reads `results/` root).
+
+The text below describes the earlier datasets (history).
 
 There are two datasets with the same directory names:
 - **Oct 31 dataset** (commit `1d6b64f`): the source of every README number. Reproduced exactly from git history: B ping 1388 ms, loss 18.89%, UDP 0.813 Mbps, UDP loss 18.7%, jitter 4.68 ms, bulk 4.21. Detect 7.54 / 7.52 / 7.59 s, restrict action 529 / 525 / 532 ms, recover 11.46 / 11.42 / 11.45 s.
@@ -290,8 +307,15 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 - Policy: reroute first, meter second.
 - Protected traffic is identified by class (DSCP or port), not by hard-coded IPs.
 
+**Phase 0a tooling (implemented 2026-11-30; not yet run live):**
+- `topology/run_suite.py SET`: A×3, B/C×5 interleaved, G×2 (h1-only bulk).
+- It manages the controller itself and validity-checks each run.
+- `experiment.py --bulk-hosts`.
+- `analyze.py [SET]`: per-dataset outputs, A summary, G guard report written to `extra_summary.json`.
+- Tested on scratch copies only: the root `summary_table` output is unchanged, and the pre-flight check works.
+
 **Phase order:**
-- 0a: clean Part 1 re-run (the old roadmap step 3).
+- 0a: clean Part 1 re-run. **DONE 2026-11-30: `results/final/`, 15/15 valid.**
 - 0b: REST spike covering SELECT groups, METER+GROUP, OVS `watch_port` liveness, and state after an ONOS restart. This is the highest risk.
 - 1: fabric.
 - 2: ECMP + telemetry.

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """analyze.py - aggregate B (no control) vs C (ONOS control): table, detection/recovery times, figures.
-Run: python3 analyze.py"""
-import csv, glob, json, os, re, statistics as st
+Also summarizes A (baseline) and G (h1-only bulk: offered-load guard) runs when present.
+Run: python3 analyze.py [SET]     SET = dataset folder under results/ (e.g. final); default: results/ itself.
+Outputs (summary_table.csv, extra_summary.json, fig1-3) are written into that folder."""
+import csv, glob, json, os, re, statistics as st, sys
 import matplotlib; matplotlib.use('Agg')              # save PNGs, no display needed
 import matplotlib.pyplot as plt
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results')
+R0 = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results'))
+R = os.path.join(R0, sys.argv[1]) if len(sys.argv) > 1 else R0
+if not os.path.isdir(R): sys.exit(f'no such dataset folder: {R}')
 BS, BE, DUR, INT = 10, 40, 60, 0.2                    # bulk start/stop, run length, ping interval (as in experiment.py)
-runs = lambda p: sorted(glob.glob(os.path.join(R, p + '_run[0-9]')))
+runs = lambda p: sorted(glob.glob(os.path.join(R, p + '_run[0-9]*')), key=lambda d: int(d.rsplit('_run', 1)[1]))
 WINS = ['pre', 'during_early', 'during_steady', 'post']
 METRICS = [('ping_avg_ms', 'Ping avg (ms)'), ('ping_loss_pct', 'Ping loss (%)'), ('udp_mbps', 'UDP throughput (Mbps)'),
            ('udp_loss_pct', 'UDP loss (%)'), ('udp_jitter_ms', 'UDP jitter (ms)'),
@@ -32,8 +36,8 @@ print(f'runs: B={len(S["B"])} C={len(S["C"])}')
 # ---- 2) controller timing, aligned to each run's start time t0 ----
 # Controller rows come from every available source, de-duplicated by timestamp: per-run slices written by
 # experiment.py (C_runN/controller_log.csv), the appended live log, and the legacy hand-copied C_controller_log.csv.
-LOG_SRC = [os.path.join(d, 'controller_log.csv') for d in runs('C')] + \
-          [os.path.join(R, 'controller_log.csv'), os.path.join(R, 'C_controller_log.csv')]
+LOG_SRC = [os.path.join(d, 'controller_log.csv') for d in runs('C') + runs('G')] + \
+          [os.path.join(R0, 'controller_log.csv'), os.path.join(R0, 'C_controller_log.csv')]
 seen = {}
 for pth in LOG_SRC:
     if os.path.exists(pth):
@@ -93,3 +97,24 @@ plt.xlabel('time (s)'); plt.ylabel('utilization (%)'); plt.legend(fontsize=7)
 plt.title(f'Bottleneck utilization and controller state ({os.path.basename(c_plot)})')
 plt.tight_layout(); plt.savefig(os.path.join(R, 'fig3_utilization.png'), dpi=150)
 print('\nsaved: summary_table.csv, fig1_protected_metrics.png, fig2_rtt_timeline.png, fig3_utilization.png')
+
+# ---- 4) A baseline and G (offered-load guard) runs, when present ----
+extra = {}
+A = [json.load(open(os.path.join(d, 'summary.json'))).get('all', {}) for d in runs('A')]
+if A:
+    extra['A'] = {k: (round(st.mean(v), 3), round(st.stdev(v), 3) if len(v) > 1 else 0.0)
+                  for k in ('ping_avg_ms', 'ping_loss_pct', 'udp_mbps', 'udp_loss_pct', 'udp_jitter_ms')
+                  if (v := [x[k] for x in A if x.get(k) is not None])}
+    print(f'\nA baseline (n={len(A)}, mean, sd):', extra['A'])
+for d in runs('G'):                                  # h1-only bulk: restricted util ~ (3 + 1)/10 < 50%, guard must hold
+    t0, n = t0_of(d), os.path.basename(d)
+    rows = [r for r in log if t0 <= float(r['t_epoch']) <= t0 + DUR + 10]
+    held = [r for r in rows if r['state'] == 'RESTRICTED' and float(r['util_pct']) < 100 * 0.50
+            and r['off_h1_mbps'] not in ('', None) and float(r['off_h1_mbps']) > 0.8 * 3.0]
+    rs = [float(r['t_epoch']) - t0 for r in rows if r['event'] == 'RESTRICT_APPLIED']
+    ro = [float(r['t_epoch']) + float(r['action_ms'] or 0) / 1000 - t0 for r in rows if r['event'] == 'RESTORE_APPLIED']
+    extra[n] = {'guard_held_readings': len(held), 'restrict_at_s': round(rs[0], 1) if rs else None,
+                'restore_after_bulk_stop_s': round(ro[0] - BE, 1) if ro else None}
+    print(f'{n}: readings held RESTRICTED only by the offered-load guard (util < 50%, h1 offering > 2.4 Mbps): '
+          f'{len(held)}; restrict at {extra[n]["restrict_at_s"]} s; restore {extra[n]["restore_after_bulk_stop_s"]} s after bulk stop')
+if extra: json.dump(extra, open(os.path.join(R, 'extra_summary.json'), 'w'), indent=2)

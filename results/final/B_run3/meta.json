@@ -1,0 +1,20 @@
+{
+  "t0": 1796059220.7276242,
+  "t_end": 1796059287.4755266,
+  "name": "final/B_run3",
+  "duration": 60,
+  "bulk": true,
+  "bulk_hosts": [
+    "h1",
+    "h3"
+  ],
+  "bulk_start": 10,
+  "bulk_stop": 40,
+  "ping_interval_s": 0.2,
+  "early_s": 12,
+  "controller_log_rows": 0,
+  "controller_events": [],
+  "argv": [
+    "final/B_run3"
+  ]
+}

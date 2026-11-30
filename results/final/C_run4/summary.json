@@ -1,0 +1,38 @@
+{
+  "pre": {
+    "ping_avg_ms": 10.062,
+    "ping_max_ms": 10.3,
+    "ping_loss_pct": 0.0,
+    "udp_mbps": 1.0,
+    "udp_loss_pct": 0.0,
+    "udp_jitter_ms": 0.011
+  },
+  "during_early": {
+    "ping_avg_ms": 282.033,
+    "ping_max_ms": 617.0,
+    "ping_loss_pct": 0.0,
+    "udp_mbps": 1.0,
+    "udp_loss_pct": 0.0,
+    "udp_jitter_ms": 1.506,
+    "h1_mbps": 4.107,
+    "h3_mbps": 4.019
+  },
+  "during_steady": {
+    "ping_avg_ms": 10.459,
+    "ping_max_ms": 13.1,
+    "ping_loss_pct": 0.0,
+    "udp_mbps": 1.0,
+    "udp_loss_pct": 0.0,
+    "udp_jitter_ms": 0.572,
+    "h1_mbps": 2.913,
+    "h3_mbps": 2.913
+  },
+  "post": {
+    "ping_avg_ms": 10.052,
+    "ping_max_ms": 10.2,
+    "ping_loss_pct": 0.0,
+    "udp_mbps": 1.0,
+    "udp_loss_pct": 0.0,
+    "udp_jitter_ms": 0.012
+  }
+}

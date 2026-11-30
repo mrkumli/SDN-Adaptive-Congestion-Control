@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Repeatable experiment on the Task 1 topology.
-Usage: sudo python3 experiment.py NAME [--duration 60] [--bulk-start 10] [--bulk-stop 40] [--no-bulk] [--force]
+Usage: sudo python3 experiment.py NAME [--duration 60] [--bulk-start 10] [--bulk-stop 40] [--no-bulk] [--bulk-hosts h1,h3] [--force]
 Refuses to overwrite an existing results/NAME unless --force. Writes meta.json (run parameters) and, if the
 controller app was logging during the run, a per-run slice of results/controller_log.csv as NAME/controller_log.csv."""
 import argparse, csv, json, os, re, subprocess, sys, time
@@ -14,6 +14,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('name'); ap.add_argument('--duration', type=int, default=60)   # 60 s = what analyze.py assumes
 ap.add_argument('--bulk-start', type=int, default=10); ap.add_argument('--bulk-stop', type=int, default=40)
 ap.add_argument('--no-bulk', action='store_true')
+ap.add_argument('--bulk-hosts', default='h1,h3', help='bulk senders: h1 (-> h4) and/or h3 (-> h5)')
 ap.add_argument('--force', action='store_true', help='overwrite an existing results/NAME')
 a = ap.parse_args()
 RES = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results'))
@@ -25,6 +26,8 @@ os.makedirs(OUT, exist_ok=True)
 INT = 0.2                                   # ping interval (s)
 NP = int(a.duration / INT)                  # number of pings
 bulk = not a.no_bulk
+BULK = [h for h in a.bulk_hosts.split(',') if h] if bulk else []   # h1 -> h4, h3 -> h5 (unchanged pairing)
+assert set(BULK) <= {'h1', 'h3'}, '--bulk-hosts accepts h1 and/or h3'
 DN = subprocess.DEVNULL
 
 setLogLevel('warning')
@@ -39,9 +42,8 @@ try:
     h1, h2, h3, h4, h5 = [net.get(n) for n in ('h1', 'h2', 'h3', 'h4', 'h5')]
     # one-shot iperf3 servers (-1) write JSON when their test ends
     srv = [h4.popen(['iperf3', '-s', '-p', '5202', '-1', '-J'], stdout=fh('srv_h2.json'))]
-    if bulk:
-        srv += [h4.popen(['iperf3', '-s', '-p', '5201', '-1', '-J'], stdout=fh('srv_h1.json')),
-                h5.popen(['iperf3', '-s', '-p', '5201', '-1', '-J'], stdout=fh('srv_h3.json'))]
+    if 'h1' in BULK: srv.append(h4.popen(['iperf3', '-s', '-p', '5201', '-1', '-J'], stdout=fh('srv_h1.json')))
+    if 'h3' in BULK: srv.append(h5.popen(['iperf3', '-s', '-p', '5201', '-1', '-J'], stdout=fh('srv_h3.json')))
     time.sleep(1)
     T0 = time.time()                            # run start, used to align controller logs
     # protected traffic: ping (latency/loss) + 1 Mbps UDP (throughput/loss/jitter), h2 -> h4
@@ -49,8 +51,8 @@ try:
           h2.popen(['iperf3', '-c', '10.0.0.4', '-p', '5202', '-u', '-b', '1M', '-t', str(a.duration)], stdout=DN)]
     if bulk:                                # bulk TCP from h1 and h3 over the bottleneck
         time.sleep(a.bulk_start); t = str(a.bulk_stop - a.bulk_start)
-        cl += [h1.popen(['iperf3', '-c', '10.0.0.4', '-p', '5201', '-t', t], stdout=DN),
-               h3.popen(['iperf3', '-c', '10.0.0.5', '-p', '5201', '-t', t], stdout=DN)]
+        if 'h1' in BULK: cl.append(h1.popen(['iperf3', '-c', '10.0.0.4', '-p', '5201', '-t', t], stdout=DN))
+        if 'h3' in BULK: cl.append(h3.popen(['iperf3', '-c', '10.0.0.5', '-p', '5201', '-t', t], stdout=DN))
     for p in cl: p.wait()
     time.sleep(2)
     for p in srv: p.wait()
@@ -66,7 +68,7 @@ try:
                 csv.writer(f).writerows([hdr] + rows)
     if not rows and os.path.exists(os.path.join(OUT, 'controller_log.csv')):
         os.remove(os.path.join(OUT, 'controller_log.csv'))      # stale slice from an overwritten (--force) run
-    json.dump({'t0': T0, 't_end': T_END, 'name': a.name, 'duration': a.duration, 'bulk': bulk,
+    json.dump({'t0': T0, 't_end': T_END, 'name': a.name, 'duration': a.duration, 'bulk': bulk, 'bulk_hosts': BULK,
                'bulk_start': a.bulk_start, 'bulk_stop': a.bulk_stop, 'ping_interval_s': INT, 'early_s': 12,
                'controller_log_rows': len(rows),
                'controller_events': [r[8] for r in rows if len(r) > 8 and r[8]],

@@ -53,25 +53,42 @@ The thresholds, cooldown, and rate limit are **experimental design choices**, no
 
 ## Experimental results
 
-The project evaluated baseline traffic (A), competing bulk traffic without adaptive control (B), competing traffic with ONOS control (C), and post-congestion recovery (D). The steady-window figures below are reported means from **three B runs and three C runs** on the same emulated topology.
+All numbers come from the validated dataset in [`results/final/`](results/final/), recorded on 2026-11-30 with `topology/run_suite.py`:
+- 3 baseline runs (A);
+- 5 runs without adaptive control (B) and 5 with ONOS control (C), alternated;
+- 2 guard runs (G: bulk from h1 only).
 
-| Metric | B: No adaptive control | C: ONOS control |
-| --- | ---: | ---: |
-| Protected ping latency | 1,388 ms | 10.6 ms |
-| Protected ping loss | 18.9% | 0% |
-| Protected UDP throughput | 0.81 Mbps | 1.00 Mbps |
-| Protected UDP loss | 18.7% | 0% |
-| UDP jitter | 4.68 ms | 0.59 ms |
-| Bulk throughput, h1 | 4.21 Mbps | 2.89 Mbps |
-| Bulk throughput, h3 | 4.21 Mbps | 2.89 Mbps |
+All 15 runs passed the validity checks (`suite_log.json`). Values are means ± sd over the 5 runs in the steady congestion window (22–40 s), from `results/final/summary_table.csv`.
 
-**Observed trade-off:** Protected ping latency decreased by approximately **99%**, and protected UDP loss dropped to **0%**, while bulk throughput decreased by approximately **31% per sender**.
+| Metric | A: baseline (n=3) | B: no adaptive control | C: ONOS control |
+| --- | ---: | ---: | ---: |
+| Protected ping latency | 10.05 ms | 1,481 ± 38 ms | 10.58 ± 0.07 ms |
+| Protected ping loss | 0% | 17.8 ± 3.9% | 0% |
+| Protected UDP throughput | 1.00 Mbps | 0.82 Mbps | 1.00 Mbps |
+| Protected UDP loss | 0% | 17.5 ± 2.1% | 0% |
+| UDP jitter | 0.009 ms | 4.26 ± 1.06 ms | 0.60 ± 0.04 ms |
+| Bulk throughput, h1 | — | 4.18 ± 0.14 Mbps | 2.91 Mbps |
+| Bulk throughput, h3 | — | 4.19 ± 0.27 Mbps | 2.89 ± 0.03 Mbps |
 
-In the controlled runs, congestion detection took approximately **7.5–7.6 seconds** after bulk traffic began, restriction installation approximately **525–532 ms**, and restoration occurred approximately **11.4–11.5 seconds** after bulk traffic stopped. These measurements describe this testbed, not guarantees for real-world networks.
+**Observed trade-off:** protected ping latency fell by about **99%** and protected UDP loss dropped to **0%**, while bulk throughput fell by about **31% per sender**.
+
+Before detection takes effect (10–22 s), the protected flow still suffers in C: average RTT is 209 ± 43 ms, compared with 505 ms in B.
+
+**Controller timing (C runs, n=5):**
+- Congestion was detected **6.8–8.5 s** after bulk traffic began (mean 7.3 s). That is three readings at ONOS's 2 s statistics interval.
+- The restrict action took **521–552 ms**. This is the REST call time, including a fixed 0.5 s wait. A separate live check found that both meters reached ONOS state ADDED within 1.28 s.
+- Restoration came **10.4–11.2 s** after bulk traffic stopped (mean 10.8 s).
+
+**Offered-load guard (G runs, n=2):**
+- With only h1 sending bulk traffic, the restricted link sat at about 40%, below the 50% recovery threshold.
+- The controller stayed RESTRICTED for 11 readings per run, because h1 still offered about 3.3 Mbps.
+- It restored 11.1–11.7 s after h1 stopped, so there was no premature release.
+
+These measurements describe this testbed, not guarantees for real-world networks. Earlier exploratory runs remain in `results/` for history: an Oct 31 dataset in git history and a Nov 8 rerun. They are superseded by `results/final/`.
 
 ### Limitations
 
-- Three runs per comparison scenario and one emulated topology limit generalizability.
+- Five runs per comparison scenario (three for A, two for G) and one emulated topology limit generalizability. The emulation is nearly deterministic, so the small standard deviations understate real-world variability.
 - Deep emulated queues amplify uncontrolled latency (bufferbloat).
 - Fixed 3 Mbps meters improve protected traffic at the expense of bulk throughput and may leave link capacity unused.
 - The selected thresholds and timing parameters were not exhaustively optimized.
@@ -204,7 +221,27 @@ Experiments are managed by `topology/experiment.py`. Each run starts its own Min
 - `meta.json` stores the run parameters plus the controller events seen during the run.
 - If the controller was running, the run's slice of the controller log is saved as `results/NAME/controller_log.csv`.
 - `controller_app.py` **appends** to `results/controller_log.csv` and never truncates it, so restarting it cannot erase earlier runs. `analyze.py` uses the per-run slices, the appended log and the older `C_controller_log.csv`.
-- `analyze.py` only aggregates directories named `B_run<digit>` and `C_run<digit>`.
+- `analyze.py` aggregates directories named `B_runN` and `C_runN`, and summarizes `A_runN` (baseline) and `G_runN` (offered-load guard) runs.
+
+**Full set, unattended (about 23 min):**
+
+```bash
+cd ~/dcn-project/topology && sudo python3 run_suite.py final
+```
+
+Then, as your normal user:
+
+```bash
+cd ~/dcn-project && python3 app/analyze.py final
+```
+
+`run_suite.py` does the following:
+- runs A×3, then B×5 and C×5 interleaved (B1, C1, B2, …), then G×2 (bulk from h1 only, with `--bulk-hosts h1`);
+- starts and stops the controller itself for C and G runs;
+- checks each run's `meta.json` and lists invalid runs in `results/final/suite_log.json`;
+- gives the files back to your user account at the end.
+
+It refuses to start if ONOS is unreachable, if Mininet or the controller is already running, or if any run directory already exists.
 
 Aggregate outputs using:
 

@@ -1,0 +1,24 @@
+{
+  "t0": 1796059806.2921822,
+  "t_end": 1796059868.3680017,
+  "name": "final/G_run1",
+  "duration": 60,
+  "bulk": true,
+  "bulk_hosts": [
+    "h1"
+  ],
+  "bulk_start": 10,
+  "bulk_stop": 40,
+  "ping_interval_s": 0.2,
+  "early_s": 12,
+  "controller_log_rows": 34,
+  "controller_events": [
+    "RESTRICT_APPLIED",
+    "RESTORE_APPLIED"
+  ],
+  "argv": [
+    "final/G_run1",
+    "--bulk-hosts",
+    "h1"
+  ]
+}

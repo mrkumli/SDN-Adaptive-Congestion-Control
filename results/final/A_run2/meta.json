@@ -1,0 +1,18 @@
+{
+  "t0": 1796058648.6051173,
+  "t_end": 1796058710.6717465,
+  "name": "final/A_run2",
+  "duration": 60,
+  "bulk": false,
+  "bulk_hosts": [],
+  "bulk_start": 10,
+  "bulk_stop": 40,
+  "ping_interval_s": 0.2,
+  "early_s": 12,
+  "controller_log_rows": 0,
+  "controller_events": [],
+  "argv": [
+    "final/A_run2",
+    "--no-bulk"
+  ]
+}

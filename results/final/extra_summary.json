@@ -1,0 +1,34 @@
+{
+  "A": {
+    "ping_avg_ms": [
+      10.051,
+      0.004
+    ],
+    "ping_loss_pct": [
+      0.0,
+      0.0
+    ],
+    "udp_mbps": [
+      1.0,
+      0.0
+    ],
+    "udp_loss_pct": [
+      0.0,
+      0.0
+    ],
+    "udp_jitter_ms": [
+      0.009,
+      0.002
+    ]
+  },
+  "G_run1": {
+    "guard_held_readings": 11,
+    "restrict_at_s": 16.8,
+    "restore_after_bulk_stop_s": 11.7
+  },
+  "G_run2": {
+    "guard_held_readings": 11,
+    "restrict_at_s": 16.3,
+    "restore_after_bulk_stop_s": 11.1
+  }
+}
