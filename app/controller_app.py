@@ -16,8 +16,10 @@ def main():
     mon = Monitor(); onos_ctl.restore()                # start from a clean NORMAL state
     state, hi, lo, t_state, prev, off = 'NORMAL', 0, 0, 0.0, None, None
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    f = open(LOG, 'w', newline=''); w = csv.writer(f)
-    w.writerow(['t_epoch', 'rate_mbps', 'util_pct', 'state', 'hi', 'lo', 'off_h1_mbps', 'off_h3_mbps', 'event', 'action_ms'])
+    new = not os.path.exists(LOG) or os.path.getsize(LOG) == 0
+    f = open(LOG, 'a', newline=''); w = csv.writer(f)   # APPEND: restarting the app must never erase earlier runs' rows
+    if new: w.writerow(['t_epoch', 'rate_mbps', 'util_pct', 'state', 'hi', 'lo', 'off_h1_mbps', 'off_h3_mbps', 'event', 'action_ms'])
+    print(f'logging to {os.path.normpath(LOG)} (append)', flush=True)
     try:
         while True:
             #rate = mon.sample()                        # Mbps when ONOS has a NEW port sample, else None

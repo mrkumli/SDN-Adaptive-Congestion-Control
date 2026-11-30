@@ -1,0 +1,257 @@
+# PROJECT_CONTEXT.md — SDN Adaptive Congestion Control
+
+Main context document for future work sessions. It describes the **actual code and data** as audited on 2026-11-30, at commit `1f0bfdf`. Where README.md disagrees with the code or data, this document says so.
+
+---
+
+## 1. Overview
+
+This is a Data Communication & Networking (DCN) undergraduate project at Habib University (Fall 2026). An external SDN controller (ONOS 2.7.0, OpenFlow 1.3) watches a 10 Mbps bottleneck in a Mininet/OVS network. A Python application polls ONOS statistics, detects **persistent** congestion and installs **OpenFlow meters** that limit two predesignated bulk senders (h1, h3) to 3 Mbps each. This protects latency-sensitive traffic from h2. When demand subsides, the application removes the meters.
+
+What the project is **not**: load balancing, CSMA/CD or CSMA/CA, or ML/RL. The React dashboard is optional and secondary.
+
+## 2. Problem
+
+h1 and h3 run bulk TCP and fill the s1→s2 bottleneck. With deep emulated queues (bufferbloat), h2's ping and 1 Mbps UDP stream suffer large delay, loss and jitter. The goal is to use the controller's central view to detect this and restrict the bulk traffic, and to measure the trade-off with real experiments.
+
+## 3. Objectives
+
+**Primary:** a controller-driven SDN system that detects persistent bottleneck congestion and dynamically restricts selected bulk traffic to protect latency-sensitive traffic. The experiments must show the effect.
+
+**Technical objectives:**
+1. Mininet topology
+2. OVS↔ONOS over OF1.3
+3. Statistics through ONOS
+4. Utilization calculation
+5. Congestion detection
+6. Meter-based restriction
+7. Stable recovery
+8. Controlled experiments
+9. B-vs-C comparison
+10. Analysis of the trade-offs
+
+**Supporting objective:** a simple dashboard that explains the system and replays recorded data. It must never be a dependency of the control loop.
+
+## 4. Topology (`topology/network.py`)
+
+```
+h1 10.0.0.1 (bulk)    ─┐                                          ┌─ h4 10.0.0.4 (rx)
+h2 10.0.0.2 (latency) ─┼─ s1 ══[10 Mbps, 5 ms]══ s2 ──[100]── s3 ─┤
+h3 10.0.0.3 (bulk)    ─┘   port4                                  └─ h5 10.0.0.5 (rx)
+```
+
+- TCLink, all other links 100 Mbps, no `max_queue_size` set, which gives deep queues and is the source of the ~1.4 s RTT in scenario B.
+- Fixed MACs `00:..:0N`. Switches are `protocols='OpenFlow13'`. RemoteController is 127.0.0.1:6653.
+- s1 port numbering follows link-creation order: h1=1, h2=2, h3=3, **s2=4**. Port 4 is hard-coded in `monitor.py` and `onos_ctl.py`.
+- Flows: h1→h4:5201, h3→h5:5201 (TCP), h2→h4:5202 (UDP 1 Mbps) plus ping every 0.2 s.
+
+## 5. Architecture
+
+| Plane | Component | Role |
+|---|---|---|
+| Data | Mininet hosts, OVS s1–s3 | Forward packets and enforce meters (s1) |
+| Control | ONOS 2.7.0 (`fwd`, `openflow`, `hostprovider`, `lldpprovider` apps) | Reactive L2 forwarding, stats polling, flow and meter installation |
+| Monitoring | ONOS port and flow stats → `app/monitor.py`, `onos_ctl.flow_bytes()` | Counter deltas → Mbps |
+| Decision | `app/controller_app.py` | State machine NORMAL ⇄ RESTRICTED |
+| Enforcement | `app/onos_ctl.py` → ONOS REST → OF meter-mod and flow-mod | DROP meters + priority-50000 flows on s1 |
+| Presentation | `dashboard/` (optional) | Static replay and JS simulation; **no live ONOS link** |
+
+REST base is `http://127.0.0.1:8181/onos/v1` with auth `onos/rocks`. The app id is `org.onosproject.dcnproject`.
+
+**Required ONOS setting (documented in README since step 1):**
+- `OpenFlowDeviceProvider portStatsPollFrequency=2`
+- `OpenFlowRuleProvider flowPollFrequency=2`
+- `adaptiveFlowSampling=false`
+
+These persist only in ONOS's local `data/` directory, which is outside Git. ONOS's default is 5 s. A fresh ONOS install would sample every ~5 s, and detection would take much longer than the reported ~7.5 s.
+
+## 6. Congestion detection (verified against the code)
+
+- `Monitor.sample()` does `GET /statistics/ports/of:0000000000000001`, port 4, `bytesSent`. It computes the rate from the byte delta and the switch-side `durationSec+durationNano` delta. It returns `None` for the first sample, a stale sample (same duration) or a counter reset (bytes decrease). It polls every 0.5 s, and the effective rate is one new sample per ~2 s (ONOS poll). The log shows a median of 2.02 s, a minimum of 1.5 s and a maximum of 6.1 s.
+- Utilization = TX rate / 10 Mbps. This is the **carried** load after tc shaping, so it saturates near 98%. It cannot exceed ~100% and does not measure offered load or queue depth.
+- In NORMAL, `hi` counts consecutive readings above 80% (>8 Mbps). It restricts when `hi ≥ 3` **and** at least 15 s have passed since the last transition.
+- REST exceptions while sampling are swallowed: the sample is skipped and the loop retries.
+
+## 7. Restriction and recovery (verified against the code)
+
+**Restrict (`onos_ctl.restrict`):**
+1. POSTs one meter per bulk host on s1: `KB_PER_SEC` (kbit/s), rate 3000, burst 300, band DROP. The meter id comes from the `Location` header.
+2. **Sleeps a fixed 0.5 s.** A wait-until-ADDED check is commented out.
+3. POSTs 4 flows (src h1/h3 × dst h4/h5, IPv4) with priority 50000, instructions `METER` + `OUTPUT:4`, under app `org.onosproject.dcnproject`.
+
+h2 matches no metered flow, so the `fwd` app keeps forwarding it unmetered.
+
+**Recovery, in the RESTRICTED state:**
+- Reads `flow_bytes()`, the matched bytes of our flows. These are counted **before** the meter drops packets, so they approximate offered load. Offered Mbps is computed per host from new samples only, using the flow `life`.
+- `pinned` is true when any host offers more than 0.8 × 3 = 2.4 Mbps, or when the offered load is still unknown.
+- `lo` counts readings where util < 50%, not pinned, and the 15 s cooldown has elapsed. Any failing reading resets it to 0. The app restores when `lo ≥ 5`.
+- `restore()` deletes our flows, sleeps 0.5 s, then deletes every s1 meter whose appId is `org.onosproject.rest`.
+
+**Stability:** the design has hysteresis (80/50), consecutive-reading counters (3/5), a 15 s minimum dwell in each state (cooldown applies in **both** directions) and the offered-load guard.
+
+In practice, the restricted link sits at ~70% (2×3 + 1 Mbps). Util < 50% therefore only happens after bulk traffic stops, so **the guard was never decisive in recorded runs**. It is only demonstrated in the dashboard's "Guard demo" simulation.
+
+**Shutdown:** on Ctrl-C the app restores if it is RESTRICTED. At startup it always calls `restore()` first.
+
+**Log:** `results/controller_log.csv`. Since step 1 it is **appended to** and never truncated. Before step 1 it was overwritten on each start, which is how C_run1's log was lost.
+
+## 8. Experimental methodology
+
+`sudo python3 topology/experiment.py NAME --duration 60` starts its own Mininet, so `network.py` must not be running. It does a pingAll warm-up, then runs:
+
+- iperf3 one-shot servers with JSON output
+- h2 ping every 0.2 s for 60 s, plus 1 Mbps UDP h2→h4 for 60 s
+- bulk TCP h1→h4 and h3→h5 from t=10 s to t=40 s
+
+It writes `ping.txt`, `srv_h{1,2,3}.json`, `meta.json` (t0) and `summary.json`. The summary uses these windows: pre 0–10, during_early 10–22, during_steady 22–40, post 40–60.
+
+| Scenario | How it is produced | Data present |
+|---|---|---|
+| A baseline | `--no-bulk` | `A_baseline/` (1 run, older script version, 'all' window only, not used by analyze.py) |
+| B no control | controller_app **not** running | `B_run1..3` (analyzed) |
+| C control | controller_app running | `C_run1..3` (analyzed) |
+| D recovery | **Not a separate experiment.** It is the `post` window of the B/C runs plus restore timing from the controller log | — |
+
+`app/analyze.py` globs `B_run[0-9]` and `C_run[0-9]` and writes `summary_table.csv` (mean ± sd per window) and the figures. Timings are aligned to `meta.json` t0 from `C_controller_log.csv`:
+- detection = restrict applied − (t0+10)
+- recovery = restore applied − (t0+40)
+
+Hard-coded constants are BS=10, BE=40, DUR=60. experiment.py's default `--duration` is now 60, matching analyze.py (it was 50 before step 1).
+
+Since step 1:
+- experiment.py refuses to overwrite `results/NAME` unless `--force`.
+- `meta.json` records the run parameters and `controller_log_rows` / `controller_events`, so B (0 rows) and C (>0 rows) can be checked.
+- The controller-log slice for each run is saved as `NAME/controller_log.csv`.
+- analyze.py merges the per-run slices, `controller_log.csv` and the legacy `C_controller_log.csv`, and plots the first C run that has events. This fixes the empty fig3 once it is regenerated.
+
+The step-by-step run procedure is in README "Running experiments".
+
+Metrics produced: ping avg/max/loss, UDP throughput/loss/jitter, bulk h1/h3 throughput (receiver side), utilization (controller log), detection, restrict-action and recovery times.
+
+Metric **not** produced: utilization for B runs. The controller is not running in B, so there is no utilization log for them.
+
+## 9. Repository map
+
+```
+app/controller_app.py   state machine + CSV log (imports monitor, onos_ctl; run from repo root: python3 app/controller_app.py)
+app/monitor.py          ONOS port stats → Mbps (standalone: prints utilization)
+app/onos_ctl.py         restrict / restore / flow_bytes via REST (CLI: on | off | status)
+app/analyze.py          B vs C aggregation, timings, fig1–3 (OVERWRITES results/summary_table.csv + PNGs)
+topology/network.py     interactive topology (CLI)
+topology/experiment.py  one scripted run → results/NAME/ (OVERWRITES an existing NAME)
+results/{B,C}_run{1..3} analyzed dataset (current files = Nov 8 rerun, see §12)
+results/B_congestion, B_nocontrol, C_control, A_baseline   early exploratory runs (Oct 31, old 3-window format)
+results/C_demo          controlled run Nov 7, not analyzed
+results/demo_C          Nov 1 run that is actually UNCONTROLLED (steady ping 1265 ms), despite its name
+results/controller_log.csv   appended live log (currently == C_controller_log.csv, legacy copy; covers only C_run2/C_run3)
+dashboard/frontend      Vite + React 19 + Tailwind 4 + Recharts; pages: Overview, Topology, Task1, Task2 (sim), Results (replay)
+dashboard/frontend/src/sim/controllerSim.js   JS re-implementation of controller logic (duplicated constants)
+dashboard/tools/build_data.py   results/ → frontend/public/data/results.json ; verify_data.py cross-checks (passes)
+dashboard/backend/      empty, untracked
+controller/onos-2.7.0   local ONOS install (gitignored); persisted cfg in apache-karaf-4.2.9/data
+```
+
+There is no requirements.txt. The Python dependencies are `requests` and `matplotlib`, plus Mininet's Python package.
+
+## 10. Technology stack (local machine, checked 2026-11-30)
+
+| Component | Version / state |
+|---|---|
+| OS | Ubuntu 24.04.3 |
+| Python | 3.12.3 (requests 2.31, matplotlib 3.6.3) |
+| Java | OpenJDK 11.0.32 |
+| OVS | 3.3.9 |
+| Other tools | Mininet, iperf3 present; Node 22 (dashboard only) |
+| ONOS 2.7.0 | Installed at `controller/onos-2.7.0`; `onos-core-dist` and `onos-core-net` present in `system/`. **Not running at audit time.** |
+
+ONOS needs `JAVA_TOOL_OPTIONS="-Djdk.util.zip.disableZip64ExtraFieldValidation=true"`.
+
+The earlier "ONOS empty host list" issue was not re-checked (ONOS is down). The control loop does not depend on the ONOS host list (it uses fixed IPs and ports), but `fwd` does need hosts to be learned, which the pingAll warm-up handles.
+
+## 11. Implementation status
+
+| Component | Status |
+|---|---|
+| Topology, ONOS connection, OF1.3 | Implemented. Verified historically; the logs show the switches working. Not re-run in this audit. |
+| Monitoring / utilization | Implemented and verified by the logs (~70% restricted ≈ 2×3 + 1 Mbps; ~98% congested) |
+| Detection (80% × 3) | Implemented and verified (logs) |
+| Meter restriction | Implemented and verified indirectly: bulk receiver throughput ≈ 2.9 Mbps, utilization ~70%. Meter state on the switch was never checked (no `ovs-ofctl dump-meters` evidence). |
+| Recovery (50% × 5, cooldown) | Implemented and verified (logs) |
+| Offered-load guard | Implemented, **not exercised** by any recorded experiment |
+| ONOS/REST failure handling | **Partial**: sampling errors are tolerated, but restrict/restore errors are not (see §13) |
+| Experiments B/C ×3 | Done. Raw data present. |
+| Scenario A | 1 old-format run only |
+| Scenario D | Only as the post window plus recovery timing |
+| Analysis / figures | Script works, but the **committed fig2/fig3 are broken** (§12) |
+| Dashboard | Functional as an explainer and replay. The data matches the current raw files (verify_data passes). |
+| Report / presentation | Claimed complete in README; **not in the repo** (unknown) |
+
+## 12. Existing results — what the data actually supports
+
+There are two datasets with the same directory names:
+- **Oct 31 dataset** (commit `1d6b64f`): the source of every README number. Reproduced exactly from git history: B ping 1388 ms, loss 18.89%, UDP 0.813 Mbps, UDP loss 18.7%, jitter 4.68 ms, bulk 4.21. Detect 7.54 / 7.52 / 7.59 s, restrict action 529 / 525 / 532 ms, recover 11.46 / 11.42 / 11.45 s.
+- **Nov 8 rerun** (commit `1f0bfdf`, the current files): it **overwrote** B_run1-3 and C_run1-3.
+
+Current `summary_table.csv` (during_steady window):
+
+| Metric | B (n=3) | C (n=3) |
+|---|---|---|
+| Ping avg | 1474.8 ± 35.6 ms | 10.59 ± 0.15 ms |
+| Ping loss | 19.26 ± 0.64 % | 0 |
+| UDP throughput | 0.826 Mbps | 1.000 Mbps |
+| UDP loss | 17.69 ± 2.53 % | 0 |
+| UDP jitter | 4.80 ± 1.82 ms | 0.59 ± 0.04 ms |
+| Bulk h1 / h3 | 4.14 / 4.41 Mbps | 2.91 / 2.89 Mbps |
+
+Timings in the current data, **2 runs only**:
+- detect 7.4 s and 6.9 s
+- restrict action 525 ms and 523 ms
+- recover 11.3 s and 10.8 s
+
+C_run1 has no controller log: the log was overwritten when the app restarted.
+
+**Conclusions:**
+- The B-vs-C conclusion is robust in both datasets.
+- README's B numbers and timing ranges come from data that is no longer in the working tree (it is still in git history).
+- The committed **fig3 is empty** and **fig2 lacks the event lines**: `analyze.py` aligns to C_run1, which has no log rows.
+- The "restriction installation time" of ~525 ms is the REST round-trips **plus a hard-coded 0.5 s sleep**. It is not a measured switch-side installation time.
+- The early window (10–22 s) matters: in C, h2 still sees ~200 ms average RTT before the meters take effect. Steady-window-only reporting hides this.
+
+## 13. Known limitations and technical risks (ordered by impact on validity)
+
+1. **Reproducibility of results:** *(addressed in step 1, pending a real run).* experiment.py used to overwrite directories, the controller log was overwritten on each start, and C_controller_log.csv was a manual copy. This caused data loss (C_run1 log) and the README/data mismatch. The README numbers are still not reconciled (step 4).
+2. **ONOS poll interval (2 s).** Detection time depends on it. Now documented in the README; the app does not check it at runtime.
+3. **"Installation time" is not measured** (fixed sleep; ADDED check commented out). Meter installation on the switch is never confirmed.
+4. **Error handling in actuation:** `onos_ctl` requests have no timeout, so they can hang. A `restrict()` exception crashes the loop while state is still NORMAL, so `finally` does not restore and partial meters may be left. `restore()` ignores HTTP errors and still switches the state to NORMAL.
+5. **Static target selection:** h1/h3, their IPs and s1 port 4 are hard-coded. There is no dynamic heavy-hitter identification, and the rate is a fixed 3 Mbps, which leaves ~3 Mbps unused while restricted.
+6. **Utilization = carried TX on one port.** It cannot see offered demand or queueing delay. That is adequate for this topology, but it is a design limitation.
+7. **The offered-load guard is untested** experimentally.
+8. **Small n and deterministic emulation:** 3 runs each, very low sd, one topology, and deep default queues that amplify B's latency.
+9. Scenario A and D are weakly represented. There is no B utilization trace.
+10. Minor issues:
+    - `--duration` default 50 vs the 60 s analyze.py expects
+    - `restore()` deletes *all* REST-created meters on s1
+    - result dirs are root-owned (sudo)
+    - mislabeled `demo_C`
+    - the dashboard sim duplicates the controller constants, so they can drift
+
+## 14. Remaining work (proposed, needs approval)
+
+1. ~~Preserve and document the run procedure~~ — **done in code and docs (2026-11-30), not yet exercised in a live Mininet/ONOS run.** The committed fig2/fig3 are still the broken ones until analyze.py is re-run.
+2. Harden actuation: REST timeouts, error checks, consistent state on failure. Optionally confirm meters are ADDED and measure real installation time.
+3. Re-run B/C as a clean, fully logged set (≥3, ideally 5 each), plus A. Optionally add a guard-exercising run (e.g. one bulk host). Regenerate the table and figures.
+4. Reconcile README numbers with the dataset that is actually kept, and state the early-window effect and the action-time caveat.
+5. Report and presentation material (not in the repo).
+6. Dashboard: refresh its data only (`build_data.py`, `verify_data.py`). No new features.
+
+## 15. Scope and priorities
+
+**Priority order:** (1) core SDN loop, (2) experiments and validation, (3) documentation and report, (4) dashboard.
+
+The dashboard is a static explainer and replay. It shows a simulated controller (labelled SIMULATED) and recorded data. It never drives or reads the live network. Do not add dashboard features while items 1–4 in §14 are open.
+
+**Working rules for sessions:**
+- Understand the code before changing it, and make no cosmetic rewrites.
+- Add no new frameworks. No ML/RL.
+- Never fabricate or "tidy" results.
+- Never run `sudo mn -c`, restart ONOS or delete results without the user's approval.

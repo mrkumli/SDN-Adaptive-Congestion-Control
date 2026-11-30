@@ -138,6 +138,17 @@ app activate org.onosproject.fwd
 app activate org.onosproject.gui
 ```
 
+**Required statistics polling (2 s).** ONOS polls port and flow statistics every 5 s by default. All recorded results used **2 s**, and detection time depends on it. Set it once; ONOS persists it in its local `data/` directory, so redo it after a fresh install or a wiped `data/`:
+
+```text
+cfg set org.onosproject.provider.of.device.impl.OpenFlowDeviceProvider portStatsPollFrequency 2
+cfg set org.onosproject.provider.of.flow.impl.OpenFlowRuleProvider flowPollFrequency 2
+cfg get org.onosproject.provider.of.device.impl.OpenFlowDeviceProvider
+cfg get org.onosproject.provider.of.flow.impl.OpenFlowRuleProvider
+```
+
+(The recorded setup also had `adaptiveFlowSampling=false`, the ONOS default.) The controller log's `t_epoch` spacing should be about 2 s; spacing of about 5 s means the setting is missing.
+
 Use the ONOS CLI only for the above ONOS commands, **not** for Linux commands. If applications are already active, leave them active. On the original testbed, the host, LLDP, and forwarding providers occasionally required reactivation after the Mininet topology started.
 
 **Terminal 3 — Launch the Mininet topology**
@@ -170,14 +181,30 @@ The application communicates with the already-running ONOS controller through it
 
 ### Running experiments
 
-Experiments are managed by `topology/experiment.py`; a representative run is:
+Experiments are managed by `topology/experiment.py`. Each run starts its own Mininet network, so **do not run `network.py` at the same time**. A run lasts 60 s: h2 ping (0.2 s) and 1 Mbps UDP throughout, with bulk TCP from h1 and h3 between 10 s and 40 s.
 
-```bash
-cd ~/dcn-project/topology
-sudo python3 experiment.py C_run1 --duration 60
-```
+**Procedure (one run):**
 
-For **B (uncontrolled)** comparisons, stop the adaptive Python controller app. For **C (controlled)** comparisons, run it and verify ONOS is reachable. Clean stale Mininet/iperf3 processes between runs as specified in the experiment procedure. Reuse the same traffic setup for fair comparison.
+1. ONOS is running with the apps above and 2 s statistics polling.
+2. No other Mininet is running. If a previous run crashed, clean up with `sudo mn -c`.
+3. **B (no control):** make sure `controller_app.py` is **not** running. **C (control):** start it in its own terminal (`python3 app/controller_app.py`) and wait until it prints readings.
+4. Run the experiment with a **new** name:
+
+   ```bash
+   cd ~/dcn-project/topology
+   sudo python3 experiment.py C_run4
+   ```
+
+5. Check the last line it prints: `controller log rows during run: N`. N must be **0 for B** and **> 0 for C**, and C should list `RESTRICT_APPLIED` and `RESTORE_APPLIED` in `results/NAME/meta.json`. Otherwise the run is mislabeled and should be discarded.
+6. Wait about 15 s between runs so the controller's cooldown has expired and its state is NORMAL.
+
+**What is recorded:**
+
+- `experiment.py` refuses to overwrite an existing `results/NAME`. Pass `--force` only to deliberately replace a run.
+- `meta.json` stores the run parameters plus the controller events seen during the run.
+- If the controller was running, the run's slice of the controller log is saved as `results/NAME/controller_log.csv`.
+- `controller_app.py` **appends** to `results/controller_log.csv` and never truncates it, so restarting it cannot erase earlier runs. `analyze.py` uses the per-run slices, the appended log and the older `C_controller_log.csv`.
+- `analyze.py` only aggregates directories named `B_run<digit>` and `C_run<digit>`.
 
 Aggregate outputs using:
 

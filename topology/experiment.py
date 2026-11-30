@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Repeatable experiment on the Task 1 topology.
-Usage: sudo python3 experiment.py NAME [--duration 50] [--bulk-start 10] [--bulk-stop 40] [--no-bulk]"""
-import argparse, json, os, re, subprocess, time
+Usage: sudo python3 experiment.py NAME [--duration 60] [--bulk-start 10] [--bulk-stop 40] [--no-bulk] [--force]
+Refuses to overwrite an existing results/NAME unless --force. Writes meta.json (run parameters) and, if the
+controller app was logging during the run, a per-run slice of results/controller_log.csv as NAME/controller_log.csv."""
+import argparse, csv, json, os, re, subprocess, sys, time
 from mininet.net import Mininet
 from mininet.node import RemoteController, OVSSwitch
 from mininet.link import TCLink
@@ -9,11 +11,16 @@ from mininet.log import setLogLevel
 from network import CongestionTopo, CONTROLLER_PORT   # reuse Task 1 topology unchanged
 
 ap = argparse.ArgumentParser()
-ap.add_argument('name'); ap.add_argument('--duration', type=int, default=50)
+ap.add_argument('name'); ap.add_argument('--duration', type=int, default=60)   # 60 s = what analyze.py assumes
 ap.add_argument('--bulk-start', type=int, default=10); ap.add_argument('--bulk-stop', type=int, default=40)
 ap.add_argument('--no-bulk', action='store_true')
+ap.add_argument('--force', action='store_true', help='overwrite an existing results/NAME')
 a = ap.parse_args()
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', a.name)
+RES = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results'))
+OUT = os.path.join(RES, a.name)
+CLOG = os.path.join(RES, 'controller_log.csv')   # written (appended) by app/controller_app.py
+if os.path.isdir(OUT) and os.listdir(OUT) and not a.force:
+    sys.exit(f'results/{a.name} already exists; choose a new NAME or pass --force to overwrite it')
 os.makedirs(OUT, exist_ok=True)
 INT = 0.2                                   # ping interval (s)
 NP = int(a.duration / INT)                  # number of pings
@@ -47,7 +54,24 @@ try:
     for p in cl: p.wait()
     time.sleep(2)
     for p in srv: p.wait()
-    json.dump({'t0': T0}, open(os.path.join(OUT, 'meta.json'), 'w'))
+    T_END = time.time()
+    # per-run slice of the controller log: evidence of whether the controller was running (C) or not (B)
+    rows = []
+    if os.path.exists(CLOG):
+        with open(CLOG, newline='') as f:
+            rd = csv.reader(f); hdr = next(rd, None)
+            rows = [r for r in rd if r and T0 - 5 <= float(r[0]) <= T_END]
+        if rows:
+            with open(os.path.join(OUT, 'controller_log.csv'), 'w', newline='') as f:
+                csv.writer(f).writerows([hdr] + rows)
+    if not rows and os.path.exists(os.path.join(OUT, 'controller_log.csv')):
+        os.remove(os.path.join(OUT, 'controller_log.csv'))      # stale slice from an overwritten (--force) run
+    json.dump({'t0': T0, 't_end': T_END, 'name': a.name, 'duration': a.duration, 'bulk': bulk,
+               'bulk_start': a.bulk_start, 'bulk_stop': a.bulk_stop, 'ping_interval_s': INT, 'early_s': 12,
+               'controller_log_rows': len(rows),
+               'controller_events': [r[8] for r in rows if len(r) > 8 and r[8]],
+               'argv': sys.argv[1:]}, open(os.path.join(OUT, 'meta.json'), 'w'), indent=2)
+    print(f'controller log rows during run: {len(rows)}' + ('' if rows else '  (controller app NOT running: expected for B, wrong for C)'))
 finally:
     net.stop()
     for f in files: f.close()
