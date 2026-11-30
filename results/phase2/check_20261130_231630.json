@@ -1,0 +1,156 @@
+{
+ "time": "2026-11-30 23:14:44",
+ "fwd_active": false,
+ "trials_requested": 5,
+ "devices_s": 0.0,
+ "links_s": 3.1,
+ "install": {
+  "links": 16,
+  "groups": 12,
+  "flows": 48,
+  "no_path": [],
+  "removed": {
+   "flows_gone_s": 0.01,
+   "groups_gone_s": 0.05
+  },
+  "groups_added_s": 7.07,
+  "flows_added_s": 1.69,
+  "total_s": 9.1
+ },
+ "status": {
+  "flows": 48,
+  "flow_states": [
+   "ADDED"
+  ],
+  "groups": 12,
+  "group_states": [
+   "ADDED"
+  ],
+  "links": 16
+ },
+ "pingall_loss_pct": 0.0,
+ "telemetry_period_s": 2.0,
+ "accuracy": {
+  "spine": "sp2",
+  "iperf_goodput_mbps": 9.536,
+  "ovs_wire_mbps": 9.798,
+  "telemetry_mbps": 9.798,
+  "telemetry_samples": 3,
+  "err_vs_ovs_pct": 0.0,
+  "err_vs_iperf_pct": 2.7,
+  "other_uplink_telemetry_mbps": 0.001,
+  "spine_bytes": {
+   "sp1": 0,
+   "sp2": 15056749
+  }
+ },
+ "trials": [
+  {
+   "cports": [
+    42536,
+    45331
+   ],
+   "h1_h5": {
+    "spine": "sp2",
+    "mbps": 4.753
+   },
+   "h2_h6": {
+    "spine": "sp2",
+    "mbps": 4.754
+   },
+   "collided": true,
+   "telemetry_mbps": {
+    "lf1>sp1": 0.001,
+    "lf1>sp2": 9.813
+   }
+  },
+  {
+   "cports": [
+    37472,
+    48189
+   ],
+   "h1_h5": {
+    "spine": "sp1",
+    "mbps": 4.712
+   },
+   "h2_h6": {
+    "spine": "sp1",
+    "mbps": 4.712
+   },
+   "collided": true,
+   "telemetry_mbps": {
+    "lf1>sp1": 9.815,
+    "lf1>sp2": 0.001
+   }
+  },
+  {
+   "cports": [
+    54786,
+    24569
+   ],
+   "h1_h5": {
+    "spine": "sp1",
+    "mbps": 5.773
+   },
+   "h2_h6": {
+    "spine": "sp1",
+    "mbps": 3.608
+   },
+   "collided": true,
+   "telemetry_mbps": {
+    "lf1>sp1": 9.809,
+    "lf1>sp2": 0.001
+   }
+  },
+  {
+   "cports": [
+    28929,
+    58185
+   ],
+   "h1_h5": {
+    "spine": "sp2",
+    "mbps": 4.921
+   },
+   "h2_h6": {
+    "spine": "sp2",
+    "mbps": 4.502
+   },
+   "collided": true,
+   "telemetry_mbps": {
+    "lf1>sp1": 0.001,
+    "lf1>sp2": 9.808
+   }
+  },
+  {
+   "cports": [
+    57630,
+    24144
+   ],
+   "h1_h5": {
+    "spine": "sp2",
+    "mbps": 9.526
+   },
+   "h2_h6": {
+    "spine": "sp1",
+    "mbps": 9.526
+   },
+   "collided": false,
+   "telemetry_mbps": {
+    "lf1>sp1": 9.801,
+    "lf1>sp2": 9.801
+   }
+  }
+ ],
+ "collisions": 4,
+ "pass": {
+  "groups_12_flows_48_added": true,
+  "pingall_0_loss_fwd_off": true,
+  "telemetry_within_10pct_of_ovs": true
+ },
+ "telemetry_rows": 43,
+ "telemetry_errors": [],
+ "remove": {
+  "flows_gone_s": 0.0,
+  "groups_gone_s": 0.91
+ }
+}

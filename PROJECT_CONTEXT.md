@@ -258,7 +258,8 @@ C_run1 has no controller log: the log was overwritten when the app restarted.
 7. **The offered-load guard is untested** experimentally.
 8. **Small n and deterministic emulation:** 3 runs each, very low sd, one topology, and deep default queues that amplify B's latency.
 9. Scenario A and D are weakly represented. There is no B utilization trace.
-10. Minor issues:
+10. `monitor.py` divides by the integer `durationSec` delta (ONOS REST has no `durationNano`). A delta read as 1 or 3 s (true 2 s) distorts a sample ×2 or ×0.67. Found 2026-11-30; not changed (Part 1 data are final). Fabric telemetry corrects for it.
+11. Minor issues:
     - `--duration` default 50 vs the 60 s analyze.py expects
     - `restore()` deletes *all* REST-created meters on s1
     - result dirs are root-owned (sudo)
@@ -367,7 +368,15 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - RTT 4.2–17.8 ms; `fwd` installed 138 flows.
   - The leftover spike group 4097 is gone (ONOS lists no groups).
 
-**Next: Phase 2** (proactive ECMP + per-uplink telemetry): `app/fabric_ctl.py` and `app/telemetry.py`, with `fwd` off, `--static-arp`, per-leaf SELECT groups (ids from `GROUP_ID_BASE`), and idempotent startup cleanup and re-install (spike T4). Deactivating `fwd` is an ONOS app change, so ask first.
+- Phase 2 ECMP + telemetry (2026-11-30): `app/fabric_ctl.py` (`install | remove | status`; app `org.onosproject.dcnfabric`, priority 41000) and `app/telemetry.py`; check script `topology/phase2_check.py`. **PASS**, `results/phase2/check_20261130_231630.json`, with `fwd` OFF and static ARP:
+  - 12 SELECT groups + 48 flows ADDED; groups took 7.1 s to confirm, flows 1.7 s; clean install 9.1 s in total;
+  - `pingall` 0% loss;
+  - telemetry 9.798 Mbps = OVS wire rate 9.798 (0.0%; 3 samples; iperf3 goodput 9.54, +2.7% headers). The other uplink read 0.001. **Caveat:** only tested on a saturated link;
+  - collisions **4/5** trials: colliding flows got 4.5–5.8 Mbps each (sum ≈ 9.5); the non-colliding pair got 9.53 + 9.53. P(≥4/5 | p=0.5) = 19%, so this is not evidence of bias.
+  - `fwd` was re-activated after the run (needed for Part 1). **Phase 2+ runs need it OFF.**
+- Telemetry fix: ONOS 2.7 REST port stats carry only an integer `durationSec` (no `durationNano`). Telemetry derives each interval as k × poll period, with k from the wall-clock gap between samples. Part 1's `monitor.py` divides by the integer second delta, so a single sample can be off by ×0.67–×2 when the delta reads 1 or 3 s. Part 1 code was not changed.
+
+**Next (reduced roadmap): Phase 4, link failure.** On a missing uplink, the controller re-plans and modifies the affected groups (bucket pruning); measure the outage in S2. Then Phase 5 (meters on the fabric).
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

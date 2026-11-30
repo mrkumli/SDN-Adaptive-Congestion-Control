@@ -383,7 +383,7 @@ Difficulty ratings are relative. No hour estimates.
 | **0a** | Finish Part 1: clean re-run (former step 3) | ONOS | `run_suite.py`, `experiment.py`, `analyze.py` | `results/final/` with valid B/C/A/G runs; fixed figures; README numbers replaced | Low | R4 |
 | **0b** | De-risking spike — **DONE 2026-11-30 (§7.1)** | ONOS | scratch scripts only | Via REST on a 2-leaf test fabric: (1) SELECT group installs and splits flows; (2) METER + GROUP on one flow; (3) bucket `watch_port` liveness behaviour; (4) state after an ONOS restart. Each result recorded. | Medium (highest risk) | D2, D3, D4, D6 |
 | 1 | Fabric topology — **DONE 2026-11-30, PASS** (`results/phase1/`) | 0b | `topology/fabric.py`, `fabric_config.py` | pingall 0% loss with `fwd`; ONOS sees 6 devices, 16 directed links, 8 hosts; flood/ARP behaviour logged | Low | P1–P3, D1 |
-| 2 | Proactive ECMP + telemetry | 1 | `app/fabric_ctl.py`, `app/telemetry.py` | `fwd` off, static ARP, pingall OK; per-uplink rates within ±10% of iperf3; S1b collision trials | Medium | P1, P2, P5, D2 |
+| 2 | Proactive ECMP + telemetry — **DONE 2026-11-30, PASS** (`results/phase2/`; collisions 4/5, telemetry 0.0% vs OVS) | 1 | `app/fabric_ctl.py`, `app/telemetry.py` | `fwd` off, static ARP, pingall OK; per-uplink rates within ±10% of iperf3; S1b collision trials | Medium | P1, P2, P5, D2 |
 | 3 | Elephant reroute | 2 | `app/elephants.py`, controller loop | S1 passes 5/5; path inference matches spine counters | High | R3, P4 |
 | 4 | Link-failure recovery | 2 | `fabric_ctl.py` | S2 and B6 pass; measured outage times | Medium | P1 §4, D2 |
 | 5 | Meter protection on the fabric | 2 (3 recommended) | `onos_ctl.py` generalized, controller | S3 and B4 pass; class-based (DSCP) matching | Medium | R4 |
