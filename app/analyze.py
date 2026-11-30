@@ -76,7 +76,7 @@ for d, col in ((runs('B')[0], '#c44'), (c_plot, '#2a7')):
     r = rtts(d); q = sorted(r)
     plt.plot([(i - 1) * INT for i in q], [r[i] for i in q], color=col, lw=.8, label=os.path.basename(d))
 for t, e, a in ev:
-    if t0c <= t <= t0c + DUR + 10: plt.axvline(t + a - t0c, color='k', ls='--', lw=.8)
+    if e.endswith('_APPLIED') and t0c <= t <= t0c + DUR + 10: plt.axvline(t + a - t0c, color='k', ls='--', lw=.8)
 plt.axvspan(BS, BE, color='orange', alpha=.1, label='bulk traffic on')
 plt.yscale('log'); plt.xlabel('time (s)'); plt.ylabel('h2→h4 RTT (ms)'); plt.legend()
 plt.title('Protected-flow latency (dashed: restrict/restore applied)'); plt.tight_layout()

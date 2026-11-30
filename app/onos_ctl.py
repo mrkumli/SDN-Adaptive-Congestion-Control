@@ -7,14 +7,29 @@ BULK = ['10.0.0.1', '10.0.0.3']                 # h1, h3 (bulk senders)
 DSTS = ['10.0.0.4', '10.0.0.5']                 # receivers behind the bottleneck
 RATE_KBPS = 3000                                # per-host limit = 3 Mbps
 APP, PRIO = 'org.onosproject.dcnproject', 50000
+TIMEOUT = 3                                     # s per REST call: a hung ONOS must not freeze the control loop
+
+def _req(method, path, **kw):
+    """One ONOS REST call with timeout; raises on network errors and non-2xx replies."""
+    r = requests.request(method, f'{ONOS}{path}', auth=AUTH, timeout=TIMEOUT, **kw); r.raise_for_status()
+    return r
 
 def restrict(rate_kbps=RATE_KBPS):
-    """Create one DROP meter per bulk host, then install metered flows on s1."""
+    """Create one DROP meter per bulk host, then install metered flows on s1.
+    All-or-nothing: on any failure, remove whatever was installed (best effort) and re-raise."""
+    try:
+        return _restrict(rate_kbps)
+    except Exception:
+        try: restore()
+        except Exception: pass                  # cleanup failed too; the caller still sees the original error
+        raise
+
+def _restrict(rate_kbps):
     ids = []
     for _ in BULK:
         body = {"deviceId": S1, "unit": "KB_PER_SEC", "burst": True,
                 "bands": [{"type": "DROP", "rate": rate_kbps, "burstSize": rate_kbps // 10}]}
-        r = requests.post(f'{ONOS}/meters/{S1}', json=body, auth=AUTH); r.raise_for_status()
+        r = _req('POST', f'/meters/{S1}', json=body)
         ids.append(int(r.headers['Location'].rstrip('/').split('/')[-1]))   # meter id from Location header
     # end = time.time() + 3                       # wait until ONOS reports the meters ADDED on the switch
     # while time.time() < end:
@@ -31,20 +46,21 @@ def restrict(rate_kbps=RATE_KBPS):
                                           {"type": "IPV4_DST", "ip": dst + "/32"}]},
                 "treatment": {"instructions": [{"type": "METER", "meterId": mid},
                                                {"type": "OUTPUT", "port": str(OUT_PORT)}]}})
-    r = requests.post(f'{ONOS}/flows?appId={APP}', json={"flows": flows}, auth=AUTH); r.raise_for_status()
+    _req('POST', f'/flows?appId={APP}', json={"flows": flows})
     return ids
 
 def restore():
-    """Remove our flows first, then our meters."""
-    requests.delete(f'{ONOS}/flows/application/{APP}', auth=AUTH)
+    """Remove our flows first, then our meters. Raises if any step fails, so the caller knows
+    restrictions may still be in place (it must not assume NORMAL forwarding)."""
+    _req('DELETE', f'/flows/application/{APP}')
     time.sleep(0.5)
-    for m in requests.get(f'{ONOS}/meters/{S1}', auth=AUTH).json().get('meters', []):
+    for m in _req('GET', f'/meters/{S1}').json().get('meters', []):
         if m['appId'] == 'org.onosproject.rest':
-            requests.delete(f"{ONOS}/meters/{S1}/{m['id']}", auth=AUTH)
+            _req('DELETE', f"/meters/{S1}/{m['id']}")
 
 def flow_bytes():
     """Per-bulk-host matched bytes (pre-meter = offered traffic) from ONOS flow stats, plus newest flow 'life' (s)."""
-    fl = requests.get(f'{ONOS}/flows/application/{APP}', auth=AUTH).json().get('flows', [])
+    fl = _req('GET', f'/flows/application/{APP}').json().get('flows', [])
     ip = lambda f, t: next(c['ip'] for c in f['selector']['criteria'] if c['type'] == t)[:-3]   # strip '/32'
     b = {h: 0 for h in BULK}
     for f in fl: b[ip(f, 'IPV4_SRC')] += f['bytes']
@@ -54,5 +70,5 @@ if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'status'
     if cmd == 'on': print('meters', restrict())
     elif cmd == 'off': restore(); print('restored')
-    print('flows:', len(requests.get(f'{ONOS}/flows/application/{APP}', auth=AUTH).json().get('flows', [])),
-          'meters:', len(requests.get(f'{ONOS}/meters/{S1}', auth=AUTH).json().get('meters', [])))
+    print('flows:', len(_req('GET', f'/flows/application/{APP}').json().get('flows', [])),
+          'meters:', len(_req('GET', f'/meters/{S1}').json().get('meters', [])))

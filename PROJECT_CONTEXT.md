@@ -91,7 +91,15 @@ h2 matches no metered flow, so the `fwd` app keeps forwarding it unmetered.
 
 In practice, the restricted link sits at ~70% (2×3 + 1 Mbps). Util < 50% therefore only happens after bulk traffic stops, so **the guard was never decisive in recorded runs**. It is only demonstrated in the dashboard's "Guard demo" simulation.
 
-**Shutdown:** on Ctrl-C the app restores if it is RESTRICTED. At startup it always calls `restore()` first.
+**Failure handling (step 2, 2026-11-30):**
+- Every `onos_ctl` REST call goes through `_req()`, which has a 3 s timeout and raises on non-2xx replies.
+- `restrict()` is all-or-nothing: on failure it calls `restore()` (best effort) and re-raises. The app then logs `RESTRICT_FAILED`, stays NORMAL, and retries on the next reading.
+- `restore()` raises on any failed step. The app then logs `RESTORE_FAILED`, stays RESTRICTED, and retries on the next reading.
+- At startup the app retries the cleanup `restore()` every 2 s until ONOS answers.
+- On Ctrl-C it restores if RESTRICTED. If that fails, it prints a warning to run `python3 app/onos_ctl.py off`.
+- analyze.py uses only the `*_APPLIED` events.
+
+Tested with mocked REST responses (scratchpad `t2/test_step2.py`, 12 checks); not yet tested against a live ONOS.
 
 **Log:** `results/controller_log.csv`. Since step 1 it is **appended to** and never truncated. Before step 1 it was overwritten on each start, which is how C_run1's log was lost.
 
@@ -178,7 +186,7 @@ The earlier "ONOS empty host list" issue was not re-checked (ONOS is down). The 
 | Meter restriction | Implemented and verified indirectly: bulk receiver throughput ≈ 2.9 Mbps, utilization ~70%. Meter state on the switch was never checked (no `ovs-ofctl dump-meters` evidence). |
 | Recovery (50% × 5, cooldown) | Implemented and verified (logs) |
 | Offered-load guard | Implemented, **not exercised** by any recorded experiment |
-| ONOS/REST failure handling | **Partial**: sampling errors are tolerated, but restrict/restore errors are not (see §13) |
+| ONOS/REST failure handling | Implemented in step 2 (timeouts, rollback, retry). Verified with mocks only. |
 | Experiments B/C ×3 | Done. Raw data present. |
 | Scenario A | 1 old-format run only |
 | Scenario D | Only as the post window plus recovery timing |
@@ -222,7 +230,7 @@ C_run1 has no controller log: the log was overwritten when the app restarted.
 1. **Reproducibility of results:** *(addressed in step 1, pending a real run).* experiment.py used to overwrite directories, the controller log was overwritten on each start, and C_controller_log.csv was a manual copy. This caused data loss (C_run1 log) and the README/data mismatch. The README numbers are still not reconciled (step 4).
 2. **ONOS poll interval (2 s).** Detection time depends on it. Now documented in the README; the app does not check it at runtime.
 3. **"Installation time" is not measured** (fixed sleep; ADDED check commented out). Meter installation on the switch is never confirmed.
-4. **Error handling in actuation:** `onos_ctl` requests have no timeout, so they can hang. A `restrict()` exception crashes the loop while state is still NORMAL, so `finally` does not restore and partial meters may be left. `restore()` ignores HTTP errors and still switches the state to NORMAL.
+4. ~~Error handling in actuation~~ — fixed in step 2 (§7). It still needs one live check against ONOS.
 5. **Static target selection:** h1/h3, their IPs and s1 port 4 are hard-coded. There is no dynamic heavy-hitter identification, and the rate is a fixed 3 Mbps, which leaves ~3 Mbps unused while restricted.
 6. **Utilization = carried TX on one port.** It cannot see offered demand or queueing delay. That is adequate for this topology, but it is a design limitation.
 7. **The offered-load guard is untested** experimentally.
@@ -238,7 +246,7 @@ C_run1 has no controller log: the log was overwritten when the app restarted.
 ## 14. Remaining work (proposed, needs approval)
 
 1. ~~Preserve and document the run procedure~~ — **done in code and docs (2026-11-30), not yet exercised in a live Mininet/ONOS run.** The committed fig2/fig3 are still the broken ones until analyze.py is re-run.
-2. Harden actuation: REST timeouts, error checks, consistent state on failure. Optionally confirm meters are ADDED and measure real installation time.
+2. ~~Harden actuation~~ — done (mock-tested). Still open: confirm meters are ADDED on the switch and measure the real installation time (the fixed 0.5 s sleeps are unchanged).
 3. Re-run B/C as a clean, fully logged set (≥3, ideally 5 each), plus A. Optionally add a guard-exercising run (e.g. one bulk host). Regenerate the table and figures.
 4. Reconcile README numbers with the dataset that is actually kept, and state the early-window effect and the action-time caveat.
 5. Report and presentation material (not in the repo).
