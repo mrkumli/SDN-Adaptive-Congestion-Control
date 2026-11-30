@@ -268,3 +268,43 @@ The dashboard is a static explainer and replay. It shows a simulated controller 
 - Add no new frameworks. No ML/RL.
 - Never fabricate or "tidy" results.
 - Never run `sudo mn -c`, restart ONOS or delete results without the user's approval.
+
+## 16. Planned direction: Parts 2–3 (PLANNED, NOT IMPLEMENTED, awaiting approval)
+
+Sources: [docs/PARTS_2_3_ANALYSIS.md](docs/PARTS_2_3_ANALYSIS.md) (assessment of the 2026-11-30 planning PDF) and [docs/REFERENCES.md](docs/REFERENCES.md) (verified bibliography and traceability matrix).
+
+**Proposed fabric:** rail-optimized leaf-spine.
+- sp1, sp2 and lf1–lf4, where each leaf = (pod, rail).
+- h1–h8; same-rail cross-pod traffic has two equal-cost paths.
+- 10 Mbps uplinks.
+
+It is **rail-optimized, not Rail-only**: the spines are kept.
+
+**Key decisions proposed:**
+- The app owns forwarding proactively: ONOS `fwd` off, Mininet static ARP. Leaves: per-destination-leaf SELECT groups. Spines: route by destination.
+  - Reason: `fwd` has no ECMP and always uses the first shortest path (onos-2.7 source).
+- Telemetry is discovered from ONOS `/links` and `/statistics/ports` (16 directed links). Capacities come from a shared config file.
+- Elephants: Hedera-*inspired* first-fit over 2 paths.
+  - Predefined traffic classes, because the REST-only Python app gets no packet-in.
+  - Path inference from per-class counting rules on the spines.
+- Policy: reroute first, meter second.
+- Protected traffic is identified by class (DSCP or port), not by hard-coded IPs.
+
+**Phase order:**
+- 0a: clean Part 1 re-run (the old roadmap step 3).
+- 0b: REST spike covering SELECT groups, METER+GROUP, OVS `watch_port` liveness, and state after an ONOS restart. This is the highest risk.
+- 1: fabric.
+- 2: ECMP + telemetry.
+- 3: elephant reroute.
+- 4: link failure.
+- 5: meters on the fabric.
+- 6: 8 scenarios (S1–S3, B4–B8).
+- 7: docs and dashboard.
+
+**Research corrections recorded:**
+- HPN was deployed "more than eight months", not "a year".
+- Rail-only's HotI venue is unverified.
+- Goteti's multipath was a custom Intent app.
+- The planning PDF's "9,000 satellites" claim and its LEO survey are unverified. LEO is excluded.
+
+**Open decisions:** keep the old topology (recommended), access link speed (10 Mbps recommended), queue size, forwarding ownership, and the deadline.
