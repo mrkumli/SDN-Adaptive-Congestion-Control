@@ -239,7 +239,7 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 
 ### 5.5 Keeping and extending meter protection
 
-**As implemented (Phase 5, 2026-11-30):** the protected port is the destination host's port, not an uplink. With 10 Mbps access links and uplinks the fabric is 1:1, so an uplink only overloads through an ECMP collision, which rerouting fixes. Incast toward one host is the congestion a meter must handle. The restriction runs on the same-rail source leaf: EF traffic is sent unmetered, and all other traffic toward that host goes through METER + GROUP. See PROJECT_CONTEXT §17 for the results.
+**As implemented (Phase 5, 2026-11-30):** the protected port is the destination host's port, not an uplink. With 10 Mbps access links and uplinks the fabric is 1:1, so an uplink only overloads through an ECMP collision, which rerouting fixes. Incast toward one host is the congestion a meter must handle. The restriction runs on the same-rail source leaf: EF traffic is sent unmetered, and all other traffic toward that host goes through METER + GROUP. Results: [`RESULTS_PARTS_2_3.md`](RESULTS_PARTS_2_3.md) §5.
 
 - **Protected class:** a small latency-sensitive "heartbeat / parameter-sync" stream: ping plus 1 Mbps UDP. **Not "checkpoint"**, which is bulk.
   - Identify it by **DSCP EF** (sender sets `--tos` / `ping -Q`) or by UDP port, instead of hard-coded IPs. This also fixes the "h2 sends bulk" gap.
@@ -366,7 +366,6 @@ Any illustrative view stays labelled SIMULATED. Expected effort: medium. **Last 
   - mark expected outcomes as hypotheses until they are measured.
 - **To update later:**
   - README: results table, timings, topology, limitations;
-  - `PROJECT_CONTEXT.md`;
   - dashboard data;
   - report.
 - **The PDF's README corrections, checked:**
@@ -396,7 +395,7 @@ Difficulty ratings are relative. No hour estimates.
 
 ---
 
-## 11. Open decisions — **decided 2026-11-30** (see PROJECT_CONTEXT §16): keep (1); 10 Mbps (2); 100 packets (3); app owns forwarding (4); 0a done (5); deadline < 1 week, reduced roadmap (6)
+## 11. Open decisions — **decided 2026-11-30**: keep (1); 10 Mbps (2); 100 packets (3); app owns forwarding (4); 0a done (5); deadline < 1 week, reduced roadmap (6)
 
 1. **Keep the old topology** as Part 1 evidence and *add* the fabric, rather than replace it. Recommended: keep.
 2. **Access link speed:** 10 Mbps (1:1, recommended) or 100 Mbps.
