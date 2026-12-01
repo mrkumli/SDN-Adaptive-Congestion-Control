@@ -7,6 +7,8 @@ A working, controller-driven congestion-management system built with **Mininet, 
 
 > **Two parts.** **Part 1** (below): a 3-switch bottleneck with meter-based protection, dataset `results/final/`. **Parts 2–3** ([jump](#parts-23--rail-optimized-leaf-spine-fabric)): the same SDN ideas on a 2-spine / 4-leaf rail-optimized fabric, adding ECMP, link-failure repair, class-based meter protection, elephant rerouting and ONOS-restart recovery; dataset `results/fabric/final/`, full write-up in [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md).
 
+> **Scope and boundaries:** every test scenario of both parts, including the ones that failed (and how they were fixed), the limits found and the cases not tested, is listed in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md).
+
 > **Dashboard modes:** The React dashboard currently offers *illustrative interactive simulations* and *replays of saved experimental measurements*. It **does not** connect live to ONOS or control the network. The working SDN control loop is implemented in `app/`.
 
 ## Project at a glance
@@ -176,15 +178,20 @@ SDN-Adaptive-Congestion-Control/
 │   ├── phase{2,3,4,5}_check.py  # Per-feature acceptance checks
 │   ├── run_fabric_suite.py  # Parts 2-3 validated suite (S1, S2, S3)
 │   └── b7b_check.py         # ONOS stop/start boundary test
-├── docs/                   # Parts 2-3 analysis, results write-up, references
+├── docs/
+│   ├── RESULTS_PARTS_2_3.md # Parts 2-3 results write-up
+│   ├── TEST_SCENARIOS.md    # All test scenarios: pass, fail -> fixed, limits, not tested
+│   ├── PARTS_2_3_ANALYSIS.md  # Parts 2-3 design analysis
+│   └── REFERENCES.md        # Verified references and evidence entries
 ├── results/                # Recorded experimental outputs and summaries
 ├── dashboard/              # Optional React visualization companion
 │   ├── frontend/           # Vite + React + Tailwind CSS
 │   └── tools/              # Recorded-data preparation and verification
+├── .gitignore
 └── README.md
 ```
 
-`dashboard/` is included in this layout **only when committed to the repository**. The locally installed ONOS distribution and `node_modules/` are not part of the source repository. There may be additional files in the working tree.
+`dashboard/` is included in this layout **only when committed to the repository**. The locally installed ONOS distribution and `node_modules/` are not part of the source repository. There may be additional files in the working tree. Local AI-assistant files (`.claude/`, `CLAUDE.md`, `AGENTS.md`, editor-assistant configs and the session handoff `PROJECT_CONTEXT.md`) are excluded by `.gitignore` and are not part of the project.
 
 ## Requirements
 
@@ -412,6 +419,6 @@ Parts 2–3 references (Alibaba HPN, Meta RoCE, Rail-only, Ethereal, STrack, Got
 
 **Part 1:** SDN implementation, controlled experiments, final report, presentation and local interactive dashboard completed.
 
-**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). The dashboard covers Part 1 only, using `results/final/`.
+**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md); scope and boundaries in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md). The dashboard covers Part 1 only, using `results/final/`.
 
 The dashboard is optional and is not required to operate the SDN controller.
