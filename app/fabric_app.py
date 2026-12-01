@@ -9,6 +9,8 @@ Loop (every 0.25 s): telemetry sample (per-uplink rates + the live link set from
     protection per leaf->host port: RESTRICT_APPLIED / RESTRICT_CONFIRMED / GUARD / RESTORE_APPLIED / *_FAILED)
     and elephants.step() (Phase 3 reroute: ELEPHANT / REROUTE_APPLIED / UNPIN / NO_HEADROOM / REROUTE_FAILED).
     On a link change, after the repair, elephants.on_links() drops pins whose path is gone.
+Integrity (every 5 s): if ONOS lists fewer of our flows/groups than installed (e.g. after an ONOS restart, which
+purges REST flows - Phase 0b T4), log FLOWS_MISSING and re-install everything -> REINSTALLED (retried on failure).
 Ctrl-C: remove protect rules + meters, then our flows and groups.
 Run: python3 app/fabric_app.py [--no-protect] [--no-reroute]   (--no-reroute still measures and logs ELEPHANTs)
 
@@ -21,6 +23,7 @@ import fabric_ctl, telemetry, protect, elephants
 
 LOG = os.path.normpath(os.path.join(HERE, '..', 'results', 'fabric_log.csv'))
 PERIOD = 0.25
+CHECK_PERIOD = 5.0       # s between integrity checks of our forwarding state in ONOS
 
 
 class FabricApp:
@@ -28,6 +31,7 @@ class FabricApp:
         self.log_path, self.stop, self.events = log, False, []
         self.prot = protect.Protect(self.log) if protection else None
         self.eleph = elephants.Elephants(self.log, act=reroute)
+        self.expected = (None, None)
         os.makedirs(os.path.dirname(log), exist_ok=True)
         new = not os.path.exists(log) or os.path.getsize(log) == 0
         self.f = open(log, 'a', newline=''); self.w = csv.writer(self.f)
@@ -46,14 +50,43 @@ class FabricApp:
                 elephants.cleanup()
                 r = fabric_ctl.install()
                 r['counting_rules'] = self.eleph.install()
+                self.expected = (r['flows'], r['groups'])
                 self.log('INSTALLED', r['total_s'] * 1000, protection=self.prot is not None, reroute=self.eleph.act, **r); return
             except Exception as e:
                 print(f'waiting for ONOS to accept the fabric install: {e}', flush=True); time.sleep(2)
 
+    def check_integrity(self):
+        """Re-install when ONOS has lost our state. Returns True if a re-install happened."""
+        try:
+            st = fabric_ctl.status()
+        except Exception:
+            return False                                       # ONOS not answering: nothing to compare yet
+        if (st['flows'], st['groups']) == self.expected and st['flow_states'] == ['ADDED']:
+            return False
+        if st['flows'] == self.expected[0] and st['groups'] == self.expected[1]:
+            return False                                       # only states pending: wait for ONOS to confirm
+        self.log('FLOWS_MISSING', flows=st['flows'], groups=st['groups'], expected=self.expected, states=st['flow_states'])
+        t0 = time.time()
+        try:
+            protect.cleanup(); elephants.cleanup()
+            r = fabric_ctl.install(); r['counting_rules'] = self.eleph.install()
+            self.expected = (r['flows'], r['groups'])
+            # rule state was lost with the flows: start the controllers' state machines afresh
+            if self.prot: self.prot = protect.Protect(self.log)
+            self.eleph = elephants.Elephants(self.log, act=self.eleph.act); self.eleph.P = elephants.flow_poll_period()
+            self.log('REINSTALLED', (time.time() - t0) * 1000, **r)
+            return True
+        except Exception as e:
+            self.log('REINSTALL_FAILED', error=repr(e)); return False
+
     def run(self):
         self.start()
         tel, handled = telemetry.Telemetry(), None
+        t_check = time.time()
         while not self.stop:
+            if time.time() - t_check >= CHECK_PERIOD:
+                t_check = time.time()
+                if self.check_integrity(): tel, handled = telemetry.Telemetry(), None
             try:
                 s = tel.sample()
             except Exception as e:

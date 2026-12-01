@@ -78,6 +78,58 @@ def first_event(app, name, after):
     return next(((t, ms, d) for t, e, ms, d in app.events if e == name and t >= after), None)
 
 
+def run_s2(net, app, RAW):
+    """Scenario S2 on a running fabric + controller: 4 TCP flows lf1->lf3, lf1-sp1 down at 15 s, up at 35 s.
+    Raw ping / iperf3 output goes to RAW. Returns the S2 result dict."""
+    # ---------------- S2: single uplink failure
+    for h in ('h5', 'h6'):
+        for p in (5201, 5202): net[h].cmd(f'iperf3 -s -D -i 0.2 -p {p}')   # -i: 0.2 s receiver intervals
+    time.sleep(1)
+    specs = [('h1', 'h5', 5201), ('h1', 'h6', 5201), ('h2', 'h5', 5202), ('h2', 'h6', 5202)]
+    t0 = time.time()
+    procs = []
+    for src, dst, port in specs:
+        cp = random.randint(20000, 60000)
+        procs.append((src, dst, port, cp, time.time(), net[src].popen(
+            f'iperf3 -c {net[dst].IP()} -p {port} -t 45 -i 0.2 --cport {cp} -J --get-server-output', stdout=subprocess.PIPE, text=True)))
+    # ping output goes to a FILE: a never-read pipe fills (~64 KB) and blocks ping (first Phase 4 run)
+    pings = [(s, d, os.path.join(RAW, f'ping_{s}_{d}.txt')) for s, d in (('h1', 'h5'), ('h2', 'h6'))]
+    pings = [(s, d, f, net[s].popen(f'ping -D -n -i 0.02 -w 46 {net[d].IP()}', stdout=open(f, 'w'), stderr=subprocess.STDOUT))
+             for s, d, f in pings]
+    time.sleep(max(0, t0 + 15 - time.time()))
+    t_down = time.time(); net.configLinkStatus('lf1', 'sp1', 'down')
+    time.sleep(max(0, t0 + 35 - time.time()))
+    t_up = time.time(); net.configLinkStatus('lf1', 'sp1', 'up')
+    flows = []
+    for src, dst, port, cp, tl, p in procs:
+        o = p.communicate()[0]
+        open(os.path.join(RAW, f'iperf_{src}_{dst}_{port}.json'), 'w').write(o)
+        try: j = json.loads(o)
+        except Exception: j = {'error': 'no json'}
+        f = {'flow': f'{src}->{dst}:{port}', 'cport': cp, 'error': j.get('error'), 't_launch': tl}
+        if 'intervals' in j: f.update(flow_outage(j, tl, t_down, t_up))
+        flows.append(f); print(f)
+    pr = []
+    for s, d, f, p in pings:
+        p.wait(); x = ping_parse(open(f).read(), 0.02); x.pop('times')
+        x['gap_start_rel_down_s'] = round(x['gap_start'] - t_down, 2) if x['gap_start'] else None
+        pr.append({'ping': f'{s}->{d}', **x}); print(pr[-1])
+    ld, rp = first_event(app, 'LINK_DOWN', t_down), first_event(app, 'REPAIR_APPLIED', t_down)
+    lu, ru = first_event(app, 'LINK_UP', t_up), first_event(app, 'REPAIR_APPLIED', t_up)
+    # failover-affected = outage that starts within 1.5 s of t_down (a later zero run is a congestion stall:
+    # all flows share the one surviving uplink)
+    affected = [f for f in flows if f.get('outage_s', 0) > 0 and (f.get('outage_start_rel_down_s') or 99) <= 1.5]
+    return {'flows': flows, 'pings': pr,
+               'link_down_detected_s': round(ld[0] - t_down, 3) if ld else None,
+               'repair_applied_s': round(rp[0] - t_down, 3) if rp else None,
+               'repair': rp[2] if rp else None,
+               'link_up_detected_s': round(lu[0] - t_up, 3) if lu else None,
+               'readd_applied_s': round(ru[0] - t_up, 3) if ru else None,
+               'readd': ru[2] if ru else None, 't_down': t_down, 't_up': t_up,
+               'affected_flows': len(affected),
+               'max_flow_outage_s': max((f['outage_s'] for f in affected), default=0.0)}
+
+
 def main():
     apps = [x['name'] for x in get('/applications')['applications'] if x['state'] == 'ACTIVE']
     if 'org.onosproject.fwd' in apps:
@@ -101,53 +153,7 @@ def main():
         time.sleep(3)
         R['pingall_loss_pct'] = net.pingAll(timeout=2)
 
-        # ---------------- S2: single uplink failure
-        for h in ('h5', 'h6'):
-            for p in (5201, 5202): net[h].cmd(f'iperf3 -s -D -i 0.2 -p {p}')   # -i: 0.2 s receiver intervals
-        time.sleep(1)
-        specs = [('h1', 'h5', 5201), ('h1', 'h6', 5201), ('h2', 'h5', 5202), ('h2', 'h6', 5202)]
-        t0 = time.time()
-        procs = []
-        for src, dst, port in specs:
-            cp = random.randint(20000, 60000)
-            procs.append((src, dst, port, cp, time.time(), net[src].popen(
-                f'iperf3 -c {net[dst].IP()} -p {port} -t 45 -i 0.2 --cport {cp} -J --get-server-output', stdout=subprocess.PIPE, text=True)))
-        # ping output goes to a FILE: a never-read pipe fills (~64 KB) and blocks ping (first Phase 4 run)
-        pings = [(s, d, os.path.join(RAW, f'ping_{s}_{d}.txt')) for s, d in (('h1', 'h5'), ('h2', 'h6'))]
-        pings = [(s, d, f, net[s].popen(f'ping -D -n -i 0.02 -w 46 {net[d].IP()}', stdout=open(f, 'w'), stderr=subprocess.STDOUT))
-                 for s, d, f in pings]
-        time.sleep(max(0, t0 + 15 - time.time()))
-        t_down = time.time(); net.configLinkStatus('lf1', 'sp1', 'down')
-        time.sleep(max(0, t0 + 35 - time.time()))
-        t_up = time.time(); net.configLinkStatus('lf1', 'sp1', 'up')
-        flows = []
-        for src, dst, port, cp, tl, p in procs:
-            o = p.communicate()[0]
-            open(os.path.join(RAW, f'iperf_{src}_{dst}_{port}.json'), 'w').write(o)
-            try: j = json.loads(o)
-            except Exception: j = {'error': 'no json'}
-            f = {'flow': f'{src}->{dst}:{port}', 'cport': cp, 'error': j.get('error')}
-            if 'intervals' in j: f.update(flow_outage(j, tl, t_down, t_up))
-            flows.append(f); print(f)
-        pr = []
-        for s, d, f, p in pings:
-            p.wait(); x = ping_parse(open(f).read(), 0.02); x.pop('times')
-            x['gap_start_rel_down_s'] = round(x['gap_start'] - t_down, 2) if x['gap_start'] else None
-            pr.append({'ping': f'{s}->{d}', **x}); print(pr[-1])
-        ld, rp = first_event(app, 'LINK_DOWN', t_down), first_event(app, 'REPAIR_APPLIED', t_down)
-        lu, ru = first_event(app, 'LINK_UP', t_up), first_event(app, 'REPAIR_APPLIED', t_up)
-        # failover-affected = outage that starts within 1.5 s of t_down (a later zero run is a congestion stall:
-        # all flows share the one surviving uplink)
-        affected = [f for f in flows if f.get('outage_s', 0) > 0 and (f.get('outage_start_rel_down_s') or 99) <= 1.5]
-        R['S2'] = {'flows': flows, 'pings': pr,
-                   'link_down_detected_s': round(ld[0] - t_down, 3) if ld else None,
-                   'repair_applied_s': round(rp[0] - t_down, 3) if rp else None,
-                   'repair': rp[2] if rp else None,
-                   'link_up_detected_s': round(lu[0] - t_up, 3) if lu else None,
-                   'readd_applied_s': round(ru[0] - t_up, 3) if ru else None,
-                   'readd': ru[2] if ru else None,
-                   'affected_flows': len(affected),
-                   'max_flow_outage_s': max((f['outage_s'] for f in affected), default=0.0)}
+        R['S2'] = run_s2(net, app, RAW)
         print('S2:', {k: v for k, v in R['S2'].items() if k not in ('flows', 'pings')})
         for h in ('h5', 'h6'): net[h].cmd('pkill iperf3')
         time.sleep(5)

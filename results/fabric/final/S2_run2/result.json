@@ -1,0 +1,405 @@
+{
+ "flows": [
+  {
+   "flow": "h1->h5:5201",
+   "cport": 40993,
+   "error": null,
+   "t_launch": 1796099429.5909357,
+   "outage_s": 0.4,
+   "outage_start_rel_down_s": 1.2,
+   "mbps_before_down": 7.55,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 14,
+   "received_mbps": 5.21,
+   "intervals_side": "receiver",
+   "interval_s": 0.2
+  },
+  {
+   "flow": "h1->h6:5201",
+   "cport": 20411,
+   "error": null,
+   "t_launch": 1796099429.5922215,
+   "outage_s": 2.0,
+   "outage_start_rel_down_s": -0.2,
+   "mbps_before_down": 2.1,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 16,
+   "received_mbps": 2.83,
+   "intervals_side": "receiver",
+   "interval_s": 0.2
+  },
+  {
+   "flow": "h2->h5:5202",
+   "cport": 50550,
+   "error": null,
+   "t_launch": 1796099429.5932174,
+   "outage_s": 1.4,
+   "outage_start_rel_down_s": -0.2,
+   "mbps_before_down": 2.1,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 19,
+   "received_mbps": 2.18,
+   "intervals_side": "receiver",
+   "interval_s": 0.2
+  },
+  {
+   "flow": "h2->h6:5202",
+   "cport": 26917,
+   "error": null,
+   "t_launch": 1796099429.5940661,
+   "outage_s": 1.0,
+   "outage_start_rel_down_s": 0.0,
+   "mbps_before_down": 5.24,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 15,
+   "received_mbps": 2.98,
+   "intervals_side": "receiver",
+   "interval_s": 0.2
+  }
+ ],
+ "pings": [
+  {
+   "ping": "h1->h5",
+   "replies": 2046,
+   "max_gap_s": 0.048,
+   "gap_start": 1796099465.66859,
+   "gap_start_rel_down_s": 21.08
+  },
+  {
+   "ping": "h2->h6",
+   "replies": 2170,
+   "max_gap_s": 0.057,
+   "gap_start": 1796099446.112328,
+   "gap_start_rel_down_s": 1.52
+  }
+ ],
+ "link_down_detected_s": 0.25,
+ "repair_applied_s": 0.328,
+ "repair": {
+  "changes": [
+   [
+    "lf1",
+    "lf2",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf3",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf4",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf2",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf3",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf4",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ]
+  ],
+  "no_path": [],
+  "rest_s": 0.078
+ },
+ "link_up_detected_s": 0.187,
+ "readd_applied_s": 0.266,
+ "readd": {
+  "changes": [
+   [
+    "lf1",
+    "lf2",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf3",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf4",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf2",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf3",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf4",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ]
+  ],
+  "no_path": [],
+  "rest_s": 0.079
+ },
+ "t_down": 1796099444.5910673,
+ "t_up": 1796099464.5911255,
+ "affected_flows": 3,
+ "max_flow_outage_s": 2.0,
+ "events": [
+  [
+   1796099424.4,
+   "INSTALLED",
+   5770.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 4.26,
+    "flows_added_s": 1.35,
+    "total_s": 5.77,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796099434.212,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 7.19,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796099434.212,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h6",
+    "mbps": 2.55,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796099434.212,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h5",
+    "mbps": 2.85,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796099434.212,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h6",
+    "mbps": 4.42,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796099444.841,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796099444.842,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796099444.919,
+   "REPAIR_APPLIED",
+   78.06038856506348,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.078
+   }
+  ],
+  [
+   1796099464.778,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796099464.778,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796099464.858,
+   "REPAIR_APPLIED",
+   79.38623428344727,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.079
+   }
+  ]
+ ]
+}

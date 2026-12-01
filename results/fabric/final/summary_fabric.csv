@@ -1,0 +1,63 @@
+scenario,metric,n,mean,sd,values
+S1,B per-flow Mbps before (2 s..10 s),3,4.76,0.076,"[4.848, 4.716, 4.716]"
+S1,B per-flow Mbps after (13 s..40 s),3,4.769,0.011,"[4.776, 4.757, 4.775]"
+S1,C per-flow Mbps before reroute,3,5.038,0.05,"[5.066, 5.067, 4.98]"
+S1,C per-flow Mbps after reroute (+3 s..40 s),3,9.572,0.019,"[9.554, 9.591, 9.572]"
+S1,C reroute time after flow start (s),3,7.6,0.111,"[7.5, 7.58, 7.72]"
+S1,C reroute REST action (ms),3,7.667,0.404,"[7.9, 7.2, 7.9]"
+S1,collision attempts needed (B and C),6,1.5,0.548,"[1, 2, 1, 2, 2, 1]"
+S2,link-down detected (s),3,0.192,0.054,"[0.144, 0.25, 0.182]"
+S2,repair applied after link down (s),3,0.256,0.063,"[0.213, 0.328, 0.227]"
+S2,link-up detected (s),3,0.119,0.064,"[0.06, 0.187, 0.109]"
+S2,bucket re-added after link up (s),3,0.213,0.046,"[0.178, 0.266, 0.196]"
+S2,max outage of affected flows at 0.2 s res. (aliasing-prone),3,1.4,0.529,"[1.0, 2.0, 1.2]"
+S2,flows that crossed sp1 at 0.2 s res. (of 4),3,2.667,0.577,"[3, 3, 2]"
+S2,"longest ping gap, 2 pings (s)",3,0.12,0.069,"[0.11, 0.057, 0.193]"
+S2,flows with a zero 1 s bin right after link down (of 4),3,1.333,1.528,"[1, 3, 0]"
+S2,"longest zero run after link down (s, 1 s bins)",3,0.667,0.577,"[1, 1, 0]"
+S2,flows stalled after link up / bucket re-add (of 4),3,1,0.0,"[1, 1, 1]"
+S2,"longest stall after link up (s, 1 s bins)",3,2.667,2.082,"[1, 2, 5]"
+S3,B ping avg pre (ms),3,12.2,0.026,"[12.22, 12.17, 12.21]"
+S3,B ping avg early (ms),3,166.683,4.559,"[167.45, 170.81, 161.79]"
+S3,B ping avg steady (ms),3,187.733,9.411,"[193.41, 192.92, 176.87]"
+S3,B ping avg post (ms),3,15.18,0.45,"[15.7, 14.93, 14.91]"
+S3,B ping p95 steady (ms),3,212.333,2.887,"[214.0, 214.0, 209.0]"
+S3,B ping p95 early (ms),3,213.333,2.309,"[216.0, 212.0, 212.0]"
+S3,B ping loss steady (%),3,1.11,1.923,"[0.0, 3.33, 0.0]"
+S3,B UDP loss steady (%),3,0.517,0.125,"[0.64, 0.39, 0.52]"
+S3,B UDP jitter steady (ms),3,1.096,0.012,"[1.095, 1.109, 1.085]"
+S3,B lf3>h5 utilization steady (%),3,98.267,0.058,"[98.2, 98.3, 98.3]"
+S3,B elephants sum steady (Mbps),3,8.559,0.003,"[8.557, 8.562, 8.559]"
+S3,C ping avg pre (ms),3,12.21,0.01,"[12.22, 12.2, 12.21]"
+S3,C ping avg early (ms),3,70.557,49.075,"[14.0, 95.78, 101.89]"
+S3,C ping avg steady (ms),3,12.58,0.07,"[12.51, 12.58, 12.65]"
+S3,C ping avg post (ms),3,12.173,0.012,"[12.18, 12.16, 12.18]"
+S3,C ping p95 steady (ms),3,13.933,0.208,"[13.7, 14.1, 14.0]"
+S3,C ping p95 early (ms),3,144.8,111.198,"[16.4, 209.0, 209.0]"
+S3,C ping loss steady (%),3,0.0,0.0,"[0.0, 0.0, 0.0]"
+S3,C UDP loss steady (%),3,0.0,0.0,"[0.0, 0.0, 0.0]"
+S3,C UDP jitter steady (ms),3,0.305,0.016,"[0.294, 0.298, 0.324]"
+S3,C lf3>h5 utilization steady (%),3,70.8,0.436,"[71.1, 70.3, 71.0]"
+S3,C elephants sum steady (Mbps),3,5.791,0.034,"[5.83, 5.772, 5.77]"
+S3,B ping avg early (ms) | protected path separate,2,164.62,4.002,"[167.45, 161.79]"
+S3,B ping avg steady (ms) | protected path separate,2,185.14,11.696,"[193.41, 176.87]"
+S3,B ping avg early (ms) | protected path elephants split,1,170.81,0.0,[170.81]
+S3,B ping avg steady (ms) | protected path elephants split,1,192.92,0.0,[192.92]
+S3,C ping avg early (ms) | protected path shared,1,14.0,0.0,[14.0]
+S3,C ping avg early (ms) | protected path separate,1,101.89,0.0,[101.89]
+S3,C ping avg early (ms) | protected path elephants split,1,95.78,0.0,[95.78]
+S3,C detect after bulk start (s),3,7.1,0.996,"[7.66, 5.95, 7.69]"
+S3,C restrict REST action (ms),3,15.088,7.4,"[23.61583709716797, 11.291027069091797, 10.358572006225586]"
+S3,C recover after bulk stop (s),3,10.853,1.068,"[10.07, 10.42, 12.07]"
+B7b,ping replies while ONOS down,0,,,[]
+B7b,pings sent while ONOS down,0,,,[]
+B7b,longest ping gap while down (s),0,,,[]
+B7b,TCP Mbps while down,0,,,[]
+B7b,FLOWS_MISSING after ONOS start (s),0,,,[]
+B7b,REINSTALLED after ONOS start (s),0,,,[]
+B7b,re-install duration (ms),0,,,[]
+B7b,longest ping gap after ONOS start (s),0,,,[]
+B7b,"TCP zero time after ONOS start (s, 0.5 s res.)",0,,,[]
+B7b,TCP Mbps at the end,0,,,[]
+suite,retried attempts,0,,,
+S3,paired B/C runs with matching ECMP placement,3,,,"[{""S3B"": ""single:sp1"", ""S3C"": ""single:sp1""}, {""S3B"": ""split"", ""S3C"": ""split""}, {""S3B"": ""single:sp2"", ""S3C"": ""single:sp2""}]"

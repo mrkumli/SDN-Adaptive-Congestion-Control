@@ -1,0 +1,347 @@
+{
+ "installed_s": 9.3,
+ "t_stop_ack": 1796102578.3413694,
+ "ovs_lf1_flows_while_down": 8,
+ "t_start_ack": 1796102588.344645,
+ "reinstalled_after_s": 170.1,
+ "events_rel_start": [
+  [
+   -882.39,
+   "INSTALLED",
+   9120.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.0,
+     "groups_gone_s": 0.01
+    },
+    "groups_added_s": 6.96,
+    "flows_added_s": 2.06,
+    "total_s": 9.12,
+    "counting_rules": 32
+   }
+  ],
+  [
+   -874.43,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 8.9,
+    "spine": "sp2"
+   }
+  ],
+  [
+   -675.15,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   -664.66,
+   "REINSTALL_FAILED",
+   null,
+   {
+    "error": "RuntimeError('timeout (10 s) waiting for groups removed')"
+   }
+  ],
+  [
+   -664.36,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   -651.02,
+   "REINSTALLED",
+   13333.02092552185,
+   {
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 1.46
+    },
+    "groups_added_s": 9.88,
+    "flows_added_s": 1.61,
+    "total_s": 13.25,
+    "counting_rules": 32
+   }
+  ],
+  [
+   -646.83,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 3.52,
+    "spine": "sp2"
+   }
+  ],
+  [
+   133.16,
+   "REROUTE_ERROR",
+   null,
+   {
+    "error": "HTTPError('503 Server Error: Service Unavailable for url: http://127.0.0.1:8181/onos/v1/flows/application/org.onosproject.dcnelephant')"
+   }
+  ],
+  [
+   167.01,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   169.58,
+   "REINSTALLED",
+   2575.3793716430664,
+   {
+    "links": 0,
+    "groups": 0,
+    "flows": 8,
+    "no_path": [
+     [
+      "lf1",
+      "lf2"
+     ],
+     [
+      "lf1",
+      "lf3"
+     ],
+     [
+      "lf1",
+      "lf4"
+     ],
+     [
+      "lf2",
+      "lf1"
+     ],
+     [
+      "lf2",
+      "lf3"
+     ],
+     [
+      "lf2",
+      "lf4"
+     ],
+     [
+      "lf3",
+      "lf1"
+     ],
+     [
+      "lf3",
+      "lf2"
+     ],
+     [
+      "lf3",
+      "lf4"
+     ],
+     [
+      "lf4",
+      "lf1"
+     ],
+     [
+      "lf4",
+      "lf2"
+     ],
+     [
+      "lf4",
+      "lf3"
+     ]
+    ],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.64
+    },
+    "groups_added_s": 0.02,
+    "flows_added_s": 1.58,
+    "total_s": 2.48,
+    "counting_rules": 32
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf2>sp1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf2>sp2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf3>sp1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf3>sp2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf4>sp1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf4>sp2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf3"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf4"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf1"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf2"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf3"
+   }
+  ],
+  [
+   169.85,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf4"
+   }
+  ],
+  [
+   169.87,
+   "REPAIR_APPLIED",
+   18.544435501098633,
+   {
+    "changes": [],
+    "no_path": [],
+    "rest_s": 0.018
+   }
+  ]
+ ],
+ "sample_failed_events": 72,
+ "ping_replies_while_down": 382,
+ "ping_expected_while_down": 450,
+ "longest_ping_gap_while_down_s": 0.05,
+ "longest_ping_gap_after_start_s": 0.065,
+ "gap_after_start_begins_rel_s": 132.87,
+ "flows_missing_rel_s": 167.01,
+ "reinstalled_rel_s": 169.58,
+ "reinstall_ms": 2575.3793716430664,
+ "tcp_mbps_while_down": 9.561,
+ "tcp_zero_s_after_start": 0.0,
+ "tcp_zero_first_rel_s": null,
+ "tcp_mbps_last_10s": 0.0,
+ "valid": true
+}

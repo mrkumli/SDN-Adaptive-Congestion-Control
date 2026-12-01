@@ -1,0 +1,161 @@
+{
+ "set": "final",
+ "started": "2026-12-01 09:19:03",
+ "runs_per_scenario": 3,
+ "only": [
+  "S1",
+  "S2",
+  "S3"
+ ],
+ "runs": [
+  {
+   "run": "S1B_run1",
+   "kind": "S1B",
+   "valid": true,
+   "why": "attempt=1 reroutes=0",
+   "secs": 58.5
+  },
+  {
+   "run": "S1C_run1",
+   "kind": "S1C",
+   "valid": true,
+   "why": "attempt=2 reroutes=1",
+   "secs": 66.6
+  },
+  {
+   "run": "S3B_run1",
+   "kind": "S3B",
+   "valid": true,
+   "why": "restricts=0",
+   "secs": 76.9
+  },
+  {
+   "run": "S3C_run1",
+   "kind": "S3C",
+   "valid": true,
+   "why": "restricts=1 restores=1",
+   "secs": 76.9
+  },
+  {
+   "run": "S2_run1",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.213 affected=3",
+   "secs": 66.5
+  },
+  {
+   "run": "S1B_run2",
+   "kind": "S1B",
+   "valid": true,
+   "why": "attempt=2 reroutes=0",
+   "secs": 66.6
+  },
+  {
+   "run": "S1C_run2",
+   "kind": "S1C",
+   "valid": true,
+   "why": "attempt=2 reroutes=1",
+   "secs": 66.8
+  },
+  {
+   "run": "S3B_run2",
+   "kind": "S3B",
+   "valid": true,
+   "why": "restricts=0",
+   "secs": 76.9
+  },
+  {
+   "run": "S3C_run2",
+   "kind": "S3C",
+   "valid": true,
+   "why": "restricts=1 restores=1",
+   "secs": 76.7
+  },
+  {
+   "run": "S2_run2",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.328 affected=3",
+   "secs": 66.6
+  },
+  {
+   "run": "S1B_run3",
+   "kind": "S1B",
+   "valid": true,
+   "why": "attempt=1 reroutes=0",
+   "secs": 56.7
+  },
+  {
+   "run": "S1C_run3",
+   "kind": "S1C",
+   "valid": true,
+   "why": "attempt=1 reroutes=1",
+   "secs": 56.6
+  },
+  {
+   "run": "S3B_run3",
+   "kind": "S3B",
+   "valid": true,
+   "why": "restricts=0",
+   "secs": 76.9
+  },
+  {
+   "run": "S3C_run3",
+   "kind": "S3C",
+   "valid": true,
+   "why": "restricts=1 restores=1",
+   "secs": 76.7
+  },
+  {
+   "run": "S2_run3",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.227 affected=2",
+   "secs": 66.7
+  }
+ ],
+ "setup": {
+  "devices_s": 0.0,
+  "links_s": 3.0
+ },
+ "s3_pairs": [
+  {
+   "run": 1,
+   "cports": [
+    55944,
+    22869
+   ],
+   "placement": {
+    "S3B": "single:sp1",
+    "S3C": "single:sp1"
+   },
+   "placement_match": true
+  },
+  {
+   "run": 2,
+   "cports": [
+    52420,
+    52339
+   ],
+   "placement": {
+    "S3B": "split",
+    "S3C": "split"
+   },
+   "placement_match": true
+  },
+  {
+   "run": 3,
+   "cports": [
+    29141,
+    27241
+   ],
+   "placement": {
+    "S3B": "single:sp2",
+    "S3C": "single:sp2"
+   },
+   "placement_match": true
+  }
+ ],
+ "finished": "2026-12-01 09:37:21",
+ "total_min": 18.3
+}

@@ -425,7 +425,32 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - Not Hedera: no demand estimation, 2 paths, predefined host-pair classes. A pin is bypassed if Phase 5 protection is active for the same destination.
   - ONOS poll settings survived the 2026-12-01 reboot (`portStatsPollFrequency=2`).
 
-**Next: Phase 6 (campaign, reduced):** S1, S2, S3 and B7b, 3 runs each, recording the ECMP spine placement per run (S3 caveat). Then Phase 7 (docs/report numbers).
+- Phase 6 campaign (2026-12-01), **`results/fabric/final/`**:
+  - Tooling:
+    - `topology/run_fabric_suite.py` (unattended, validity-checked, retries kept), `topology/b7b_check.py` (interactive) and `app/analyze_fabric.py` (`summary_fabric.csv`, `runs_fabric.csv`, figures);
+    - `fabric_app` now re-installs after ONOS loses our flows (5 s integrity check: FLOWS_MISSING → REINSTALLED).
+  - Suite: **15/15 runs valid, 0 retries, 18.3 min** (S1, S2, S3 × 3). Mean ± sd, n=3:
+    - **S1:**
+      - B stays collided at 4.77 ± 0.01 Mbps per flow;
+      - C reroutes at 7.60 ± 0.11 s after flow start (REST 7.7 ms), then **9.57 ± 0.02** Mbps per flow;
+      - collision found in 1–2 attempts.
+    - **S2:**
+      - link-down detected 0.19 ± 0.05 s; repair applied 0.26 ± 0.06 s; link-up detected 0.12 s; bucket re-added 0.21 s;
+      - at 1 s bins: ≤ 1 s zero delivery after link-down (0–3 flows per run lose one 1 s bin); pings max gap 0.12 s;
+      - **new finding:** in every run one flow **stalled for 1, 2 and 5 s after link-up**. Re-adding the bucket re-hashes running flows onto the other spine; cause of the multi-second stall not established (TCP RTO back-off after losses at the move is the leading hypothesis). Possible mitigation (not implemented): hold-down before re-adding a bucket, or re-add it only for new flows.
+      - The 0.2 s receiver intervals alias TCP bursts into false zero intervals: use the 1 s numbers.
+    - **S3:**
+      - steady window B ping 188 ± 9 ms / p95 212 ms, UDP loss 0.52%, jitter 1.10 ms, lf3→h5 at 98.3%;
+      - steady window **C ping 12.58 ± 0.07 ms** (idle 12.2) / p95 13.9 ms, 0% loss, UDP loss 0%, jitter 0.31 ms, 70.8%;
+      - C detect 7.1 ± 1.0 s, restrict REST 15 ms, recover 10.9 ± 1.1 s.
+  - **S3 placement explained:**
+    - pairing the elephants' client ports did not pair the protected UDP's path (its port was random);
+    - when the protected traffic **shares** lf1's uplink with the elephants, the uplink caps the arrival at h5's port and RTT stays low (C1 early 14 ms; Phase 5 B 21 ms);
+    - when it takes the **other** spine, or the elephants split, traffic converges on h5's port and RTT reaches 100–200 ms (all 3 B runs, C2/C3 early).
+    - This reconciles Phase 5's mild B (shared path) with the suite's B (separate/split).
+  - **B7b: incomplete.** `B7b_run1` has a valid first half (ONOS stopped for about 10 s: ping kept flowing with max gap 0.05 s, TCP 9.5 Mbps; OVS forwarded with our rules). The run ended about 10 s after the stop, at the START prompt, with no `result.json` (interrupted); ONOS was left stopped. Needs a re-run under a new SET name or after moving `B7b_run1`.
+
+**Next: Phase 7** (README / report numbers from `results/fabric/final/` + Part 1 `results/final/`), after the B7b re-run.
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

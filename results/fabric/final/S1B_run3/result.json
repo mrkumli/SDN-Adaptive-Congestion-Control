@@ -1,0 +1,96 @@
+{
+ "reroute": false,
+ "log": "fabric_log_20261201_091903_B.csv",
+ "discarded_attempts": [],
+ "installed_s": 5.3,
+ "attempt": 1,
+ "cports": [
+  48828,
+  44193
+ ],
+ "initial_spines": {
+  "h1->h5": {
+   "spine": "sp2",
+   "bytes": {
+    "sp1": 583,
+    "sp2": 1753879
+   }
+  },
+  "h2->h6": {
+   "spine": "sp2",
+   "bytes": {
+    "sp1": 0,
+    "sp2": 1767568
+   }
+  }
+ },
+ "t_start": 1796099498.4578404,
+ "files": [
+  "B_try1_h1_h5.json",
+  "B_try1_h2_h6.json"
+ ],
+ "final_spines": {
+  "h1->h5": {
+   "spine": "sp2",
+   "bytes": {
+    "sp1": 0,
+    "sp2": 5342692
+   }
+  },
+  "h2->h6": {
+   "spine": "sp2",
+   "bytes": {
+    "sp1": 0,
+    "sp2": 4478836
+   }
+  }
+ },
+ "flows": {
+  "h1->h5": {
+   "received_mbps": 4.769,
+   "before_mbps": 4.715,
+   "after_mbps": 4.774,
+   "interval_s": 0.5
+  },
+  "h2->h6": {
+   "received_mbps": 4.747,
+   "before_mbps": 4.718,
+   "after_mbps": 4.776,
+   "interval_s": 0.5
+  }
+ },
+ "reroutes": [],
+ "t_reroute_s": null,
+ "events": [
+  [
+   1.84,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 1.68,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1.84,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h6",
+    "mbps": 1.69,
+    "spine": "sp2"
+   }
+  ]
+ ],
+ "uplink_mbps": {
+  "before": {
+   "lf1>sp1": 0.001,
+   "lf1>sp2": 9.808
+  },
+  "after": {
+   "lf1>sp1": 0.001,
+   "lf1>sp2": 9.808
+  }
+ }
+}

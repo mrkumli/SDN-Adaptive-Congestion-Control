@@ -1,0 +1,19 @@
+{
+ "note": "Post-hoc analysis of raw files (b7b_check.py exited without writing result.json, 2026-12-01 10:07). ONOS stop/start moments are taken from the controller log (first SAMPLE_FAILED, switch reconnection), not from the Enter presses. Times in s since INSTALLED.",
+ "valid_posthoc": true,
+ "onos_unreachable_from_s": 78.4,
+ "onos_reachable_again_s": 128.9,
+ "switches_reconnected_s": 130.1,
+ "flows_missing_s": 134.1,
+ "reinstalled_s": 152.4,
+ "reinstall_after_reconnect_s": 22.4,
+ "reinstall_duration_ms": 18330.3,
+ "ping_replies_while_onos_down": 2255,
+ "ping_sent_while_down_approx": 2581,
+ "longest_ping_gap_while_down_s": 0.07,
+ "tcp_mbps_while_down": 9.38,
+ "longest_ping_gap_around_restart_s": 20.874,
+ "gap_start_rel_reconnect_s": 0.01,
+ "tcp_zero_s_around_restart_1s_bins": 24,
+ "tcp_mbps_after_reinstall": 9.54
+}

@@ -1,0 +1,124 @@
+{
+ "protection": false,
+ "log": "fabric_log_20261201_091903_B.csv",
+ "cports": [
+  55944,
+  22869
+ ],
+ "installed_s": 5.3,
+ "ovs_lf1_at_30s": {
+  "protect_flows": [],
+  "meters": []
+ },
+ "placement": {
+  "uplink_mbps": {
+   "lf1>sp1": 8.21,
+   "lf1>sp2": 1.03
+  },
+  "placement": "single:sp1"
+ },
+ "t0": 1796098892.475768,
+ "ping": {
+  "pre": {
+   "sent": 50,
+   "recv": 50,
+   "loss_pct": 0.0,
+   "avg_ms": 12.22,
+   "p95_ms": 12.4,
+   "max_ms": 13.9
+  },
+  "early": {
+   "sent": 60,
+   "recv": 59,
+   "loss_pct": 1.67,
+   "avg_ms": 167.45,
+   "p95_ms": 216.0,
+   "max_ms": 216.0
+  },
+  "steady": {
+   "sent": 90,
+   "recv": 90,
+   "loss_pct": 0.0,
+   "avg_ms": 193.41,
+   "p95_ms": 214.0,
+   "max_ms": 219.0
+  },
+  "post": {
+   "sent": 100,
+   "recv": 100,
+   "loss_pct": 0.0,
+   "avg_ms": 15.7,
+   "p95_ms": 12.4,
+   "max_ms": 205.0
+  }
+ },
+ "udp": {
+  "pre": {
+   "mbps": 1.0,
+   "jitter_ms": 0.017,
+   "loss_pct": 0.33
+  },
+  "early": {
+   "mbps": 0.977,
+   "jitter_ms": 1.115,
+   "loss_pct": 0.98
+  },
+  "steady": {
+   "mbps": 0.992,
+   "jitter_ms": 1.095,
+   "loss_pct": 0.64
+  },
+  "post": {
+   "mbps": 1.01,
+   "jitter_ms": 0.03,
+   "loss_pct": 0.0
+  }
+ },
+ "elephants": {
+  "5201": {
+   "received_mbps": 4.374,
+   "windows": {
+    "pre": null,
+    "early": 4.716,
+    "steady": 4.133,
+    "post": 5.09
+   }
+  },
+  "5202": {
+   "received_mbps": 4.166,
+   "windows": {
+    "pre": null,
+    "early": 3.757,
+    "steady": 4.424,
+    "post": 5.09
+   }
+  }
+ },
+ "util_lf3_h5_pct": {
+  "pre": 9.9,
+  "early": 95.1,
+  "steady": 98.2,
+  "post": 14.1
+ },
+ "events": [
+  [
+   13.71,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 7.86,
+    "spine": "sp1"
+   }
+  ]
+ ],
+ "guard_rows": [],
+ "timing": {
+  "detect_s": null,
+  "restrict_action_ms": null,
+  "restrict_confirmed_ms": null,
+  "recover_s": null,
+  "n_restrict": 0,
+  "n_restore": 0
+ }
+}

@@ -1,0 +1,524 @@
+{
+ "installed_s": 3.3,
+ "t_stop_ack": 1796103255.9101312,
+ "ovs_lf1_flows_while_down": 8,
+ "t_start_ack": 1796103320.1148152,
+ "reinstalled_after_s": null,
+ "events_rel_start": [
+  [
+   -522.24,
+   "INSTALLED",
+   3160.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.0,
+     "groups_gone_s": 0.01
+    },
+    "groups_added_s": 1.72,
+    "flows_added_s": 1.33,
+    "total_s": 3.16,
+    "counting_rules": 32
+   }
+  ],
+  [
+   -514.21,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 9.09,
+    "spine": "sp1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf2>sp1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf2>sp2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf3>sp1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf3>sp2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf4>sp1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf4>sp2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf3"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf4"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp2>lf1"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp2>lf2"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp2>lf3"
+   }
+  ],
+  [
+   -428.76,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp2>lf4"
+   }
+  ],
+  [
+   -428.7,
+   "NO_PATH",
+   58.925628662109375,
+   {
+    "pairs": [
+     [
+      "lf1",
+      "lf2"
+     ],
+     [
+      "lf1",
+      "lf3"
+     ],
+     [
+      "lf1",
+      "lf4"
+     ],
+     [
+      "lf2",
+      "lf1"
+     ],
+     [
+      "lf2",
+      "lf3"
+     ],
+     [
+      "lf2",
+      "lf4"
+     ],
+     [
+      "lf3",
+      "lf1"
+     ],
+     [
+      "lf3",
+      "lf2"
+     ],
+     [
+      "lf3",
+      "lf4"
+     ],
+     [
+      "lf4",
+      "lf1"
+     ],
+     [
+      "lf4",
+      "lf2"
+     ],
+     [
+      "lf4",
+      "lf3"
+     ]
+    ],
+    "changes": []
+   }
+  ],
+  [
+   -428.7,
+   "REPAIR_APPLIED",
+   58.925628662109375,
+   {
+    "changes": [],
+    "no_path": [
+     [
+      "lf1",
+      "lf2"
+     ],
+     [
+      "lf1",
+      "lf3"
+     ],
+     [
+      "lf1",
+      "lf4"
+     ],
+     [
+      "lf2",
+      "lf1"
+     ],
+     [
+      "lf2",
+      "lf3"
+     ],
+     [
+      "lf2",
+      "lf4"
+     ],
+     [
+      "lf3",
+      "lf1"
+     ],
+     [
+      "lf3",
+      "lf2"
+     ],
+     [
+      "lf3",
+      "lf4"
+     ],
+     [
+      "lf4",
+      "lf1"
+     ],
+     [
+      "lf4",
+      "lf2"
+     ],
+     [
+      "lf4",
+      "lf3"
+     ]
+    ],
+    "rest_s": 0.058
+   }
+  ],
+  [
+   -425.23,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   -406.3,
+   "REINSTALL_FAILED",
+   null,
+   {
+    "error": "RuntimeError('timeout (10 s) waiting for groups ADDED')"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf2>sp1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf2>sp2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf3>sp1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf3>sp2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf4>sp1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf4>sp2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf3"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf4"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf1"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf2"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf3"
+   }
+  ],
+  [
+   -406.29,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp2>lf4"
+   }
+  ],
+  [
+   -406.27,
+   "REPAIR_APPLIED",
+   18.463611602783203,
+   {
+    "changes": [],
+    "no_path": [],
+    "rest_s": 0.018
+   }
+  ],
+  [
+   -405.99,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   -386.3,
+   "REINSTALL_FAILED",
+   null,
+   {
+    "error": "RuntimeError('timeout (10 s) waiting for groups ADDED')"
+   }
+  ],
+  [
+   -386.01,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   -364.79,
+   "REINSTALLED",
+   21222.967386245728,
+   {
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.0,
+     "groups_gone_s": 9.87
+    },
+    "groups_added_s": 10.02,
+    "flows_added_s": 1.09,
+    "total_s": 21.17,
+    "counting_rules": 32
+   }
+  ],
+  [
+   -322.76,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 5.0,
+    "spine": "sp1"
+   }
+  ]
+ ],
+ "sample_failed_events": 38,
+ "ping_replies_while_down": 2772,
+ "ping_expected_while_down": 3160,
+ "longest_ping_gap_while_down_s": 0.068,
+ "longest_ping_gap_after_start_s": 0.066,
+ "gap_after_start_begins_rel_s": 15.59,
+ "flows_missing_rel_s": null,
+ "reinstalled_rel_s": null,
+ "reinstall_ms": null,
+ "tcp_mbps_while_down": 9.536,
+ "tcp_zero_s_after_start": 0.0,
+ "tcp_zero_first_rel_s": null,
+ "tcp_mbps_last_10s": 9.445,
+ "valid": false
+}

@@ -1,0 +1,308 @@
+{
+ "protection": true,
+ "log": "fabric_log_20261201_091903_C.csv",
+ "cports": [
+  52420,
+  52339
+ ],
+ "installed_s": 6.5,
+ "ovs_lf1_at_30s": {
+  "protect_flows": [
+   "cookie=0xb40000dcf78a31, duration=14.058s, table=0, n_packets=1323, n_bytes=1871046, send_flow_rem priority=43000,ip,nw_dst=10.0.0.5,nw_tos=184 actions=group:8194",
+   "cookie=0xb400004dcfa9c6, duration=14.058s, table=0, n_packets=5456, n_bytes=12330712, send_flow_rem priority=42000,ip,nw_dst=10.0.0.5 actions=meter:2,group:8194"
+  ],
+  "meters": [
+   "meter=2 kbps burst bands=",
+   "type=drop rate=6000 burst_size=600"
+  ]
+ },
+ "placement": {
+  "uplink_mbps": {
+   "lf1>sp1": 5.38,
+   "lf1>sp2": 4.12
+  },
+  "placement": "split"
+ },
+ "t0": 1796099348.4022882,
+ "ping": {
+  "pre": {
+   "sent": 50,
+   "recv": 50,
+   "loss_pct": 0.0,
+   "avg_ms": 12.2,
+   "p95_ms": 12.4,
+   "max_ms": 13.5
+  },
+  "early": {
+   "sent": 60,
+   "recv": 60,
+   "loss_pct": 0.0,
+   "avg_ms": 95.78,
+   "p95_ms": 209.0,
+   "max_ms": 213.0
+  },
+  "steady": {
+   "sent": 90,
+   "recv": 90,
+   "loss_pct": 0.0,
+   "avg_ms": 12.58,
+   "p95_ms": 14.1,
+   "max_ms": 14.7
+  },
+  "post": {
+   "sent": 100,
+   "recv": 100,
+   "loss_pct": 0.0,
+   "avg_ms": 12.16,
+   "p95_ms": 12.4,
+   "max_ms": 12.4
+  }
+ },
+ "udp": {
+  "pre": {
+   "mbps": 1.0,
+   "jitter_ms": 0.015,
+   "loss_pct": 0.02
+  },
+  "early": {
+   "mbps": 0.999,
+   "jitter_ms": 0.983,
+   "loss_pct": 0.1
+  },
+  "steady": {
+   "mbps": 1.0,
+   "jitter_ms": 0.298,
+   "loss_pct": 0.0
+  },
+  "post": {
+   "mbps": 1.001,
+   "jitter_ms": 0.017,
+   "loss_pct": 0.0
+  }
+ },
+ "elephants": {
+  "5201": {
+   "received_mbps": 3.249,
+   "windows": {
+    "pre": null,
+    "early": 3.757,
+    "steady": 2.916,
+    "post": null
+   }
+  },
+  "5202": {
+   "received_mbps": 3.144,
+   "windows": {
+    "pre": null,
+    "early": 3.583,
+    "steady": 2.856,
+    "post": null
+   }
+  }
+ },
+ "util_lf3_h5_pct": {
+  "pre": 10.0,
+  "early": 85.5,
+  "steady": 70.3,
+  "post": 11.5
+ },
+ "events": [
+  [
+   15.946,
+   "RESTRICT_APPLIED",
+   11.291027069091797,
+   {
+    "port": "lf3>h5",
+    "util": 0.983,
+    "limit_mbps": 6.0,
+    "meters": {}
+   }
+  ],
+  [
+   20.094,
+   "RESTRICT_UNCONFIRMED",
+   null,
+   {
+    "port": "lf3>h5"
+   }
+  ],
+  [
+   50.424,
+   "RESTORE_APPLIED",
+   515.7115459442139,
+   {
+    "port": "lf3>h5"
+   }
+  ]
+ ],
+ "guard_rows": [
+  [
+   20.39,
+   {
+    "port": "lf3>h5",
+    "util": 0.78,
+    "offered": null,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   21.94,
+   {
+    "port": "lf3>h5",
+    "util": 0.704,
+    "offered": 6.556,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   23.76,
+   {
+    "port": "lf3>h5",
+    "util": 0.704,
+    "offered": 6.556,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   25.85,
+   {
+    "port": "lf3>h5",
+    "util": 0.703,
+    "offered": 6.541,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   27.91,
+   {
+    "port": "lf3>h5",
+    "util": 0.705,
+    "offered": 6.552,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   29.72,
+   {
+    "port": "lf3>h5",
+    "util": 0.703,
+    "offered": 6.552,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   31.81,
+   {
+    "port": "lf3>h5",
+    "util": 0.702,
+    "offered": 6.562,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   33.88,
+   {
+    "port": "lf3>h5",
+    "util": 0.701,
+    "offered": 6.584,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   35.96,
+   {
+    "port": "lf3>h5",
+    "util": 0.706,
+    "offered": 6.47,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   37.77,
+   {
+    "port": "lf3>h5",
+    "util": 0.701,
+    "offered": 6.599,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   39.82,
+   {
+    "port": "lf3>h5",
+    "util": 0.702,
+    "offered": 6.52,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   41.9,
+   {
+    "port": "lf3>h5",
+    "util": 0.224,
+    "offered": 2.045,
+    "pinned": false,
+    "lo": 1
+   }
+  ],
+  [
+   43.96,
+   {
+    "port": "lf3>h5",
+    "util": 0.103,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 2
+   }
+  ],
+  [
+   45.76,
+   {
+    "port": "lf3>h5",
+    "util": 0.104,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 3
+   }
+  ],
+  [
+   47.84,
+   {
+    "port": "lf3>h5",
+    "util": 0.104,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 4
+   }
+  ],
+  [
+   49.91,
+   {
+    "port": "lf3>h5",
+    "util": 0.103,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 5
+   }
+  ]
+ ],
+ "timing": {
+  "detect_s": 5.95,
+  "restrict_action_ms": 11.291027069091797,
+  "restrict_confirmed_ms": null,
+  "recover_s": 10.42,
+  "n_restrict": 1,
+  "n_restore": 1
+ }
+}

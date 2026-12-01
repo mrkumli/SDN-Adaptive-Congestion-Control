@@ -76,7 +76,8 @@ def run(net, name, reroute):
                      for (s, d), cp, f in zip(FLOWS, cps, files)]
             sp = spines_now(3.0)
             if len({v['spine'] for v in sp.values()}) == 1:
-                R['attempt'], R['cports'], R['initial_spines'] = attempt, cps, sp
+                R['attempt'], R['cports'], R['initial_spines'], R['t_start'] = attempt, cps, sp, t_start
+                R['files'] = [os.path.basename(f) for f in files]
                 print(f'collision on attempt {attempt}: {sp}')
                 break
             for p in procs: p.terminate()

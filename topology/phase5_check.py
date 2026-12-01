@@ -10,7 +10,7 @@ One fabric (static ARP); two 60 s runs, each with its own fabric_app instance (P
   B: fabric_app --no-protect      C: fabric_app with protection
 Windows: pre 0-10, early 10-22, steady 22-40, post 40-60 s. Raw output kept in results/phase5/raw_<ts>/.
 """
-import json, os, pwd, re, subprocess, sys, threading, time
+import json, os, pwd, random, re, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'app'))
 from mininet.net import Mininet
@@ -71,12 +71,24 @@ def tcp_window_mbps(j, offset):
                 if any(a <= s < b for s, _ in iv) else None) for w, (a, b) in WIN.items()}
 
 
-def run(net, name, protection):
+def placement(app, t0, a=10.5, b=15.0):
+    """ECMP placement of the S3 traffic from lf1's uplink telemetry in [a, b) s (before any restriction):
+    'split' when both uplinks carry > 2 Mbps, else 'single:<spine>'."""
+    m = {u: [d[u] for t, e, _, d in app.events if e == 'SAMPLE' and a <= t - t0 < b and d.get(u) is not None]
+         for u in ('lf1>sp1', 'lf1>sp2')}
+    mean = {u: round(sum(v) / len(v), 2) if v else None for u, v in m.items()}
+    busy = [u for u, v in mean.items() if (v or 0) > 2]
+    return {'uplink_mbps': mean, 'placement': 'split' if len(busy) == 2 else (f"single:{busy[0].split('>')[1]}" if busy else 'unknown')}
+
+
+def run(net, name, protection, cports=None):
+    """One S3 run. cports: client ports of the two elephants (pass the same pair to B and C for a paired run)."""
+    cports = cports or [random.randint(20000, 60000), random.randint(20000, 60000)]
     print(f'\n=== {name}: protection {"ON" if protection else "OFF"}')
     logpath = os.path.join(RES, f'fabric_log_{TS}_{name}.csv')
     app = FabricApp(log=logpath, protection=protection)
     th = threading.Thread(target=app.run, daemon=True); th.start()
-    R = {'protection': protection, 'log': os.path.basename(logpath)}
+    R = {'protection': protection, 'log': os.path.basename(logpath), 'cports': cports}
     try:
         R['installed_s'] = wait_for(lambda: any(e == 'INSTALLED' for _, e, _, _ in app.events), 60, 0.25)
         time.sleep(4)
@@ -88,14 +100,16 @@ def run(net, name, protection):
         time.sleep(max(0, t0 + 10 - time.time()))
         t_bulk = time.time()
         pe = [(p, os.path.join(RAW, f'{name}_tcp_h1_h5_{p}.json')) for p in (5201, 5202)]
-        pe = [(p, f, net['h1'].popen(f'iperf3 -c 10.0.0.5 -p {p} -t 30 -J --get-server-output', stdout=open(f, 'w'),
-                                     stderr=subprocess.STDOUT)) for p, f in pe]
+        pe = [(p, f, net['h1'].popen(f'iperf3 -c 10.0.0.5 -p {p} -t 30 --cport {cp} -J --get-server-output', stdout=open(f, 'w'),
+                                     stderr=subprocess.STDOUT)) for (p, f), cp in zip(pe, cports)]
         time.sleep(max(0, t0 + 30 - time.time()))
         R['ovs_lf1_at_30s'] = {'protect_flows': [l.strip() for l in ovs('dump-flows lf1').splitlines() if re.search(r'priority=4[23]000', l)],
                                'meters': [l.strip() for l in ovs('dump-meters lf1').splitlines()[1:]]}
         for _, _, p in pe: p.wait()
         pp.wait(); pu.wait()
         time.sleep(max(0, t0 + 63 - time.time()))
+        R['placement'] = placement(app, t0)
+        R['t0'] = t0
         R['ping'] = ping_windows(open(f_ping).read(), t0)
         try: R['udp'] = udp_windows(json.load(open(f_udp)))
         except Exception as e: R['udp'] = {'error': repr(e)}
