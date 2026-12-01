@@ -42,7 +42,7 @@ export default function Topology() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Network Topology" title="Our network in three states">
+      <PageHeader kicker="Part 1 · Network Topology" title="Our network in three states">
         Select any device or link. Packet movement is an illustrative simulation, not live or measured data.
       </PageHeader>
 

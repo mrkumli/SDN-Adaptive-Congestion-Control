@@ -19,7 +19,7 @@ function Missing({ onLoad }) {
   }
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Experiments & Results" title="Recorded experiments" />
+      <PageHeader kicker="Part 1 · Experiments & Results" title="Recorded experiments" />
       <Card className="space-y-3 p-5 text-sm text-zinc-300">
         <p>No data file found. Generate it from your saved results (read-only), then reload:</p>
         <pre className="overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-[13px]">python3 ~/dcn-project/dashboard/tools/build_data.py</pre>
@@ -157,7 +157,7 @@ function Loaded({ data }) {
 
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Experiments & Results" title="What the recorded runs show">
+      <PageHeader kicker="Part 1 · Experiments & Results" title="What the recorded runs show">
         Everything on this page is recorded data from {data.dataset ?? 'results/'} ({nB} runs without control, {nC} with ONOS control). Nothing here is simulated.
       </PageHeader>
 

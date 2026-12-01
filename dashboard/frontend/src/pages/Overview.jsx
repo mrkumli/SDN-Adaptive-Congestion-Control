@@ -37,7 +37,7 @@ export default function Overview() {
   const active = STACK.find((s) => s.id === sel)
   return (
     <div className="space-y-10">
-      <PageHeader kicker="Overview" title="How the system fits together">
+      <PageHeader kicker="Part 1 · Overview" title="How the system fits together">
         An SDN network that watches its own bottleneck, restricts bulk traffic when it congests, and restores it when the congestion clears.
       </PageHeader>
 

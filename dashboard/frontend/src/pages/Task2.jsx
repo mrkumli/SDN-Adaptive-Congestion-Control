@@ -155,7 +155,7 @@ export default function Task2() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Task 2 · Congestion Control" title="The controller, one reading at a time">
+      <PageHeader kicker="Part 1 · Task 2 · Congestion Control" title="The controller, one reading at a time">
         A deterministic model of controller_app.py. Start bulk traffic, then play or step through each decision. Simplifications: one reading ≈ 2 s, offered load equals the demand sliders (real TCP would back off under a meter), and an overloaded link is shared proportionally.
       </PageHeader>
 

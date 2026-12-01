@@ -11,7 +11,7 @@ export default function Task1() {
 
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Task 1 · Infrastructure" title="From a blank machine to a working SDN lab">
+      <PageHeader kicker="Part 1 · Task 1 · Infrastructure" title="From a blank machine to a working SDN lab">
         The exact sequence we use. Expand a step, copy each command, and open Details for what it does, why, and what you should see.
       </PageHeader>
 

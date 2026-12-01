@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Network, Menu, X } from 'lucide-react'
-import { NAV } from '../nav.js'
+import { SECTIONS } from '../nav.js'
 
 function Brand() {
   return (
@@ -19,26 +19,33 @@ function Brand() {
 
 function NavList({ onNavigate }) {
   return (
-    <nav aria-label="Main" className="space-y-0.5">
-      {NAV.map(({ to, label, Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/'}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
-              isActive ? 'bg-zinc-800/80 text-zinc-50' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <Icon size={16} aria-hidden="true" className={isActive ? 'text-emerald-400' : ''} />
-              {label}
-            </>
-          )}
-        </NavLink>
+    <nav aria-label="Main" className="space-y-5">
+      {SECTIONS.map((s) => (
+        <div key={s.title}>
+          <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{s.title}</p>
+          <div className="space-y-0.5">
+            {s.items.map(({ to, label, Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/' || to === '/part1'}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+                    isActive ? 'bg-zinc-800/80 text-zinc-50' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon size={16} aria-hidden="true" className={isActive ? 'text-emerald-400' : ''} />
+                    {label}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </div>
       ))}
     </nav>
   )

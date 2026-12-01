@@ -17,3 +17,8 @@ body { @apply bg-zinc-950 text-zinc-100 antialiased; }
 }
 @keyframes flow { to { background-position: 12px 0; } }
 @media (prefers-reduced-motion: reduce) { .flow-line { animation: none; } }
+
+/* Animated dashes along fabric flow paths */
+.fabric-flow { stroke-dasharray: 8 6; animation: fabricflow 1.2s linear infinite; }
+@keyframes fabricflow { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) { .fabric-flow { animation: none; } }

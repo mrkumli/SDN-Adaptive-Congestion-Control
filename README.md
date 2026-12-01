@@ -380,17 +380,16 @@ curl -s -u onos:rocks -X POST http://127.0.0.1:8181/onos/v1/applications/org.ono
 
 ## SDN Control Center — React dashboard
 
-The optional React dashboard is a local interactive companion for **understanding and demonstrating** this project. It includes five pages:
+The optional React dashboard is a local interactive companion for **understanding and demonstrating** this project. It has two sections:
 
-| Page | Purpose |
-| --- | --- |
-| **Overview** | Explains the system architecture, control loop, and key specifications |
-| **Network Topology** | Clickable topology with illustrative normal, congested, and controlled traffic states |
-| **Task 1 — Infrastructure** | Guided commands, verification steps, and troubleshooting explanations |
-| **Task 2 — Congestion Control** | Interactive visualization of detection counters, meter restrictions, cooldown, and recovery guard |
-| **Experiments & Results** | Recorded B/C comparisons, replay timeline, event markers, metrics, and trade-offs |
+| Section | Page | Purpose |
+| --- | --- | --- |
+| **Fabric · Parts 2–3** | **Fabric Overview** | The six controller functions (ECMP, telemetry, link repair, meter protection, elephant reroute, restart recovery), specifications, headline results |
+| | **Leaf-Spine Topology** | Clickable 2-spine / 4-leaf diagram with illustrative ECMP, collision, reroute, link-failure and incast scenarios |
+| | **Fabric Results** | Recorded S1, S2 (before/after the Phase 7b fix), S3, B7b and boundary-test results with per-run charts |
+| **Part 1 · Baseline** | **Overview**, **Network Topology**, **Task 1**, **Task 2**, **Experiments & Results** | The original 3-switch project: architecture, guided setup, simulated controller, replay of `results/final/` |
 
-**Important:** It currently has **no Live Lab backend**. The topology and Task 2 controls are educational illustrations; the Results page uses snapshots derived from the recorded experiments.
+**Important:** It has **no Live Lab backend**. The topology diagrams and the Part 1 Task 2 controller are educational illustrations; the results pages use snapshots derived from the recorded experiments.
 
 ### Start the dashboard
 
@@ -402,12 +401,14 @@ npm run dev
 
 Open the local address Vite prints, normally `http://localhost:5173/`.
 
-The dashboard can be explored **without starting ONOS or Mininet**. Its Results page replays the validated Part 1 dataset `results/final/`, the same data as the tables above. To rebuild the data snapshot (optionally pass another dataset name, e.g. `build_data.py final2`):
+The dashboard can be explored **without starting ONOS or Mininet**. The Part 1 results page replays `results/final/`; the fabric pages use `results/fabric/final/`, `results/fabric/final7b/` and the boundary logs. To rebuild the data snapshots from the recorded results (read-only) and cross-check them against the raw files:
 
 ```bash
 cd ~/dcn-project
 python3 dashboard/tools/build_data.py
 python3 dashboard/tools/verify_data.py
+python3 dashboard/tools/build_fabric_data.py
+python3 dashboard/tools/verify_fabric_data.py
 ```
 
 Then refresh the browser. Keep `node_modules/`, `dist/`, credentials, and machine-specific environment files out of Git.
@@ -429,7 +430,7 @@ Parts 2–3 references (Alibaba HPN, Meta RoCE, Rail-only, Ethereal, STrack, Got
 
 **Part 1:** SDN implementation, controlled experiments, final report, presentation and local interactive dashboard completed.
 
-**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md); scope and boundaries in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md). The dashboard covers Part 1 only, using `results/final/`.
+**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md); scope and boundaries in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md). The dashboard covers both parts: the fabric section replays `results/fabric/final/` and `final7b/`, and the Part 1 section replays `results/final/`.
 
 **Not complete (Phase 7 audit, 2026-12-01):** the audit's code fixes were exercised live once (phase4_check ×2, suite `audit1`, boundary runs; all n=1). Still open: the FAILED and pending-timeout repair paths and foreign-meter protection are shown only in unit tests; no presentation slides. See [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md) §4–5.
 
