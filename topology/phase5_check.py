@@ -81,6 +81,30 @@ def placement(app, t0, a=10.5, b=15.0):
     return {'uplink_mbps': mean, 'placement': 'split' if len(busy) == 2 else (f"single:{busy[0].split('>')[1]}" if busy else 'unknown')}
 
 
+UNIT = {'': 1e-6, 'K': 1e-3, 'M': 1.0, 'G': 1e3}
+
+
+def enforcement(ping_text, elephant_jsons, t_bulk, t_restrict, idle_ms, limit_mbps=C.RESTRICT_FRACTION * C.ACCESS_BW):
+    """Observed EFFECT of a restriction on the traffic (not the REST time, not ONOS confirmation):
+      rate_s: first 1 s receiver bin (elephants summed, bins start at t_bulk) starting at or after t_restrict whose
+              rate is <= 1.1 x the meter limit, as seconds after t_restrict (1 s resolution; server -i 1);
+      rtt_s:  first protected ping after t_restrict that starts 5 consecutive replies below 2 x idle RTT
+              (includes the time the queue needs to drain)."""
+    rtts = [(float(t), float(r)) for t, r in re.findall(r'^\[(\d+\.\d+)\].*time=([\d.]+) ms', ping_text, re.M)]
+    after = [(t, r) for t, r in rtts if t >= t_restrict]
+    rtt_s = next((round(after[i][0] - t_restrict, 2) for i in range(len(after) - 4)
+                  if all(r < 2 * idle_ms for _, r in after[i:i + 5])), None)
+    bins = {}
+    for j in elephant_jsons:
+        for a, r, u in re.findall(r'\]\s+([\d.]+)-[\d.]+\s+sec\s+[\d.]+ \w?Bytes\s+([\d.]+) (\w?)bits/sec\s*$',
+                                  j.get('server_output_text') or '', re.M):
+            k = int(float(a)); bins[k] = bins.get(k, 0.0) + float(r) * UNIT[u]
+    rate_s = next((round(t_bulk + k - t_restrict, 1) for k in sorted(bins)
+                   if t_bulk + k >= t_restrict - 0.05 and bins[k] <= 1.1 * limit_mbps), None)
+    return {'rate_below_limit_s': rate_s, 'rtt_recovered_s': rtt_s, 'limit_mbps': limit_mbps,
+            'idle_rtt_ms': idle_ms, 'resolution': 'rate: 1 s receiver bins; rtt: 0.2 s pings'}
+
+
 def run(net, name, protection, cports=None):
     """One S3 run. cports: client ports of the two elephants (pass the same pair to B and C for a paired run)."""
     cports = cports or [random.randint(20000, 60000), random.randint(20000, 60000)]
@@ -129,8 +153,19 @@ def run(net, name, protection, cports=None):
         R['guard_rows'] = [(round(t - t0, 2), d) for t, e, _, d in app.events if e == 'GUARD']
         ra = [x for x in ev if x[1] == 'RESTRICT_APPLIED']; rs = [x for x in ev if x[1] == 'RESTORE_APPLIED']
         rc = [x for x in ev if x[1] == 'RESTRICT_CONFIRMED']
+        rd = [x for x in ev if x[1] == 'RESTRICT_DATAPLANE']
+        R['t_bulk'] = t_bulk
+        if ra:
+            try:
+                R['enforcement'] = enforcement(open(f_ping).read(), [json.load(open(f)) for _, f, _ in pe], t_bulk,
+                                               t0 + ra[0][0], R['ping']['pre']['avg_ms'])
+            except Exception as e:
+                R['enforcement'] = {'error': repr(e)}
+        # three different times (Phase 7 audit): REST calls, ONOS confirmation, presence in OVS; plus the effect above
         R['timing'] = {'detect_s': round(ra[0][0] - 10, 2) if ra else None, 'restrict_action_ms': ra[0][2] if ra else None,
+                       'restrict_rest_ms': ra[0][2] if ra else None,
                        'restrict_confirmed_ms': rc[0][2] if rc else None,
+                       'restrict_dataplane_ms': rd[0][2] if rd else None,
                        'recover_s': round(rs[0][0] - 40, 2) if rs else None, 'n_restrict': len(ra), 'n_restore': len(rs)}
         print(name, 'timing', R['timing']); print(name, 'ping', R['ping']); print(name, 'udp', R['udp'])
         print(name, 'util', R['util_lf3_h5_pct']); print(name, 'elephants', R['elephants'])

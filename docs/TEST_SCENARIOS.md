@@ -71,10 +71,10 @@ We tested these ONOS REST + OVS facts before building, because the design depend
 
 | # | Scenario | Expected | Measured | Outcome |
 |---|---|---|---|---|
-| S2-down | `lf1–sp1` down with 4 TCP flows (n=3) | Controller removes dead buckets quickly | Repair 0.26 ± 0.06 s; ping gap 0.12 s; flows on the failed spine lose ≤ 1 s | PASS |
+| S2-down | `lf1–sp1` down with 4 TCP flows (n=3) | Controller removes dead buckets quickly; flows on the surviving spine are not disturbed | Repair 0.26 ± 0.06 s; ping gap 0.12 s; flows on the failed spine lose ≤ 1 s. **Re-checked with the Phase 7 criteria** (§5): `final` 3/3 had flows on both spines, and no sp2 flow lost a 1 s bin | PASS |
 | S2-down var. | Same, `final7b` run 1 | — | One flow lost 3 s (≤ 1 s for all flows in 5 of 6 runs) | LIMIT (TCP recovery varies) |
 | S2-up | Link restored, bucket re-added (n=3) | Traffic continues | **One flow stalled 1, 2 and 5 s** in every run (re-hash of running flows) | **FAIL → FIXED** |
-| S2-up 7b | Same, with 5 s hold-down + elephant freeze (n=3) | No stall | 0, 0, 0 stalls | PASS; **cost:** 4-flow total after link-up 17.5 → 9.4 Mbps (no rebalancing) |
+| S2-up 7b | Same, with 5 s hold-down + elephant freeze (n=3) | No stall | 0, 0, 0 stalls | PASS; **cost:** 4-flow total after link-up 17.5 → 9.4 Mbps (no rebalancing). **Caveat (§5):** `final7b/S2_run2` had all 4 flows on sp1, so it fails the stricter acceptance (no unaffected control flow); its no-stall result after link-up is still a valid observation, but under the new rule the three counted runs are `S2_run1_retry1` and `S2_run3` (pass) and `S2_run2` (fails). The first attempt `S2_run1`, rejected by the old rule, passes the new one |
 | B6 | Both lf1 uplinks down for 10 s (leaf partition), n=1 [D8] | Traffic lost (no path exists); controller must not crash and must recover | `NO_PATH` logged 0.32 s after the partition for 6 leaf pairs; 0 ping replies during it; 0 repair failures; recovered 0.06 s after link-up | LIMIT handled correctly (**n=1**) |
 
 ### 3.4 S3: meter protection under incast
@@ -83,8 +83,10 @@ We tested these ONOS REST + OVS facts before building, because the design depend
 |---|---|---|---|---|
 | S3B | 2 TCP elephants + protected EF traffic to h5, protection **off** (n=3) | Protected traffic suffers | Ping 188 ± 9 ms, UDP loss 0.52% | PROBLEM SHOWN |
 | S3C | Same, protection **on** (n=3) | EF exempt, other traffic metered at 6 Mbps | Ping 12.58 ± 0.07 ms (idle 12.2), UDP loss 0%; detect 7.1 s, restore 10.9 s | PASS |
+| S3C timing | When does the restriction take effect? [D14] | Separate the REST call, ONOS confirmation and the effect on traffic | REST calls 10–24 ms; ONOS confirmation **not observed** within the 4 s window used then; elephants at the 6 Mbps limit 0.3–1.1 s after RESTRICT_APPLIED (1 s bins) | PASS (effect measured); ONOS-confirmation and OVS-presence times **NOT MEASURED** in these runs |
+| S3C timing, live | Same, with the new verification [D15] (n=1) | — | REST calls 25.6 ms → present in OVS 1.99 s → elephants at the limit 2.2 s (1 s bins) → ONOS reports ADDED 8.70 s | PASS (all three times measured separately). The cause of the about 2 s before OVS has the rules is not established |
 | S3-cost | Elephants under protection | Lower bulk throughput | 8.56 → 5.79 Mbps total | LIMIT (trade-off) |
-| S3-place | Unprotected latency across runs [D9, D11] | — | 14–21 ms if the protected traffic shares the elephants' uplink, about 100–200 ms if not | LIMIT (baseline depends on ECMP placement) |
+| S3-place | Unprotected latency across runs [D9, D11, D15] | — | 14–21 ms if the protected traffic shares the elephants' uplink, about 100–200 ms if not. In `audit1` the elephants took the same spine in B and C, yet B's protected RTT was 179 ms and C's was low before the restriction: the protected flows' own path was not paired | LIMIT (baseline depends on ECMP placement) |
 
 ### 3.5 Controller failure (B7b)
 
@@ -109,29 +111,45 @@ These are failures of our **measurement**, not of the network. They were caught 
 
 ---
 
-## 4. Not tested (boundaries of the results)
+## 4. Boundary cases (B4, B5, B7a, B8 run once) and cases not tested
 
-The code handles some of these cases; none has measured evidence.
+The code handles some of these cases; none has measured evidence. B4, B5, B8 and B7a were run once on 2026-12-01 (Phase 7 audit); their rows give the results. The other rows have no evidence.
 
-| Case | What the code does | Why it matters |
-|---|---|---|
-| Both spines busy, so a reroute has no headroom | Logs `NO_HEADROOM` and does not move (`app/elephants.py`) | Not triggered in any run |
-| A pinned elephant whose destination is also under meter protection | Protect rules (priority 42000/43000) outrank the pin (41800) | Known by design; not measured |
-| More than 2 elephants on one uplink, or more than 2 paths | One move per uplink per decision; 2 spines only | Scale is not tested |
-| Whole-spine failure | Same bucket repair as for one link | Only one link and one leaf partition were failed |
-| A link failure **while ONOS is down** | No repair until ONOS returns | Not run |
-| Traffic outside the same-rail matrix (e.g. lf1→lf2) | Forwarded by ECMP; no elephant classes for it | Reroute covers same-rail cross-pod pairs only |
-| Per-flow (5-tuple) elephants | Not possible: REST only, no packet-in | Elephants are host-pair classes |
-| Real hardware, RoCE, PFC, ECN, high speeds | — | Emulation at 10 Mbps with OVS software hashing |
-| Statistical spread | n = 3 (fabric), n = 5 (Part 1), n = 1–2 for B6, F2 and B7b after the fix | Nearly deterministic emulation; the small sd understates real variability |
+| Case | What the code does | Test script / data | Status |
+|---|---|---|---|
+| B4: 3 elephants on 2 uplinks; reroute with no headroom | One move per uplink per decision, never move a pinned class, `NO_HEADROOM` when the other path is busy | `boundary_check.py --only B4` → `results/fabric/boundary/audit1/B4/` | **PASS (n=1)**: h1→h5 and h1→h6 shared sp2, h2→h5 on sp1 (7.7 Mbps, above the 50% headroom limit) → `NO_HEADROOM` 18 times, 0 moves; total 16.9 Mbps. **Limit found:** both flows on sp2 came from h1, whose 10 Mbps NIC was the real bottleneck, so a move could not have helped; the controller cannot tell an uplink collision from a NIC limit, and it logs `NO_HEADROOM` at every reading |
+| B5: bursts shorter than the detection period | Needs 3 readings > 80% at 2 s polling | `--only B5` → `boundary/audit1/B5/` | **PASS (n=1)**: 2 s and 4 s bursts → 1 reading above 80% each, no restriction. 6 s and 8 s bursts → 3 readings, restricted 5.8 s and 6.4 s after the burst started, restored about 30 s after. The detection boundary is about 6 s. EF ping: no loss |
+| B8: many small flows (16 × 0.4 Mbps) | Host-pair classes: each pair's 1.6 Mbps counts as an "elephant" | `--only B8` → `boundary/audit1/B8/` | **FAIL on the planned imbalance criterion (n=1)**: 0 reroutes (pass), but the uplinks carried 4.4 vs 2.0 Mbps, imbalance 0.375 > 0.2. 3 of 4 host pairs were announced as `ELEPHANT` (1.0–2.2 Mbps) although every stream was 0.4 Mbps, confirming the host-pair class limitation. ECMP over 16 flows and 2 paths does not even out the load, and the reroute does not act below 80% utilization |
+| B7a: ONOS REST unreachable, ONOS still running; a link fails meanwhile | No decisions while blocked; 10 s link settle, then repair | `--only B7a` (you add and remove a firewall rule) → `boundary/audit1b/B7a/` (v1) | **PARTIAL (n=1, v1 script)**: REST blocked 43.3 s; forwarding continued (0 ping gaps); no re-install needed (ONOS kept our state); the repair for the link that failed during the block came 10.2 s after the unblock, **38.3 s after the link failed**. Two defects in the v1 script: (1) its "no decisions" check failed only because `LINK_SETTLE`, which marks the unblock, fell on the window edge (no real decision was taken while blocked); (2) none of its 4 pings crossed sp1, so the traffic impact of the unrepaired link was **not observed**. Script fixed (v2: TCP flows with measured placement); **v2 not run yet** |
+| A pinned elephant whose destination is also under meter protection | Protect rules (priority 42000/43000) outrank the pin (41800) | — | NOT TESTED (by design) |
+| More than 2 paths | 2 spines only | — | NOT TESTED |
+| Whole-spine failure | Same bucket repair as for one link | — | NOT TESTED |
+| Traffic outside the same-rail matrix (e.g. lf1→lf2) | Forwarded by ECMP; no elephant classes for it | — | NOT TESTED |
+| Per-flow (5-tuple) elephants | Not possible: REST only, no packet-in | — | out of scope |
+| Real hardware, RoCE, PFC, ECN, high speeds | — | — | out of scope |
+| Statistical spread | n = 3 (fabric), n = 5 (Part 1), n = 1–2 for B6, F2 and B7b after the fix | — | LIMIT |
+
+**Note on B4:** each lf1 host has a 10 Mbps NIC, so lf1 can never offer more than its 20 Mbps of uplink capacity. In this 1:1 fabric, "insufficient capacity" can only happen on one uplink (a collision), not on both. B4 therefore tests stability and `NO_HEADROOM`, not over-subscription. The original plan ("30 Mbps demand") was not achievable with this topology.
 
 ---
 
-## 5. Summary
+## 5. Phase 7 audit (2026-12-01): what changed in the code and how it was checked
+
+| Item | Status | Evidence |
+|---|---|---|
+| `phase4_check.py` used undefined `flows` / `affected` in its pass dictionary, so it would crash at the end | FIXED | Pass dictionary built by `s2_pass()`. **Ran live twice** (`results/phase4/check_20261201_135053.json`, `_143418.json`): all checks PASS, including B6 |
+| S2 acceptance inferred "affected" flows from 0.2 s outages (which also flagged flows on the surviving spine) | FIXED | Placement now measured from the controller's counting rules; flows restarted until both spines carry traffic; sp2 flows must not lose a 1 s bin. Applied to the recorded runs [D14]: 6 of 7 pass, `final7b/S2_run2` fails. **Live** [D15]: 3/3 pass; `--cports` reproduced the recorded placement (2 flows per spine) in both `phase4_check` runs |
+| Integrity check counted flows and groups but treated any non-ADDED state as "wait" | FIXED | States classified as healthy / pending / failed / missing; pending allowed 20 s, then repaired; FAILED repaired at once. Unit-tested. **Live:** `STATE_PENDING` appeared after every bucket change and cleared within the grace period; no `PENDING_TIMEOUT`, `STATE_FAILED` or spurious re-install in any run. The FAILED and timeout paths were not triggered live |
+| Meter cleanup deleted every REST-created meter on the leaves (fabric) and on s1 (Part 1) | FIXED | Only meters referenced by our rules or recorded at creation with the same band are deleted (`app/meter_registry.py`). Unit-tested. **Live:** restrict/restore cycles in S3C and B5 ran with the registry; no other REST meters existed, so not deleting foreign meters was shown only in the unit tests |
+| `ELEPHANT_TCP_PORTS` defined but never used | FIXED (removed) | Classes match all TCP of a host pair; documented in `fabric_config.py` and `elephants.py` |
+| Restriction time reported as one number | FIXED in code | `RESTRICT_APPLIED` = REST only; background `RESTRICT_CONFIRMED` (ONOS, 15 s window) and `RESTRICT_DATAPLANE` (OVS, root only); effect measured from traffic. Recorded runs re-analysed [D14]. **Live** (`audit1/S3C_run1`) [D15]: REST 25.6 ms; meter and rules present in OVS at 1.99 s; ONOS confirmed at 8.70 s; elephants under the limit at 2.2 s (1 s bins) |
+| Logged restriction events lost their meter ids (the log kept a reference to a dict that `restore()` emptied) | FIXED | The event now stores a copy |
+
+## 6. Summary
 
 | | PASS | PROBLEM SHOWN | FAIL → FIXED | LIMIT | Platform FAIL |
 |---|---:|---:|---:|---:|---:|
 | Part 1 | 3 | 1 | 0 | 2 | — |
-| Parts 2–3 | 10 | 3 | 3 | 5 | 4 |
+| Parts 2–3 | 12 | 3 | 3 | 5 | 4 |
 
-The table counts the rows in sections 1–3.5. The measurement failures in 3.6 and the cases not tested in section 4 are not counted.
+The table counts the rows in sections 1–3.5. The measurement failures in 3.6, the cases not tested in section 4 and the audit items in section 5 are not counted. The S2 rows stay PASS: with the stricter rule, `final` has 3/3 valid runs, and in `final7b` 3 of its 4 attempts pass (`S2_run2` fails).

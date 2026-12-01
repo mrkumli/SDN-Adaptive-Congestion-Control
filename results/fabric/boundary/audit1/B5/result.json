@@ -1,0 +1,198 @@
+{
+ "scenario": "B5",
+ "bursts": [
+  {
+   "burst_s": 2,
+   "actual_s": 2.46,
+   "restricts": [],
+   "restores": [],
+   "readings_lf3_h5_mbps": [
+    3.0,
+    8.64
+   ],
+   "readings_above_80pct": 1
+  },
+  {
+   "burst_s": 4,
+   "actual_s": 4.51,
+   "restricts": [],
+   "restores": [],
+   "readings_lf3_h5_mbps": [
+    5.65,
+    9.79,
+    6.25
+   ],
+   "readings_above_80pct": 1
+  },
+  {
+   "burst_s": 6,
+   "actual_s": 6.34,
+   "restricts": [
+    5.79
+   ],
+   "restores": [
+    30.44
+   ],
+   "readings_lf3_h5_mbps": [
+    8.01,
+    9.81,
+    9.8,
+    2.5
+   ],
+   "readings_above_80pct": 3
+  },
+  {
+   "burst_s": 8,
+   "actual_s": 8.11,
+   "restricts": [
+    6.42
+   ],
+   "restores": [
+    31.11
+   ],
+   "readings_lf3_h5_mbps": [
+    1.45,
+    9.8,
+    9.81,
+    9.8,
+    5.62
+   ],
+   "readings_above_80pct": 3
+  }
+ ],
+ "ping_ef": {
+  "replies": 846,
+  "max_gap_s": 0.003,
+  "gap_start": 1796118003.613597
+ },
+ "events": [
+  [
+   1796117876.26,
+   "INSTALLED",
+   5670.0,
+   {
+    "protection": true,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 4.07,
+    "flows_added_s": 1.37,
+    "total_s": 5.67,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796117964.18,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 5.63,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796117968.039,
+   "RESTRICT_APPLIED",
+   29.169797897338867,
+   {
+    "port": "lf3>h5",
+    "util": 0.98,
+    "limit_mbps": 6.0,
+    "meters": {
+     "lf1": 2
+    },
+    "timing": "rest_calls_only"
+   }
+  ],
+  [
+   1796117968.077,
+   "RESTRICT_DATAPLANE",
+   67.25335121154785,
+   {
+    "port": "lf3>h5",
+    "source": "ovs-ofctl dump-meters/dump-flows"
+   }
+  ],
+  [
+   1796117975.959,
+   "RESTRICT_CONFIRMED",
+   7849.663496017456,
+   {
+    "port": "lf3>h5"
+   }
+  ],
+  [
+   1796117992.689,
+   "RESTORE_APPLIED",
+   531.4657688140869,
+   {
+    "port": "lf3>h5"
+   }
+  ],
+  [
+   1796118006.134,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 9.81,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796118010.003,
+   "RESTRICT_APPLIED",
+   27.276992797851562,
+   {
+    "port": "lf3>h5",
+    "util": 0.98,
+    "limit_mbps": 6.0,
+    "meters": {
+     "lf1": 2
+    },
+    "timing": "rest_calls_only"
+   }
+  ],
+  [
+   1796118010.041,
+   "RESTRICT_DATAPLANE",
+   65.65332412719727,
+   {
+    "port": "lf3>h5",
+    "source": "ovs-ofctl dump-meters/dump-flows"
+   }
+  ],
+  [
+   1796118016.332,
+   "RESTRICT_CONFIRMED",
+   6256.467819213867,
+   {
+    "port": "lf3>h5"
+   }
+  ],
+  [
+   1796118034.701,
+   "RESTORE_APPLIED",
+   523.996114730835,
+   {
+    "port": "lf3>h5"
+   }
+  ]
+ ],
+ "pass": {
+  "no_restrict_2s": true,
+  "no_restrict_4s": true,
+  "controller_alive": true
+ },
+ "reported_not_pass_criteria": {
+  "restricted_6s": true,
+  "restricted_8s": true
+ }
+}

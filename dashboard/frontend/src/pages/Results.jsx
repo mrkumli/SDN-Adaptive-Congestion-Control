@@ -243,7 +243,7 @@ function Loaded({ data }) {
         {timings.length === 0 ? <p className="text-sm text-zinc-500">No complete restrict + restore cycle found in the controller log.</p> : (
           <Card className="overflow-x-auto">
             <table className="w-full min-w-[30rem] text-left text-sm">
-              <thead className="text-xs text-zinc-500"><tr>{['Run', 'Detection (s)', 'Restrict action (ms)', 'Recovery (s)', 'Restore action (ms)'].map((h) => <th key={h} className="px-4 py-2 font-normal">{h}</th>)}</tr></thead>
+              <thead className="text-xs text-zinc-500"><tr>{['Run', 'Detection (s)', 'Restrict REST call (ms, not activation)', 'Recovery (s)', 'Restore REST call (ms)'].map((h) => <th key={h} className="px-4 py-2 font-normal">{h}</th>)}</tr></thead>
               <tbody className="font-mono text-[13px] text-zinc-200">
                 {timings.map((x) => (
                   <tr key={x.id} className="border-t border-zinc-800"><td className="px-4 py-2">{x.id}</td><td className="px-4">{fmt(x.detect_s)}</td>

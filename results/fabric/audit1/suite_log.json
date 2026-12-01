@@ -1,0 +1,67 @@
+{
+ "set": "audit1",
+ "started": "2026-12-01 13:54:12",
+ "runs_per_scenario": 1,
+ "only": [
+  "S1",
+  "S2",
+  "S3"
+ ],
+ "runs": [
+  {
+   "run": "S1B_run1",
+   "kind": "S1B",
+   "valid": true,
+   "why": "attempt=2 reroutes=0",
+   "secs": 68.2
+  },
+  {
+   "run": "S1C_run1",
+   "kind": "S1C",
+   "valid": true,
+   "why": "attempt=3 reroutes=1",
+   "secs": 76.8
+  },
+  {
+   "run": "S3B_run1",
+   "kind": "S3B",
+   "valid": true,
+   "why": "restricts=0",
+   "secs": 76.8
+  },
+  {
+   "run": "S3C_run1",
+   "kind": "S3C",
+   "valid": true,
+   "why": "restricts=1 restores=1",
+   "secs": 76.8
+  },
+  {
+   "run": "S2_run1",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.239 on_sp1=1 on_sp2=3 sp2_undisrupted=True readd=5.546",
+   "secs": 66.6
+  }
+ ],
+ "setup": {
+  "devices_s": 0.0,
+  "links_s": 3.1
+ },
+ "s3_pairs": [
+  {
+   "run": 1,
+   "cports": [
+    59983,
+    41532
+   ],
+   "placement": {
+    "S3B": "single:sp1",
+    "S3C": "single:sp1"
+   },
+   "placement_match": true
+  }
+ ],
+ "finished": "2026-12-01 14:00:43",
+ "total_min": 6.5
+}

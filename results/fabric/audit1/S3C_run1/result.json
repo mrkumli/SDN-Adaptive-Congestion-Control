@@ -1,0 +1,350 @@
+{
+ "protection": true,
+ "log": "fabric_log_20261201_135412_C.csv",
+ "cports": [
+  59983,
+  41532
+ ],
+ "installed_s": 6.0,
+ "ovs_lf1_at_30s": {
+  "protect_flows": [
+   "cookie=0xb40000dcf78a31, duration=14.196s, table=0, n_packets=1314, n_bytes=1857636, send_flow_rem priority=43000,ip,nw_dst=10.0.0.5,nw_tos=184 actions=group:8194",
+   "cookie=0xb400004dcfa9c6, duration=12.328s, table=0, n_packets=4637, n_bytes=10553538, send_flow_rem priority=42000,ip,nw_dst=10.0.0.5 actions=meter:2,group:8194"
+  ],
+  "meters": [
+   "meter=2 kbps burst bands=",
+   "type=drop rate=6000 burst_size=600"
+  ]
+ },
+ "placement": {
+  "uplink_mbps": {
+   "lf1>sp1": 8.97,
+   "lf1>sp2": 0.01
+  },
+  "placement": "single:sp1"
+ },
+ "t0": 1796115503.6597242,
+ "ping": {
+  "pre": {
+   "sent": 50,
+   "recv": 50,
+   "loss_pct": 0.0,
+   "avg_ms": 12.21,
+   "p95_ms": 12.4,
+   "max_ms": 14.3
+  },
+  "early": {
+   "sent": 60,
+   "recv": 60,
+   "loss_pct": 0.0,
+   "avg_ms": 14.18,
+   "p95_ms": 16.6,
+   "max_ms": 17.6
+  },
+  "steady": {
+   "sent": 90,
+   "recv": 90,
+   "loss_pct": 0.0,
+   "avg_ms": 12.51,
+   "p95_ms": 13.6,
+   "max_ms": 14.2
+  },
+  "post": {
+   "sent": 100,
+   "recv": 100,
+   "loss_pct": 0.0,
+   "avg_ms": 12.15,
+   "p95_ms": 12.3,
+   "max_ms": 12.4
+  }
+ },
+ "udp": {
+  "pre": {
+   "mbps": 1.0,
+   "jitter_ms": 0.014,
+   "loss_pct": 0.07
+  },
+  "early": {
+   "mbps": 0.997,
+   "jitter_ms": 0.817,
+   "loss_pct": 0.39
+  },
+  "steady": {
+   "mbps": 1.0,
+   "jitter_ms": 0.331,
+   "loss_pct": 0.0
+  },
+  "post": {
+   "mbps": 1.001,
+   "jitter_ms": 0.02,
+   "loss_pct": 0.0
+  }
+ },
+ "elephants": {
+  "5201": {
+   "received_mbps": 3.144,
+   "windows": {
+    "pre": null,
+    "early": 3.931,
+    "steady": 2.624,
+    "post": null
+   }
+  },
+  "5202": {
+   "received_mbps": 3.389,
+   "windows": {
+    "pre": null,
+    "early": 3.67,
+    "steady": 3.204,
+    "post": null
+   }
+  }
+ },
+ "util_lf3_h5_pct": {
+  "pre": 9.9,
+  "early": 87.8,
+  "steady": 70.3,
+  "post": 11.6
+ },
+ "events": [
+  [
+   11.873,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 5.48,
+    "spine": "sp1"
+   }
+  ],
+  [
+   15.805,
+   "RESTRICT_APPLIED",
+   25.571346282958984,
+   {
+    "port": "lf3>h5",
+    "util": 0.987,
+    "limit_mbps": 6.0,
+    "meters": {
+     "lf1": 2
+    },
+    "timing": "rest_calls_only"
+   }
+  ],
+  [
+   17.767,
+   "RESTRICT_DATAPLANE",
+   1988.1877899169922,
+   {
+    "port": "lf3>h5",
+    "source": "ovs-ofctl dump-meters/dump-flows"
+   }
+  ],
+  [
+   24.579,
+   "RESTRICT_CONFIRMED",
+   8700.103044509888,
+   {
+    "port": "lf3>h5"
+   }
+  ],
+  [
+   50.33,
+   "RESTORE_APPLIED",
+   517.8840160369873,
+   {
+    "port": "lf3>h5"
+   }
+  ]
+ ],
+ "guard_rows": [
+  [
+   17.9,
+   {
+    "port": "lf3>h5",
+    "util": 0.982,
+    "offered": null,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   19.74,
+   {
+    "port": "lf3>h5",
+    "util": 0.8,
+    "offered": 15.489,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   21.83,
+   {
+    "port": "lf3>h5",
+    "util": 0.709,
+    "offered": 6.586,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   23.92,
+   {
+    "port": "lf3>h5",
+    "util": 0.701,
+    "offered": 6.51,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   25.75,
+   {
+    "port": "lf3>h5",
+    "util": 0.705,
+    "offered": 6.623,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   27.84,
+   {
+    "port": "lf3>h5",
+    "util": 0.704,
+    "offered": 6.547,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   29.67,
+   {
+    "port": "lf3>h5",
+    "util": 0.702,
+    "offered": 6.547,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   31.78,
+   {
+    "port": "lf3>h5",
+    "util": 0.702,
+    "offered": 6.569,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   33.87,
+   {
+    "port": "lf3>h5",
+    "util": 0.704,
+    "offered": 6.579,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   35.71,
+   {
+    "port": "lf3>h5",
+    "util": 0.702,
+    "offered": 6.599,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   37.8,
+   {
+    "port": "lf3>h5",
+    "util": 0.707,
+    "offered": 6.598,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   39.89,
+   {
+    "port": "lf3>h5",
+    "util": 0.704,
+    "offered": 6.53,
+    "pinned": true,
+    "lo": 0
+   }
+  ],
+  [
+   41.7,
+   {
+    "port": "lf3>h5",
+    "util": 0.231,
+    "offered": 2.858,
+    "pinned": false,
+    "lo": 1
+   }
+  ],
+  [
+   43.8,
+   {
+    "port": "lf3>h5",
+    "util": 0.104,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 2
+   }
+  ],
+  [
+   45.89,
+   {
+    "port": "lf3>h5",
+    "util": 0.104,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 3
+   }
+  ],
+  [
+   47.72,
+   {
+    "port": "lf3>h5",
+    "util": 0.103,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 4
+   }
+  ],
+  [
+   49.81,
+   {
+    "port": "lf3>h5",
+    "util": 0.104,
+    "offered": 0.0,
+    "pinned": false,
+    "lo": 5
+   }
+  ]
+ ],
+ "t_bulk": 1796115513.6597972,
+ "enforcement": {
+  "rate_below_limit_s": 2.2,
+  "rtt_recovered_s": 0.06,
+  "limit_mbps": 6.0,
+  "idle_rtt_ms": 12.21,
+  "resolution": "rate: 1 s receiver bins; rtt: 0.2 s pings"
+ },
+ "timing": {
+  "detect_s": 5.8,
+  "restrict_action_ms": 25.571346282958984,
+  "restrict_rest_ms": 25.571346282958984,
+  "restrict_confirmed_ms": 8700.103044509888,
+  "restrict_dataplane_ms": 1988.1877899169922,
+  "recover_s": 10.33,
+  "n_restrict": 1,
+  "n_restore": 1
+ }
+}

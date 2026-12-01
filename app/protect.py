@@ -16,11 +16,12 @@ Restriction for host h (on leaf D), installed on each same-rail source leaf S (a
 The 42000 rule counts bytes BEFORE the meter drops, so it gives the offered load for the guard (as in Part 1).
 Both rules use the ECMP group, so Phase 4 failover keeps working while restricted.
 """
-import os, sys, time, requests
+import os, re, shutil, subprocess, sys, threading, time, requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'topology'))
 import fabric_config as C
 import fabric_ctl
+import meter_registry as MR
 
 ONOS = fabric_ctl.ONOS; AUTH = fabric_ctl.AUTH; TIMEOUT = 3
 APP = 'org.onosproject.dcnprotect'
@@ -29,6 +30,7 @@ HIGH, N_HIGH = 0.80, 3
 LOW, N_LOW = 0.50, 5
 PINNED = 0.80
 COOLDOWN = 15.0
+VERIFY_S = 15.0          # s the background verification waits for ONOS ADDED and for the rules in OVS
 
 
 def _req(method, path, **kw):
@@ -41,17 +43,39 @@ def our_flows():
     r.raise_for_status(); return r.json().get('flows', [])
 
 
+def ovs_has_meter(leaf, mid):
+    """True if OVS bridge `leaf` has meter `mid` and a flow rule that applies it (needs root)."""
+    try:
+        m = subprocess.run(['ovs-ofctl', '-O', 'OpenFlow13', 'dump-meters', leaf], capture_output=True, text=True, timeout=2).stdout
+        f = subprocess.run(['ovs-ofctl', '-O', 'OpenFlow13', 'dump-flows', leaf], capture_output=True, text=True, timeout=2).stdout
+    except Exception:
+        return False
+    return re.search(rf'\bmeter={mid}\b', m) is not None and re.search(rf'\bmeter:{mid}\b', f) is not None
+
+
 def _dst(f):
     return next((c['ip'] for c in f['selector']['criteria'] if c['type'] == 'IPV4_DST'), '')[:-3]
 
 
 def cleanup():
-    """Remove every protect rule and every REST-created meter on the fabric leaves (start-up / shutdown)."""
-    if our_flows(): _req('DELETE', f'/flows/application/{APP}')
+    """Remove our protect rules and OUR meters on the fabric leaves (start-up / shutdown / re-install).
+    A meter is ours only if one of our protect rules references it or we recorded it at creation with the same band
+    (app/meter_registry.py). Other REST-created meters are never touched. Runs at start-up even with --no-protect:
+    protect rules left by an earlier crashed run would otherwise keep metering traffic in an unprotected run."""
+    fl = our_flows()
+    refs = MR.referenced(fl)
+    if fl: _req('DELETE', f'/flows/application/{APP}')
     for lf in C.LEAVES:
-        for m in _req('GET', f'/meters/{C.dev(lf)}').json().get('meters', []):
-            if m['appId'] == 'org.onosproject.rest':
-                _req('DELETE', f"/meters/{C.dev(lf)}/{m['id']}")
+        dev = C.dev(lf)
+        rec = MR.recorded(APP, dev)
+        meters = _req('GET', f'/meters/{dev}').json().get('meters', [])
+        for m in meters:
+            if MR.owned(m, refs, rec):
+                _req('DELETE', f"/meters/{dev}/{m['id']}")
+                MR.remove(APP, dev, m['id'])
+        present = {int(m['id']) for m in meters}
+        for mid in rec:                                            # forget records of meters that no longer exist
+            if mid not in present: MR.remove(APP, dev, mid)
 
 
 class Guard:
@@ -75,6 +99,7 @@ class Guard:
                 r = _req('POST', f'/meters/{C.dev(s)}', json={'deviceId': C.dev(s), 'unit': 'KB_PER_SEC', 'burst': True,
                          'bands': [{'type': 'DROP', 'rate': int(self.limit * 1000), 'burstSize': int(self.limit * 100)}]})
                 self.meters[s] = int(r.headers['Location'].rstrip('/').split('/')[-1])
+                MR.add(APP, C.dev(s), self.meters[s], int(self.limit * 1000))
             flows = []
             for s, mid in self.meters.items():
                 g = fabric_ctl.gid(s, self.leaf)
@@ -97,7 +122,7 @@ class Guard:
                 _req('DELETE', f"/flows/{f['deviceId']}/{f['id']}")
         time.sleep(0.5)                                            # flows that use a meter must be gone before it
         for s, mid in list(self.meters.items()):
-            _req('DELETE', f'/meters/{C.dev(s)}/{mid}'); del self.meters[s]
+            _req('DELETE', f'/meters/{C.dev(s)}/{mid}'); MR.remove(APP, C.dev(s), mid); del self.meters[s]
 
     def confirmed(self):
         """True when ONOS reports all of this host's protect rules and meters ADDED."""
@@ -141,14 +166,10 @@ class Protect:
                         self.log('RESTRICT_FAILED', port=name, error=repr(e)); continue
                     ms = (time.time() - t0) * 1000
                     g.state, g.t_state, g.hi, g.lo = 'RESTRICTED', now, 0, 0
-                    self.log('RESTRICT_APPLIED', ms, port=name, util=round(u, 3), limit_mbps=g.limit, meters=g.meters)
-                    t1 = time.time()
-                    while time.time() - t1 < 4:                    # measured confirmation (Part 1 never had this)
-                        if g.confirmed():
-                            self.log('RESTRICT_CONFIRMED', (time.time() - t0) * 1000, port=name); break
-                        time.sleep(0.25)
-                    else:
-                        self.log('RESTRICT_UNCONFIRMED', port=name)
+                    # RESTRICT_APPLIED ms = duration of the REST calls only (meters + rules POSTed), NOT activation
+                    self.log('RESTRICT_APPLIED', ms, port=name, util=round(u, 3), limit_mbps=g.limit, meters=dict(g.meters),
+                             timing='rest_calls_only')
+                    threading.Thread(target=self.verify, args=(g, t0), daemon=True).start()
             else:
                 try: off = g.offered()
                 except Exception: off = None
@@ -165,6 +186,33 @@ class Protect:
                         self.log('RESTORE_FAILED', port=name, error=repr(e)); continue
                     g.state, g.t_state, g.hi, g.lo = 'NORMAL', now, 0, 0
                     self.log('RESTORE_APPLIED', (time.time() - t0) * 1000, port=name)
+
+    def verify(self, g, t0):
+        """Timestamped verification of a restriction, in the background (the control loop is not blocked).
+        Separately from the REST call time (RESTRICT_APPLIED):
+          RESTRICT_CONFIRMED  ms from the start of the REST calls until ONOS reports every meter and rule ADDED
+                              (RESTRICT_UNCONFIRMED if not within VERIFY_S);
+          RESTRICT_DATAPLANE  ms until the meters AND the metered rules are present in OVS on every source leaf
+                              (ovs-ofctl; needs root, as in the suites; RESTRICT_DATAPLANE_UNVERIFIED otherwise).
+        Presence in OVS is when enforcement can start; the effect on traffic is measured from the traffic itself
+        (phase5_check.enforcement)."""
+        name, onos_ms, ovs_ms = g.name, None, None
+        can_ovs = os.geteuid() == 0 and shutil.which('ovs-ofctl') is not None
+        meters = dict(g.meters)
+        while time.time() - t0 < VERIFY_S and g.state == 'RESTRICTED' and (onos_ms is None or (can_ovs and ovs_ms is None)):
+            try:
+                if onos_ms is None and g.confirmed(): onos_ms = (time.time() - t0) * 1000
+            except Exception:
+                pass
+            if can_ovs and ovs_ms is None and all(ovs_has_meter(s, mid) for s, mid in meters.items()):
+                ovs_ms = (time.time() - t0) * 1000
+                self.log('RESTRICT_DATAPLANE', ovs_ms, port=name, source='ovs-ofctl dump-meters/dump-flows')
+            time.sleep(0.1)
+        if onos_ms is not None: self.log('RESTRICT_CONFIRMED', onos_ms, port=name)
+        else: self.log('RESTRICT_UNCONFIRMED', port=name, waited_s=VERIFY_S)
+        if ovs_ms is None:
+            self.log('RESTRICT_DATAPLANE_UNVERIFIED', port=name,
+                     reason='not found in OVS within VERIFY_S' if can_ovs else 'needs root and ovs-ofctl')
 
     def restricted(self):
         return [n for n, g in self.guards.items() if g.state == 'RESTRICTED']

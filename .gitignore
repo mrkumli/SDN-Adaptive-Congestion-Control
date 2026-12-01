@@ -62,3 +62,6 @@ GEMINI.md
 .github/copilot-instructions.md
 # AI session handoff document
 PROJECT_CONTEXT.md
+
+# Local controller state (meter ownership registry)
+app/.state/

@@ -1,0 +1,95 @@
+{
+ "scenario": "B8",
+ "streams_per_pair": 4,
+ "mbps_per_stream": 0.4,
+ "uplink_mbps_10_40s": {
+  "lf1>sp1": 4.403,
+  "lf1>sp2": 2.0
+ },
+ "imbalance": 0.375,
+ "elephant_announcements": [
+  [
+   1.94,
+   "h2->h5",
+   2.15,
+   "sp1"
+  ],
+  [
+   3.88,
+   "h1->h6",
+   1.02,
+   "sp2"
+  ],
+  [
+   15.93,
+   "h1->h5",
+   1.22,
+   "sp1"
+  ]
+ ],
+ "reroutes": [],
+ "received_mbps": {
+  "h1->h5:5201": 1.671,
+  "h1->h6:5201": 1.625,
+  "h2->h5:5202": 1.613,
+  "h2->h6:5202": 1.64
+ },
+ "events": [
+  [
+   1796118068.2,
+   "INSTALLED",
+   5860.0,
+   {
+    "protection": false,
+    "reroute": true,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 4.3,
+    "flows_added_s": 1.36,
+    "total_s": 5.86,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796118074.214,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h5",
+    "mbps": 2.15,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796118076.155,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h6",
+    "mbps": 1.02,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796118088.208,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 1.22,
+    "spine": "sp1"
+   }
+  ]
+ ],
+ "pass": {
+  "zero_reroutes": true,
+  "imbalance_le_0.2": false,
+  "controller_alive": true
+ }
+}

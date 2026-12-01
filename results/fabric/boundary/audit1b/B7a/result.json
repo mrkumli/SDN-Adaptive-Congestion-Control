@@ -1,0 +1,673 @@
+{
+ "scenario": "B7a",
+ "block_cmd": "sudo iptables -I INPUT -i lo -p tcp --dport 8181 -j REJECT --reject-with tcp-reset",
+ "unblock_cmd": "sudo iptables -D INPUT -i lo -p tcp --dport 8181 -j REJECT --reject-with tcp-reset",
+ "t_block": 1796115735.3890848,
+ "t_link_down": 1796115750.568112,
+ "t_unblock": 1796115778.669782,
+ "t_link_up": 1796115794.059925,
+ "blocked_s": 43.28,
+ "decisions_while_blocked": [
+  [
+   43.28,
+   "LINK_SETTLE"
+  ]
+ ],
+ "repair_after_unblock_s": 10.22,
+ "repair_after_link_down_s": 38.32,
+ "repair": {
+  "after_settle": true,
+  "changes": [
+   [
+    "lf1",
+    "lf2",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf3",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf4",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf2",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf3",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf4",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ]
+  ],
+  "no_path": [],
+  "rest_s": 0.089
+ },
+ "reinstalled": false,
+ "flows_missing": false,
+ "pings": {
+  "h1->h5": {
+   "max_gap_blocked_links_up_s": 0.0,
+   "max_gap_link_down_until_repair_s": 0.0,
+   "replies": 956
+  },
+  "h1->h6": {
+   "max_gap_blocked_links_up_s": 0.0,
+   "max_gap_link_down_until_repair_s": 0.0,
+   "replies": 956
+  },
+  "h2->h5": {
+   "max_gap_blocked_links_up_s": 0.0,
+   "max_gap_link_down_until_repair_s": 0.0,
+   "replies": 956
+  },
+  "h2->h6": {
+   "max_gap_blocked_links_up_s": 0.0,
+   "max_gap_link_down_until_repair_s": 0.0,
+   "replies": 956
+  }
+ },
+ "events": [
+  [
+   1796115705.409,
+   "INSTALLED",
+   9330.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 7.52,
+    "flows_added_s": 1.63,
+    "total_s": 9.33,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796115735.389,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091c40>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115736.394,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092ba0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115737.397,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9090950>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115738.403,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9093ad0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115739.406,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091d60>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115740.412,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092d20>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115741.414,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9093fb0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115742.421,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9090b60>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115743.424,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092990>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115744.431,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092b40>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115745.434,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b4500>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115746.438,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091df0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115747.441,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092f30>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115748.448,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90915e0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115749.453,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b4500>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115750.459,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092330>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115751.462,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90922a0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115752.467,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90909b0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115753.47,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b4080>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115754.478,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9090680>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115755.482,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9093680>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115756.487,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092330>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115757.49,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b5a00>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115758.497,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9090e00>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115759.5,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091a60>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115760.505,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90933b0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115761.509,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b4050>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115762.517,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092ba0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115763.518,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091100>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115764.525,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9091490>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115765.528,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf9092a80>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115766.535,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b7590>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115767.539,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b6ff0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115768.544,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b5eb0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115769.549,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b5610>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115770.556,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b6210>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115771.56,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b6960>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115772.566,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b7d70>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115773.569,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf907dd00>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115774.577,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b6bd0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115775.58,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b64b0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115776.586,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b42f0>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115777.589,
+   "SAMPLE_FAILED",
+   null,
+   {
+    "error": "ConnectionError(MaxRetryError(\"HTTPConnectionPool(host='127.0.0.1', port=8181): Max retries exceeded with url: /onos/v1/links (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x756cf90b4d10>: Failed to establish a new connection: [Errno 111] Connection refused'))\"))"
+   }
+  ],
+  [
+   1796115778.67,
+   "LINK_SETTLE",
+   null,
+   {
+    "secs": 10.0
+   }
+  ],
+  [
+   1796115788.886,
+   "REPAIR_APPLIED",
+   null,
+   {
+    "after_settle": true,
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.089
+   }
+  ],
+  [
+   1796115789.457,
+   "STATE_PENDING",
+   null,
+   {
+    "grace_s": 20.0,
+    "flows": 48,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "flow_states": [
+     "ADDED"
+    ],
+    "group_states": [
+     "ADDED",
+     "PENDING_UPDATE"
+    ]
+   }
+  ],
+  [
+   1796115794.107,
+   "LINK_UP_SEEN",
+   null,
+   {
+    "link": "sp1>lf1",
+    "hold_s": 5.0
+   }
+  ],
+  [
+   1796115794.107,
+   "LINK_UP_SEEN",
+   null,
+   {
+    "link": "lf1>sp1",
+    "hold_s": 5.0
+   }
+  ],
+  [
+   1796115799.244,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796115799.244,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796115799.366,
+   "REPAIR_APPLIED",
+   121.86980247497559,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.103
+   }
+  ],
+  [
+   1796115800.216,
+   "STATE_PENDING",
+   null,
+   {
+    "grace_s": 20.0,
+    "flows": 48,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "flow_states": [
+     "ADDED"
+    ],
+    "group_states": [
+     "ADDED",
+     "PENDING_UPDATE"
+    ]
+   }
+  ]
+ ],
+ "pass": {
+  "controller_alive": true,
+  "no_decisions_while_blocked": false,
+  "forwarding_while_blocked": true,
+  "repair_after_unblock": true
+ }
+}

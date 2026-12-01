@@ -46,10 +46,12 @@ PREFIX_LEN = 24
 
 # Traffic classes (used from Phase 2 on). The controller never sees packets (REST only),
 # so flows are identified by predefined classes, not learned.
-ELEPHANT_TCP_PORTS = range(5201, 5211)  # iperf3 bulk flows; elephant threshold = 10% of NIC (Hedera-inspired)
-ELEPHANT_THRESHOLD_MBPS = 0.1 * ACCESS_BW
-PROTECTED_DSCP = 46                     # EF: ping -Q 0xb8 / iperf3 --tos 0xb8
-PROTECTED_UDP_PORT = 5301
+# Elephant class = ALL TCP traffic of one host pair in the same-rail traffic matrix (app/elephants.py matches
+# ipv4 src/dst + IP_PROTO 6, no TCP ports). Several TCP connections of one pair are counted as one class.
+# (Phase 7 audit: an unused ELEPHANT_TCP_PORTS = 5201-5210 was removed; it suggested port matching that never existed.)
+ELEPHANT_THRESHOLD_MBPS = 0.1 * ACCESS_BW   # 10% of the NIC (Hedera-inspired)
+PROTECTED_DSCP = 46                     # EF: ping -Q 0xb8 / iperf3 --tos 0xb8. Protection classifies by DSCP ONLY.
+PROTECTED_UDP_PORT = 5301               # port of the protected UDP TEST stream (traffic generation only, not matched)
 
 # Phase 5 meter protection: when a monitored port is congested, non-EF traffic toward it is limited at its
 # source leaf to RESTRICT_FRACTION x that port's capacity (Part 1 equivalent: 2 x 3 Mbps = 0.6 x 10 Mbps).

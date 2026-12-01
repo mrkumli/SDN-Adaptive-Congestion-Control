@@ -1,0 +1,477 @@
+{
+ "scenario": "B4",
+ "t0": 1796117820.1712027,
+ "initial_placement": {
+  "h1->h5": "sp2",
+  "h1->h6": "sp2",
+  "h2->h5": "sp1"
+ },
+ "reroutes": [],
+ "moves_per_class": {},
+ "no_headroom": [
+  [
+   5.98,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   7.88,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   10.06,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   12.01,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   13.93,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   15.82,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   18.01,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   19.96,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   21.83,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   24.01,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   25.91,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   27.81,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   30.0,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   31.89,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   33.84,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   36.02,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   37.94,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   40.06,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ]
+ ],
+ "received_mbps": {
+  "h1->h5:5201": 2.103,
+  "h1->h6:5201": 7.411,
+  "h2->h5:5202": 7.43
+ },
+ "total_received_mbps": 16.944,
+ "uplink_mbps_10_40s": {
+  "lf1>sp1": 7.677,
+  "lf1>sp2": 9.802
+ },
+ "events": [
+  [
+   1796117816.081,
+   "INSTALLED",
+   10850.0,
+   {
+    "protection": false,
+    "reroute": true,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 8.98,
+    "flows_added_s": 1.64,
+    "total_s": 10.85,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796117822.071,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 2.22,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796117822.071,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h6",
+    "mbps": 4.38,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796117822.071,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h5",
+    "mbps": 4.91,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796117826.151,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117828.051,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117830.231,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117832.185,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117834.106,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117835.994,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117838.18,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117840.134,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117841.999,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117844.185,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117846.08,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117847.986,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117850.172,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117852.064,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117854.007,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117856.192,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117858.114,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ],
+  [
+   1796117860.23,
+   "NO_HEADROOM",
+   null,
+   {
+    "uplink": "lf1>sp2",
+    "elephants": [
+     "h1->h5",
+     "h1->h6"
+    ]
+   }
+  ]
+ ],
+ "pass": {
+  "max_one_move_per_class": true,
+  "controller_alive": true,
+  "all_flows_delivered": true
+ }
+}

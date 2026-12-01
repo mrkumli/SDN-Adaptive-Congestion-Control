@@ -1,0 +1,379 @@
+{
+ "note": "reanalyze_audit.py - re-check RECORDED fabric runs with the Phase 7 audit criteria (read-only on the raw data).",
+ "S2": {
+  "final/S2_run1": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.4,
+     "old_outage_start_rel_down_s": 0.4
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1
+     ],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": 0.0
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": 0.4
+    }
+   ],
+   "repair_applied_s": 0.213,
+   "readd_applied_s": 0.178,
+   "affected_flows": 2,
+   "unaffected_flows": 2,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 3,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  },
+  "final/S2_run2": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.4,
+     "old_outage_start_rel_down_s": 1.2
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1
+     ],
+     "old_outage_s_0.2s_bins": 2.0,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1
+     ],
+     "old_outage_s_0.2s_bins": 1.4,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1
+     ],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": 0.0
+    }
+   ],
+   "repair_applied_s": 0.328,
+   "readd_applied_s": 0.266,
+   "affected_flows": 3,
+   "unaffected_flows": 1,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 3,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  },
+  "final/S2_run3": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": 3.4
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": 1.2
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": 1.8
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 1.2,
+     "old_outage_start_rel_down_s": 0.2
+    }
+   ],
+   "repair_applied_s": 0.227,
+   "readd_applied_s": 0.196,
+   "affected_flows": 1,
+   "unaffected_flows": 3,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 2,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  },
+  "final7b/S2_run1": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      0
+     ],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": -0.0
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": 6.2
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": 13.4
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": 1.8
+    }
+   ],
+   "repair_applied_s": 0.401,
+   "readd_applied_s": 5.714,
+   "affected_flows": 1,
+   "unaffected_flows": 3,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 0,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  },
+  "final7b/S2_run1_retry1": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      0
+     ],
+     "old_outage_s_0.2s_bins": 1.6,
+     "old_outage_start_rel_down_s": -0.0
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": 0.0
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": 16.2
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1,
+      2
+     ],
+     "old_outage_s_0.2s_bins": 3.6,
+     "old_outage_start_rel_down_s": -0.2
+    }
+   ],
+   "repair_applied_s": 0.272,
+   "readd_applied_s": 5.447,
+   "affected_flows": 3,
+   "unaffected_flows": 1,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 1,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  },
+  "final7b/S2_run2": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": -0.0
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [
+      1
+     ],
+     "old_outage_s_0.2s_bins": 1.0,
+     "old_outage_start_rel_down_s": 0.0
+    }
+   ],
+   "repair_applied_s": 0.267,
+   "readd_applied_s": 5.458,
+   "affected_flows": 4,
+   "unaffected_flows": 0,
+   "control_flows_undisrupted": false,
+   "old_affected_flows (0.2 s outage rule)": 2,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": false,
+    "S2_control_flows_undisrupted": false,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": false
+  },
+  "final7b/S2_run3": {
+   "flows": [
+    {
+     "flow": "h1->h5:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.6,
+     "old_outage_start_rel_down_s": 9.0
+    },
+    {
+     "flow": "h1->h6:5201",
+     "spine_before_down": "sp2",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.4,
+     "old_outage_start_rel_down_s": 0.2
+    },
+    {
+     "flow": "h2->h5:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": -0.2
+    },
+    {
+     "flow": "h2->h6:5202",
+     "spine_before_down": "sp1",
+     "zero_1s_bins_after_down": [],
+     "old_outage_s_0.2s_bins": 0.8,
+     "old_outage_start_rel_down_s": 0.0
+    }
+   ],
+   "repair_applied_s": 0.114,
+   "readd_applied_s": 5.519,
+   "affected_flows": 2,
+   "unaffected_flows": 2,
+   "control_flows_undisrupted": true,
+   "old_affected_flows (0.2 s outage rule)": 2,
+   "pass_new_criteria": {
+    "S2_detect_and_repair": true,
+    "S2_some_flow_crossed_sp1": true,
+    "S2_some_flow_unaffected": true,
+    "S2_control_flows_undisrupted": true,
+    "S2_readd_after_up": true
+   },
+   "valid_new_criteria": true
+  }
+ },
+ "S3C": {
+  "final/S3C_run1": {
+   "rate_below_limit_s": 0.3,
+   "rtt_recovered_s": 0.01,
+   "limit_mbps": 6.0,
+   "idle_rtt_ms": 12.22,
+   "resolution": "rate: 1 s receiver bins; rtt: 0.2 s pings",
+   "t_bulk_source": "t0 + 10 s (scheduled start; not recorded in these runs)",
+   "restrict_rest_ms": 23.6,
+   "onos_confirmation": "not observed within the 4 s wait used then (RESTRICT_UNCONFIRMED)",
+   "ovs_presence": "snapshot only: protect rules + meter present in OVS at t0+30 s"
+  },
+  "final/S3C_run2": {
+   "rate_below_limit_s": 1.1,
+   "rtt_recovered_s": 0.91,
+   "limit_mbps": 6.0,
+   "idle_rtt_ms": 12.2,
+   "resolution": "rate: 1 s receiver bins; rtt: 0.2 s pings",
+   "t_bulk_source": "t0 + 10 s (scheduled start; not recorded in these runs)",
+   "restrict_rest_ms": 11.3,
+   "onos_confirmation": "not observed within the 4 s wait used then (RESTRICT_UNCONFIRMED)",
+   "ovs_presence": "snapshot only: protect rules + meter present in OVS at t0+30 s"
+  },
+  "final/S3C_run3": {
+   "rate_below_limit_s": 0.3,
+   "rtt_recovered_s": 0.79,
+   "limit_mbps": 6.0,
+   "idle_rtt_ms": 12.21,
+   "resolution": "rate: 1 s receiver bins; rtt: 0.2 s pings",
+   "t_bulk_source": "t0 + 10 s (scheduled start; not recorded in these runs)",
+   "restrict_rest_ms": 10.4,
+   "onos_confirmation": "not observed within the 4 s wait used then (RESTRICT_UNCONFIRMED)",
+   "ovs_presence": "snapshot only: protect rules + meter present in OVS at t0+30 s"
+  }
+ }
+}

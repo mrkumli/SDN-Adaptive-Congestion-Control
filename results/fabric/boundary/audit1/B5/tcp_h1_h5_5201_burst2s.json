@@ -1,0 +1,153 @@
+{
+	"start":	{
+		"connected":	[{
+				"socket":	7,
+				"local_host":	"10.0.0.1",
+				"local_port":	45900,
+				"remote_host":	"10.0.0.5",
+				"remote_port":	5201
+			}],
+		"version":	"iperf 3.16",
+		"system_info":	"Linux mrkumli-desktop 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64",
+		"timestamp":	{
+			"time":	"Tue, 01 Dec 2026 09:38:05 GMT",
+			"timesecs":	1796117885
+		},
+		"connecting_to":	{
+			"host":	"10.0.0.5",
+			"port":	5201
+		},
+		"cookie":	"xya2dtnjhtm6p2tdtcibhmwe3aaxxqa5j5hu",
+		"tcp_mss_default":	1448,
+		"target_bitrate":	0,
+		"fq_rate":	0,
+		"sock_bufsize":	0,
+		"sndbuf_actual":	87380,
+		"rcvbuf_actual":	87380,
+		"test_start":	{
+			"protocol":	"TCP",
+			"num_streams":	1,
+			"blksize":	131072,
+			"omit":	0,
+			"duration":	2,
+			"bytes":	0,
+			"blocks":	0,
+			"reverse":	0,
+			"tos":	0,
+			"target_bitrate":	0,
+			"bidir":	0,
+			"fqrate":	0
+		}
+	},
+	"intervals":	[{
+			"streams":	[{
+					"socket":	7,
+					"start":	0,
+					"end":	1.000576,
+					"seconds":	1.0005760192871094,
+					"bytes":	1048576,
+					"bits_per_second":	8383778.78172287,
+					"retransmits":	0,
+					"snd_cwnd":	79640,
+					"snd_wnd":	268288,
+					"rtt":	122519,
+					"rttvar":	790,
+					"pmtu":	1500,
+					"omitted":	false,
+					"sender":	true
+				}],
+			"sum":	{
+				"start":	0,
+				"end":	1.000576,
+				"seconds":	1.0005760192871094,
+				"bytes":	1048576,
+				"bits_per_second":	8383778.78172287,
+				"retransmits":	0,
+				"omitted":	false,
+				"sender":	true
+			}
+		}, {
+			"streams":	[{
+					"socket":	7,
+					"start":	1.000576,
+					"end":	2.001816,
+					"seconds":	1.0012400150299072,
+					"bytes":	655360,
+					"bits_per_second":	5236386.80166353,
+					"retransmits":	0,
+					"snd_cwnd":	111496,
+					"snd_wnd":	268288,
+					"rtt":	171957,
+					"rttvar":	1334,
+					"pmtu":	1500,
+					"omitted":	false,
+					"sender":	true
+				}],
+			"sum":	{
+				"start":	1.000576,
+				"end":	2.001816,
+				"seconds":	1.0012400150299072,
+				"bytes":	655360,
+				"bits_per_second":	5236386.80166353,
+				"retransmits":	0,
+				"omitted":	false,
+				"sender":	true
+			}
+		}],
+	"end":	{
+		"streams":	[{
+				"sender":	{
+					"socket":	7,
+					"start":	0,
+					"end":	2.001816,
+					"seconds":	2.001816,
+					"bytes":	1703936,
+					"bits_per_second":	6809560.9186858339,
+					"retransmits":	0,
+					"max_snd_cwnd":	111496,
+					"max_snd_wnd":	268288,
+					"max_rtt":	171957,
+					"min_rtt":	122519,
+					"mean_rtt":	147238,
+					"sender":	true
+				},
+				"receiver":	{
+					"socket":	7,
+					"start":	0,
+					"end":	2.186866,
+					"seconds":	2.001816,
+					"bytes":	1310720,
+					"bits_per_second":	4794879.97892875,
+					"sender":	true
+				}
+			}],
+		"sum_sent":	{
+			"start":	0,
+			"end":	2.001816,
+			"seconds":	2.001816,
+			"bytes":	1703936,
+			"bits_per_second":	6809560.9186858339,
+			"retransmits":	0,
+			"sender":	true
+		},
+		"sum_received":	{
+			"start":	0,
+			"end":	2.186866,
+			"seconds":	2.186866,
+			"bytes":	1310720,
+			"bits_per_second":	4794879.97892875,
+			"sender":	true
+		},
+		"cpu_utilization_percent":	{
+			"host_total":	0.31105530228681089,
+			"host_user":	0.047660130744383154,
+			"host_system":	0.26344380432890158,
+			"remote_total":	1.0203507712990336,
+			"remote_user":	0.0608625471273198,
+			"remote_system":	0.959671131901623
+		},
+		"sender_tcp_congestion":	"cubic",
+		"receiver_tcp_congestion":	"cubic"
+	},
+	"server_output_text":	"Accepted connection from 10.0.0.1, port 45886\n[  5] local 10.0.0.5 port 5201 connected to 10.0.0.1 port 45900\n[ ID] Interval           Transfer     Bitrate\n[  5]   0.00-1.00   sec   512 KBytes  4.19 Mbits/sec                  \n[  5]   1.00-2.00   sec   640 KBytes  5.24 Mbits/sec                  \n[  5]   2.00-2.19   sec   128 KBytes  5.64 Mbits/sec                  \n- - - - - - - - - - - - - - - - - - - - - - - - -\n[ ID] Interval           Transfer     Bitrate\n[  5]   0.00-2.19   sec  1.25 MBytes  4.79 Mbits/sec                  receiver\n"
+}

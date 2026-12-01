@@ -2,15 +2,22 @@
 """phase4_check.py - Phase 4 acceptance check: controller-driven link-failure recovery on the fabric.
 
 Requires: ONOS running with org.onosproject.fwd DEACTIVATED (refuses otherwise); no Mininet running.
-Run:  sudo python3 topology/phase4_check.py
+Run:  sudo python3 topology/phase4_check.py [--cports a,b,c,d]
 
 Starts the fabric (static ARP) and app/fabric_app.py's loop in a thread, then:
-  S2  4 TCP flows lf1->lf3 (h1/h2 -> h5/h6, random client ports, iperf3 -i 0.2) + 20 ms pings h1->h5, h2->h6.
-      t=15 s: link lf1-sp1 DOWN; t=35 s: UP; traffic ends t=45 s.
+  S2  4 TCP flows lf1->lf3 (h1/h2 -> h5/h6, one per host pair, iperf3 -i 0.2) + 20 ms pings h1->h5, h2->h6.
+      Placement precondition (reproducible): each flow's spine is read from the controller's per-host-pair spine
+      counting rules before the failure. The flows are restarted on new client ports (all attempts recorded)
+      until at least one flow crosses sp1 (will be affected) and at least one crosses sp2 (control flow).
+      t=15 s after the accepted start: link lf1-sp1 DOWN; t=35 s: UP; traffic ends t=45 s.
       Measures: ONOS+controller detection (LINK_DOWN - t_down), repair (REPAIR_APPLIED), per-flow outage
-      (longest run of ~0 Mbps 0.2 s intervals after t_down; ping reply gaps), behaviour after link-up.
+      (longest run of ~0 Mbps 0.2 s intervals after t_down; ping reply gaps), zero 1 s receiver bins in the
+      3 s after t_down, behaviour after link-up.
+      Acceptance: repair applied; >= 1 flow on sp1 and >= 1 on sp2; no sp2 flow has a zero 1 s bin in the 3 s
+      after link-down (the surviving path is not disrupted); bucket re-added after link-up.
   B6  ping h1->h5 every 50 ms; both lf1 uplinks DOWN for 10 s, then UP.
       Pass: NO_PATH logged, controller still running, replies resume <= 5 s after link-up.
+The controller runs with protection and reroute OFF, as in the Phase 6 suite, to isolate failover.
 Writes results/phase4/check_<ts>.json and the controller log results/phase4/fabric_log_<ts>.csv.
 """
 import json, os, pwd, random, re, subprocess, sys, threading, time
@@ -27,6 +34,7 @@ from fabric_app import FabricApp
 RES = os.path.normpath(os.path.join(HERE, '..', 'results', 'phase4'))
 TS = time.strftime('%Y%m%d_%H%M%S')
 ZERO = 0.1     # Mbps: an iperf3 0.2 s interval below this counts as "no data"
+CPORTS = None  # e.g. [53290, 32483, 54778, 35123] to start from a recorded placement (final/S2_run1)
 
 
 def ping_parse(o, interval):
@@ -78,20 +86,61 @@ def first_event(app, name, after):
     return next(((t, ms, d) for t, e, ms, d in app.events if e == name and t >= after), None)
 
 
-def run_s2(net, app, RAW):
+def zero_bins_1s(j, t_launch, t_from, n=3):
+    """Offsets (s, relative to t_from's bin) of 1 s RECEIVER bins below ZERO among the n bins from t_from.
+    1 s bins (aligned to t_launch) avoid the 0.2 s aliasing of TCP delivery bursts (Phase 4 lesson). A bin with no
+    receiver data at all counts as zero (nothing was delivered)."""
+    iv = server_intervals(j, t_launch)
+    if not iv: return None
+    bins = {}
+    for t, m in iv: bins.setdefault(int((t - t_launch) // 1), []).append(m)
+    k0 = int((t_from - t_launch) // 1)
+    return [k - k0 for k in range(k0, k0 + n) if sum(bins.get(k, [0])) / len(bins.get(k, [0])) < ZERO]
+
+
+def placement(app, specs):
+    """{flow: spine or None} from the controller's spine counting rules (one host-pair class per flow)."""
+    out = {}
+    for src, dst, port in specs:
+        _, sp = app.eleph.class_state((src, dst))
+        out[f'{src}->{dst}:{port}'] = sp
+    return out
+
+
+def placement_ok(pl, failed='sp1'):
+    sps = list(pl.values())
+    return None not in sps and failed in sps and any(s != failed for s in sps)
+
+
+def run_s2(net, app, RAW, cports=None, max_attempts=6):
     """Scenario S2 on a running fabric + controller: 4 TCP flows lf1->lf3, lf1-sp1 down at 15 s, up at 35 s.
-    Raw ping / iperf3 output goes to RAW. Returns the S2 result dict."""
+    cports: client ports for the first attempt (reproduce a recorded placement); later attempts use random ports.
+    Raw ping / iperf3 output goes to RAW. Returns the S2 result dict (with 'error' if no usable placement)."""
     # ---------------- S2: single uplink failure
     for h in ('h5', 'h6'):
         for p in (5201, 5202): net[h].cmd(f'iperf3 -s -D -i 0.2 -p {p}')   # -i: 0.2 s receiver intervals
     time.sleep(1)
     specs = [('h1', 'h5', 5201), ('h1', 'h6', 5201), ('h2', 'h5', 5202), ('h2', 'h6', 5202)]
-    t0 = time.time()
-    procs = []
-    for src, dst, port in specs:
-        cp = random.randint(20000, 60000)
-        procs.append((src, dst, port, cp, time.time(), net[src].popen(
-            f'iperf3 -c {net[dst].IP()} -p {port} -t 45 -i 0.2 --cport {cp} -J --get-server-output', stdout=subprocess.PIPE, text=True)))
+    discarded = []
+    for attempt in range(1, max_attempts + 1):
+        cps = list(cports) if (attempt == 1 and cports) else [random.randint(20000, 60000) for _ in specs]
+        t0 = time.time()
+        procs = []
+        for (src, dst, port), cp in zip(specs, cps):
+            procs.append((src, dst, port, cp, time.time(), net[src].popen(
+                f'iperf3 -c {net[dst].IP()} -p {port} -t 45 -i 0.2 --cport {cp} -J --get-server-output', stdout=subprocess.PIPE, text=True)))
+        # each class needs 2 ONOS flow-stat samples (2 s polling) before its spine is known
+        wait_for(lambda: None not in placement(app, specs).values(), 10, 0.5)
+        pl = placement(app, specs)
+        if placement_ok(pl):
+            break
+        for *_, p in procs: p.terminate()
+        for *_, p in procs: p.communicate()
+        discarded.append({'attempt': attempt, 'cports': cps, 'placement': pl})
+        print(f'S2 attempt {attempt}: placement {pl} has no flow on sp1 or none on sp2; retrying', flush=True)
+        time.sleep(4)
+    else:
+        return {'error': f'no placement with flows on both spines in {max_attempts} attempts', 'discarded_attempts': discarded}
     # ping output goes to a FILE: a never-read pipe fills (~64 KB) and blocks ping (first Phase 4 run)
     pings = [(s, d, os.path.join(RAW, f'ping_{s}_{d}.txt')) for s, d in (('h1', 'h5'), ('h2', 'h6'))]
     pings = [(s, d, f, net[s].popen(f'ping -D -n -i 0.02 -w 46 {net[d].IP()}', stdout=open(f, 'w'), stderr=subprocess.STDOUT))
@@ -106,8 +155,11 @@ def run_s2(net, app, RAW):
         open(os.path.join(RAW, f'iperf_{src}_{dst}_{port}.json'), 'w').write(o)
         try: j = json.loads(o)
         except Exception: j = {'error': 'no json'}
-        f = {'flow': f'{src}->{dst}:{port}', 'cport': cp, 'error': j.get('error'), 't_launch': tl}
-        if 'intervals' in j: f.update(flow_outage(j, tl, t_down, t_up))
+        f = {'flow': f'{src}->{dst}:{port}', 'cport': cp, 'error': j.get('error'), 't_launch': tl,
+             'spine_before_down': pl[f'{src}->{dst}:{port}']}
+        if 'intervals' in j:
+            f.update(flow_outage(j, tl, t_down, t_up))
+            f['zero_1s_bins_after_down'] = zero_bins_1s(j, tl, t_down)
         flows.append(f); print(f)
     pr = []
     for s, d, f, p in pings:
@@ -118,8 +170,14 @@ def run_s2(net, app, RAW):
     lu, ru = first_event(app, 'LINK_UP', t_up), first_event(app, 'REPAIR_APPLIED', t_up)
     # failover-affected = outage that starts within 1.5 s of t_down (a later zero run is a congestion stall:
     # all flows share the one surviving uplink)
-    affected = [f for f in flows if f.get('outage_s', 0) > 0 and (f.get('outage_start_rel_down_s') or 99) <= 1.5]
-    return {'flows': flows, 'pings': pr,
+    # Phase 7 audit: 'affected' used to be inferred from 0.2 s outages, which also counted flows on the surviving
+    # spine (aliasing). Kept for comparison as outage_flows; acceptance now uses the measured placement.
+    outage = [f for f in flows if f.get('outage_s', 0) > 0 and (f.get('outage_start_rel_down_s') or 99) <= 1.5]
+    on_failed = [f for f in flows if f['spine_before_down'] == 'sp1']
+    control = [f for f in flows if f['spine_before_down'] not in (None, 'sp1')]
+    control_ok = bool(control) and all(f.get('zero_1s_bins_after_down') == [] for f in control)
+    return {'flows': flows, 'pings': pr, 'attempt': attempt, 'discarded_attempts': discarded,
+               'cports': [f['cport'] for f in flows], 'placement': pl,
                'link_down_detected_s': round(ld[0] - t_down, 3) if ld else None,
                'repair_applied_s': round(rp[0] - t_down, 3) if rp else None,
                'repair': rp[2] if rp else None,
@@ -128,8 +186,19 @@ def run_s2(net, app, RAW):
                'freeze': (lambda x: x[2] if x else None)(first_event(app, 'FREEZE', t_up)),
                'readd_applied_s': round(ru[0] - t_up, 3) if ru else None,
                'readd': ru[2] if ru else None, 't_down': t_down, 't_up': t_up,
-               'affected_flows': len(affected),
-               'max_flow_outage_s': max((f['outage_s'] for f in affected), default=0.0)}
+               'affected_flows': len(on_failed), 'unaffected_flows': len(control),
+               'control_flows_undisrupted': control_ok,
+               'outage_flows': len(outage),
+               'max_flow_outage_s': max((f.get('outage_s', 0.0) for f in on_failed), default=0.0)}
+
+
+def s2_pass(r):
+    """Acceptance for one S2 result (used by this check and by run_fabric_suite)."""
+    return {'S2_detect_and_repair': r.get('repair_applied_s') is not None,
+            'S2_some_flow_crossed_sp1': r.get('affected_flows', 0) > 0,
+            'S2_some_flow_unaffected': r.get('unaffected_flows', 0) > 0,
+            'S2_control_flows_undisrupted': bool(r.get('control_flows_undisrupted')),
+            'S2_readd_after_up': r.get('readd_applied_s') is not None}
 
 
 def main():
@@ -149,14 +218,15 @@ def main():
     try:
         R['devices_s'] = wait_for(lambda: (lambda d: len(d[0]) == 6 and all(d[0].values()))(fabric_devices()), 60)
         R['links_s'] = wait_for(lambda: fabric_links() == expected_links(), 45)
-        app = FabricApp(log=logpath)
+        app = FabricApp(log=logpath, protection=False, reroute=False)   # isolate failover (as in the suite)
         th = threading.Thread(target=app.run, daemon=True); th.start()
         R['installed_s'] = wait_for(lambda: any(e == 'INSTALLED' for _, e, _, _ in app.events), 60, 0.25)
         time.sleep(3)
         R['pingall_loss_pct'] = net.pingAll(timeout=2)
 
-        R['S2'] = run_s2(net, app, RAW)
+        R['S2'] = run_s2(net, app, RAW, cports=CPORTS)
         print('S2:', {k: v for k, v in R['S2'].items() if k not in ('flows', 'pings')})
+        if R['S2'].get('error'): raise RuntimeError(R['S2']['error'])
         for h in ('h5', 'h6'): net[h].cmd('pkill iperf3')
         time.sleep(5)
 
@@ -179,10 +249,7 @@ def main():
                    'repair_failed_events': sum(e == 'REPAIR_FAILED' for _, e, _, _ in app.events)}
         print('B6:', R['B6'])
 
-        R['pass'] = {'S2_detect_and_repair': R['S2']['repair_applied_s'] is not None,
-                     'S2_some_flow_crossed_sp1': R['S2']['affected_flows'] > 0,
-                     'S2_some_flow_unaffected': len(flows) - len(affected) > 0,
-                     'S2_readd_after_up': R['S2']['readd_applied_s'] is not None,
+        R['pass'] = {**s2_pass(R['S2']),
                      'B6_no_path_logged': R['B6']['no_path_logged'],
                      'B6_alive_and_recovered_5s': R['B6']['controller_alive'] and R['B6']['recovery_after_up_s'] is not None
                                                   and R['B6']['recovery_after_up_s'] <= 5}
@@ -209,4 +276,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--cports' in sys.argv:                 # --cports a,b,c,d : first-attempt client ports (reproducible start)
+        CPORTS = [int(x) for x in sys.argv[sys.argv.index('--cports') + 1].split(',')]
     main()

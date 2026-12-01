@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """onos_ctl.py - controller actions via ONOS REST. CLI test: python3 onos_ctl.py on | off | status"""
-import sys, time, requests
+import os, sys, time, requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import meter_registry as MR
 ONOS = 'http://127.0.0.1:8181/onos/v1'; AUTH = ('onos', 'rocks')
 S1, OUT_PORT = 'of:0000000000000001', 4        # s1, port 4 -> s2 (bottleneck)
 BULK = ['10.0.0.1', '10.0.0.3']                 # h1, h3 (bulk senders)
@@ -31,6 +33,7 @@ def _restrict(rate_kbps):
                 "bands": [{"type": "DROP", "rate": rate_kbps, "burstSize": rate_kbps // 10}]}
         r = _req('POST', f'/meters/{S1}', json=body)
         ids.append(int(r.headers['Location'].rstrip('/').split('/')[-1]))   # meter id from Location header
+        MR.add(APP, S1, ids[-1], rate_kbps)     # ownership record: cleanup deletes only our meters
     # end = time.time() + 3                       # wait until ONOS reports the meters ADDED on the switch
     # while time.time() < end:
     #     st = {m['id']: m['state'] for m in requests.get(f'{ONOS}/meters/{S1}', auth=AUTH).json()['meters']}
@@ -51,12 +54,21 @@ def _restrict(rate_kbps):
 
 def restore():
     """Remove our flows first, then our meters. Raises if any step fails, so the caller knows
-    restrictions may still be in place (it must not assume NORMAL forwarding)."""
+    restrictions may still be in place (it must not assume NORMAL forwarding).
+    Only meters that are ours are deleted (referenced by our flows or recorded at creation, see meter_registry);
+    other REST-created meters on s1 are left alone."""
+    r = requests.get(f'{ONOS}/flows/application/{APP}', auth=AUTH, timeout=TIMEOUT)
+    refs = MR.referenced(r.json().get('flows', [])) if r.status_code == 200 else set()
     _req('DELETE', f'/flows/application/{APP}')
     time.sleep(0.5)
+    rec = MR.recorded(APP, S1)
     for m in _req('GET', f'/meters/{S1}').json().get('meters', []):
-        if m['appId'] == 'org.onosproject.rest':
+        if MR.owned(m, refs, rec):
             _req('DELETE', f"/meters/{S1}/{m['id']}")
+            MR.remove(APP, S1, m['id'])
+    present = {int(m['id']) for m in _req('GET', f'/meters/{S1}').json().get('meters', [])}
+    for mid in rec:                             # forget records of meters that no longer exist
+        if mid not in present: MR.remove(APP, S1, mid)
 
 def flow_bytes():
     """Per-bulk-host matched bytes (pre-meter = offered traffic) from ONOS flow stats, plus newest flow 'life' (s)."""

@@ -1,0 +1,38 @@
+{
+ "set": "audit1",
+ "started": "2026-12-01 14:36:41",
+ "only": [
+  "B4",
+  "B5",
+  "B8"
+ ],
+ "results": {
+  "B4": {
+   "pass": {
+    "max_one_move_per_class": true,
+    "controller_alive": true,
+    "all_flows_delivered": true
+   },
+   "error": null
+  },
+  "B5": {
+   "pass": {
+    "no_restrict_2s": true,
+    "no_restrict_4s": true,
+    "controller_alive": true
+   },
+   "error": null
+  },
+  "B8": {
+   "pass": {
+    "zero_reroutes": true,
+    "imbalance_le_0.2": false,
+    "controller_alive": true
+   },
+   "error": null
+  }
+ },
+ "devices_s": 0.0,
+ "links_s": 0.0,
+ "finished": "2026-12-01 14:42:02"
+}

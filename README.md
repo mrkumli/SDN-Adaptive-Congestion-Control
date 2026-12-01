@@ -120,7 +120,7 @@ The design is **rail-optimized** (the spines are kept), inspired by Alibaba HPN,
 | Link failure | On link loss, the controller removes the dead uplink's bucket from the affected groups, and adds it back on recovery | `fabric_ctl.reconcile()` |
 | Meter protection | Part 1's loop per host port; **DSCP EF** traffic exempt, other traffic toward a congested host metered at its source leaf | `app/protect.py` |
 | Elephant reroute | Spine counters per host-pair TCP class find colliding elephants; one is pinned to the free spine (Hedera-*inspired*) | `app/elephants.py` |
-| ONOS restart | Every 5 s, an integrity check re-installs our state if ONOS has lost it | `app/fabric_app.py` |
+| ONOS restart | Every 2 s, an integrity check re-installs our state if ONOS has lost it, reports it FAILED, or leaves it PENDING for more than 20 s | `app/fabric_app.py` |
 
 ### Results
 
@@ -155,6 +155,9 @@ Source: [`results/fabric/final/`](results/fabric/final/), 15/15 runs valid with 
 - **A pin is bypassed** while meter protection is active for the same destination.
 - **After link-up, existing flows stay where they are** (the Phase 7b freeze). The fabric rebalances only as flows end, or through deliberate one-at-a-time elephant moves.
 - **Link-down outage varies:** ≤ 1 s in 5 of 6 S2 runs, one flow at 3 s.
+- **Stricter S2 acceptance (Phase 7 audit):** with each flow's spine measured, `final7b/S2_run2` had no flow on the surviving spine and no longer counts as a valid S2 run (`results/fabric/audit_reanalysis.json`).
+- **Restriction timing:** the reported restrict times are REST-call durations. Measured separately in one live run: present in OVS after 1.99 s, effect on traffic after 2.2 s, ONOS confirmation after 8.7 s.
+- **Boundary scenarios (n=1 each):** B4 and B5 pass; B8 fails its planned uplink-balance criterion (0.375 > 0.2); B7a showed that a link failing while the app cannot reach ONOS is repaired only 10 s after REST returns. See `docs/RESULTS_PARTS_2_3.md` §6b.
 
 ## Repository structure
 
@@ -170,7 +173,9 @@ SDN-Adaptive-Congestion-Control/
 │   ├── telemetry.py         # Per-port rates from ONOS (24 fabric ports)
 │   ├── protect.py           # Class-based meter protection (DSCP EF exempt)
 │   ├── elephants.py         # Hedera-inspired elephant reroute
-│   └── analyze_fabric.py    # Parts 2-3 aggregation and figures
+│   ├── analyze_fabric.py    # Parts 2-3 aggregation and figures
+│   ├── meter_registry.py    # Which REST meters are ours (cleanup never deletes others)
+│   └── reanalyze_audit.py   # Phase 7 audit: stricter S2 check and S3 enforcement timing on recorded data
 ├── topology/
 │   ├── network.py           # Three-switch/five-host Mininet topology
 │   ├── experiment.py        # Repeatable traffic experiments (Part 1)
@@ -179,7 +184,9 @@ SDN-Adaptive-Congestion-Control/
 │   ├── fabric.py            # Fabric topology (+ --check)
 │   ├── phase{2,3,4,5}_check.py  # Per-feature acceptance checks
 │   ├── run_fabric_suite.py  # Parts 2-3 validated suite (S1, S2, S3)
-│   └── b7b_check.py         # ONOS stop/start boundary test
+│   ├── b7b_check.py         # ONOS stop/start boundary test
+│   └── boundary_check.py    # Boundary tests B4, B5, B8, B7a (run once; B7a v2 not yet)
+├── tests/                  # Offline unit tests (no ONOS or Mininet needed)
 ├── docs/
 │   ├── RESULTS_PARTS_2_3.md # Parts 2-3 results write-up
 │   ├── TEST_SCENARIOS.md    # All test scenarios: pass, fail -> fixed, limits, not tested
@@ -423,5 +430,7 @@ Parts 2–3 references (Alibaba HPN, Meta RoCE, Rail-only, Ethereal, STrack, Got
 **Part 1:** SDN implementation, controlled experiments, final report, presentation and local interactive dashboard completed.
 
 **Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md); scope and boundaries in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md). The dashboard covers Part 1 only, using `results/final/`.
+
+**Not complete (Phase 7 audit, 2026-12-01):** the audit's code fixes were exercised live once (phase4_check ×2, suite `audit1`, boundary runs; all n=1). Still open: B7a v2 (traffic impact of an unrepaired link while REST is blocked) has not been run; the FAILED and pending-timeout repair paths and foreign-meter protection are shown only in unit tests; no presentation slides. See [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md) §4–5.
 
 The dashboard is optional and is not required to operate the SDN controller.

@@ -1,0 +1,127 @@
+{
+ "protection": false,
+ "log": "fabric_log_20261201_135412_B.csv",
+ "cports": [
+  59983,
+  41532
+ ],
+ "installed_s": 4.8,
+ "ovs_lf1_at_30s": {
+  "protect_flows": [],
+  "meters": []
+ },
+ "placement": {
+  "uplink_mbps": {
+   "lf1>sp1": 8.33,
+   "lf1>sp2": 1.03
+  },
+  "placement": "single:sp1"
+ },
+ "t0": 1796115421.6237783,
+ "ping": {
+  "pre": {
+   "sent": 50,
+   "recv": 50,
+   "loss_pct": 0.0,
+   "avg_ms": 12.19,
+   "p95_ms": 12.4,
+   "max_ms": 13.7
+  },
+  "early": {
+   "sent": 60,
+   "recv": 59,
+   "loss_pct": 1.67,
+   "avg_ms": 148.51,
+   "p95_ms": 212.0,
+   "max_ms": 218.0
+  },
+  "steady": {
+   "sent": 90,
+   "recv": 88,
+   "loss_pct": 2.22,
+   "avg_ms": 178.82,
+   "p95_ms": 213.0,
+   "max_ms": 221.0
+  },
+  "post": {
+   "sent": 100,
+   "recv": 100,
+   "loss_pct": 0.0,
+   "avg_ms": 15.31,
+   "p95_ms": 12.4,
+   "max_ms": 196.0
+  }
+ },
+ "udp": {
+  "pre": {
+   "mbps": 1.0,
+   "jitter_ms": 0.026,
+   "loss_pct": 0.41
+  },
+  "early": {
+   "mbps": 0.977,
+   "jitter_ms": 1.04,
+   "loss_pct": 1.36
+  },
+  "steady": {
+   "mbps": 0.989,
+   "jitter_ms": 1.069,
+   "loss_pct": 0.71
+  },
+  "post": {
+   "mbps": 1.009,
+   "jitter_ms": 0.037,
+   "loss_pct": 0.0
+  }
+ },
+ "elephants": {
+  "5201": {
+   "received_mbps": 4.549,
+   "windows": {
+    "pre": null,
+    "early": 4.104,
+    "steady": 4.834,
+    "post": 5.42
+   }
+  },
+  "5202": {
+   "received_mbps": 3.994,
+   "windows": {
+    "pre": null,
+    "early": 4.367,
+    "steady": 3.787,
+    "post": 0.0
+   }
+  }
+ },
+ "util_lf3_h5_pct": {
+  "pre": 10.0,
+  "early": 95.6,
+  "steady": 98.2,
+  "post": 13.8
+ },
+ "events": [
+  [
+   11.801,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 6.88,
+    "spine": "sp1"
+   }
+  ]
+ ],
+ "guard_rows": [],
+ "t_bulk": 1796115431.623901,
+ "timing": {
+  "detect_s": null,
+  "restrict_action_ms": null,
+  "restrict_rest_ms": null,
+  "restrict_confirmed_ms": null,
+  "restrict_dataplane_ms": null,
+  "recover_s": null,
+  "n_restrict": 0,
+  "n_restore": 0
+ }
+}

@@ -9,10 +9,17 @@ Loop (every 0.25 s): telemetry sample (per-uplink rates + the live link set from
     protection per leaf->host port: RESTRICT_APPLIED / RESTRICT_CONFIRMED / GUARD / RESTORE_APPLIED / *_FAILED)
     and elephants.step() (Phase 3 reroute: ELEPHANT / REROUTE_APPLIED / UNPIN / NO_HEADROOM / REROUTE_FAILED).
     On a link change, after the repair, elephants.on_links() drops pins whose path is gone.
-Integrity (every 2 s): if ONOS lists fewer of our flows/groups than installed (e.g. after an ONOS restart, which
-purges REST flows - Phase 0b T4), log FLOWS_MISSING and repair -> REINSTALLED (retried on failure). Phase 7b: if our
-groups survived, re-post only the flows (mode flows_only, no wait); else full install. REINSTALL_CONFIRMED is logged
-when ONOS reports the re-posted flows ADDED.
+Integrity (every 2 s), on the counts AND the ONOS states of our forwarding flows and groups:
+  healthy  = expected counts, every flow and group ADDED.
+  missing  = counts differ (e.g. after an ONOS restart, which purges REST flows - Phase 0b T4) -> FLOWS_MISSING, repair.
+  failed   = counts match but some state is neither ADDED nor pending (FAILED, REMOVED, PENDING_REMOVE,
+             PENDING_DELETE) -> STATE_FAILED, repair.
+  pending  = counts match, only pending states (PENDING_ADD, ...) -> STATE_PENDING logged once and tolerated for
+             PENDING_GRACE_S; still pending after that -> PENDING_TIMEOUT, repair.
+  Repair -> REINSTALLED (REINSTALL_FAILED is logged and retried at the next check). Phase 7b: if our groups survived,
+  re-post only the flows (mode flows_only, no wait); else full install. REINSTALL_CONFIRMED is logged when ONOS reports
+  every flow and group ADDED again. Not covered: the elephant counting rules and protect rules (they are re-created by
+  their own modules after a repair).
 Phase 7b link handling: a link-down is acted on at once; a restored link only after it stayed up HOLD_S (LINK_UP_SEEN
 -> LINK_UP), and running elephants are frozen on their spine first (FREEZE), so re-adding the bucket does not move
 them. After ONOS was unreachable or a re-install, link changes are ignored for SETTLE_S (ONOS /links is incomplete
@@ -22,7 +29,7 @@ Run: python3 app/fabric_app.py [--no-protect] [--no-reroute]   (--no-reroute sti
 
 Log: results/fabric_log.csv, APPENDED (never truncated): t_epoch, event, ms, detail(json).
 """
-import csv, json, os, sys, time
+import csv, json, os, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fabric_ctl, telemetry, protect, elephants
@@ -32,6 +39,10 @@ PERIOD = 0.25
 CHECK_PERIOD = 2.0       # s between integrity checks of our forwarding state in ONOS (Phase 7b: was 5)
 HOLD_S = 5.0             # s a restored uplink must stay up before its bucket is re-added (Phase 7b)
 SETTLE_S = 10.0          # s after ONOS comes back / a re-install during which link changes are ignored (Phase 7b)
+PENDING_GRACE_S = 20.0   # s our flows/groups may stay PENDING in ONOS before they count as stuck (groups take 5-10 s)
+# ONOS states that are still on their way to ADDED (anything else that is not ADDED counts as failed)
+FLOW_PENDING = {'PENDING_ADD'}
+GROUP_PENDING = {'PENDING_ADD', 'PENDING_ADD_RETRY', 'PENDING_UPDATE', 'WAITING_AUDIT_COMPLETE'}
 
 
 class FabricApp:
@@ -41,6 +52,8 @@ class FabricApp:
         self.eleph = elephants.Elephants(self.log, act=reroute)
         self.expected = (None, None)
         self.settle_until, self.up_since, self.t_reinstall = 0.0, {}, None
+        self.pending_since = None
+        self._lock = threading.Lock()                          # protect.py verification threads also log
         os.makedirs(os.path.dirname(log), exist_ok=True)
         new = not os.path.exists(log) or os.path.getsize(log) == 0
         self.f = open(log, 'a', newline=''); self.w = csv.writer(self.f)
@@ -48,8 +61,9 @@ class FabricApp:
 
     def log(self, event, ms=None, **detail):
         t = time.time()
-        self.w.writerow([f'{t:.3f}', event, '' if ms is None else round(ms, 1), json.dumps(detail, default=str)]); self.f.flush()
-        self.events.append((t, event, ms, detail))
+        with self._lock:
+            self.w.writerow([f'{t:.3f}', event, '' if ms is None else round(ms, 1), json.dumps(detail, default=str)]); self.f.flush()
+            self.events.append((t, event, ms, detail))
         if event != 'SAMPLE': print(f'{time.strftime("%H:%M:%S")} {event} {"" if ms is None else f"{ms:.0f} ms "}{detail}', flush=True)
 
     def start(self):
@@ -64,19 +78,45 @@ class FabricApp:
             except Exception as e:
                 print(f'waiting for ONOS to accept the fabric install: {e}', flush=True); time.sleep(2)
 
-    def check_integrity(self):
-        """Re-install when ONOS has lost our state. Returns True if a re-install happened."""
+    @staticmethod
+    def classify(st, expected):
+        """'healthy' | 'pending' | 'failed' | 'missing' for a fabric_ctl.status() result."""
+        if (st['flows'], st['groups']) != tuple(expected):
+            return 'missing'
+        fs, gs = set(st['flow_states']), set(st['group_states'])
+        if fs <= {'ADDED'} and gs <= {'ADDED'}:
+            return 'healthy'
+        if fs - {'ADDED'} - FLOW_PENDING or gs - {'ADDED'} - GROUP_PENDING:
+            return 'failed'
+        return 'pending'
+
+    def check_integrity(self, now=None):
+        """Re-install when ONOS has lost our state, reports it failed, or leaves it pending too long.
+        Returns True if a re-install happened."""
+        now = time.time() if now is None else now
         try:
             st = fabric_ctl.status()
         except Exception:
             return False                                       # ONOS not answering: nothing to compare yet
-        if (st['flows'], st['groups']) == self.expected and st['flow_states'] == ['ADDED']:
+        kind = self.classify(st, self.expected)
+        info = dict(flows=st['flows'], groups=st['groups'], expected=self.expected,
+                    flow_states=st['flow_states'], group_states=st['group_states'])
+        if kind == 'healthy':
+            self.pending_since = None
             if self.t_reinstall is not None:
                 self.log('REINSTALL_CONFIRMED', (time.time() - self.t_reinstall) * 1000); self.t_reinstall = None
             return False
-        if st['flows'] == self.expected[0] and st['groups'] == self.expected[1]:
-            return False                                       # only states pending: wait for ONOS to confirm
-        self.log('FLOWS_MISSING', flows=st['flows'], groups=st['groups'], expected=self.expected, states=st['flow_states'])
+        if kind == 'pending':
+            if self.pending_since is None:
+                self.pending_since = now; self.log('STATE_PENDING', grace_s=PENDING_GRACE_S, **info)
+            if now - self.pending_since < PENDING_GRACE_S:
+                return False                                   # still within the grace period: wait for ONOS
+            self.log('PENDING_TIMEOUT', pending_s=round(now - self.pending_since, 1), **info)
+        elif kind == 'failed':
+            self.log('STATE_FAILED', **info)
+        else:
+            self.log('FLOWS_MISSING', **info)
+        self.pending_since = None
         t0 = time.time()
         try:
             protect.cleanup(); elephants.cleanup()

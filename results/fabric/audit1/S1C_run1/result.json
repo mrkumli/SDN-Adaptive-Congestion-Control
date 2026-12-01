@@ -1,0 +1,157 @@
+{
+ "reroute": true,
+ "log": "fabric_log_20261201_135412_C.csv",
+ "discarded_attempts": [
+  {
+   "cports": [
+    59193,
+    39559
+   ],
+   "spines": {
+    "h1->h5": {
+     "spine": "sp1",
+     "bytes": {
+      "sp1": 3331055,
+      "sp2": 583
+     }
+    },
+    "h2->h6": {
+     "spine": "sp2",
+     "bytes": {
+      "sp1": 583,
+      "sp2": 3946743
+     }
+    }
+   }
+  },
+  {
+   "cports": [
+    37559,
+    34007
+   ],
+   "spines": {
+    "h1->h5": {
+     "spine": "sp2",
+     "bytes": {
+      "sp1": 0,
+      "sp2": 3389194
+     }
+    },
+    "h2->h6": {
+     "spine": "sp1",
+     "bytes": {
+      "sp1": 3389326,
+      "sp2": 0
+     }
+    }
+   }
+  }
+ ],
+ "installed_s": 5.8,
+ "attempt": 3,
+ "cports": [
+  26040,
+  28777
+ ],
+ "initial_spines": {
+  "h1->h5": {
+   "spine": "sp1",
+   "bytes": {
+    "sp1": 1865586,
+    "sp2": 0
+   }
+  },
+  "h2->h6": {
+   "spine": "sp1",
+   "bytes": {
+    "sp1": 1835264,
+    "sp2": 0
+   }
+  }
+ },
+ "t_start": 1796115354.5211425,
+ "files": [
+  "C_try3_h1_h5.json",
+  "C_try3_h2_h6.json"
+ ],
+ "final_spines": {
+  "h1->h5": {
+   "spine": "sp2",
+   "bytes": {
+    "sp1": 0,
+    "sp2": 9812890
+   }
+  },
+  "h2->h6": {
+   "spine": "sp1",
+   "bytes": {
+    "sp1": 10424510,
+    "sp2": 0
+   }
+  }
+ },
+ "flows": {
+  "h1->h5": {
+   "received_mbps": 8.73,
+   "before_mbps": 5.336,
+   "after_mbps": 9.57,
+   "interval_s": 0.5
+  },
+  "h2->h6": {
+   "received_mbps": 8.61,
+   "before_mbps": 4.383,
+   "after_mbps": 9.605,
+   "interval_s": 0.5
+  }
+ },
+ "reroutes": [
+  {
+   "t_rel_s": 7.16,
+   "ms": 8.2,
+   "cls": "h1->h5",
+   "frm": "sp1",
+   "to": "sp2",
+   "uplink_util": 0.98,
+   "elephants_on_uplink": [
+    "h1->h5",
+    "h2->h6"
+   ],
+   "mbps": {
+    "h1->h5": 5.84,
+    "h2->h6": 3.98
+   }
+  }
+ ],
+ "t_reroute_s": 7.16,
+ "events": [
+  [
+   7.16,
+   "REROUTE_APPLIED",
+   8.204460144042969,
+   {
+    "cls": "h1->h5",
+    "frm": "sp1",
+    "to": "sp2",
+    "uplink_util": 0.98,
+    "elephants_on_uplink": [
+     "h1->h5",
+     "h2->h6"
+    ],
+    "mbps": {
+     "h1->h5": 5.84,
+     "h2->h6": 3.98
+    }
+   }
+  ]
+ ],
+ "uplink_mbps": {
+  "before": {
+   "lf1>sp1": 9.814,
+   "lf1>sp2": 0.001
+  },
+  "after": {
+   "lf1>sp1": 9.8,
+   "lf1>sp2": 9.801
+  }
+ }
+}

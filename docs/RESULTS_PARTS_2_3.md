@@ -41,7 +41,7 @@ leaf = (pod, rail): lf1 = pod1/rail1, lf2 = pod1/rail2, lf3 = pod2/rail1, lf4 = 
 | Link-failure repair | On a link change, remove or re-add only the affected SELECT buckets (ONOS REST bucket API) | `fabric_ctl.reconcile()` |
 | Meter protection | Part 1's detect/restrict/recover loop per host port; DSCP EF exempt, non-EF traffic METER + GROUP at the source leaf | `app/protect.py` |
 | Elephant reroute | Spine counting rules per host-pair TCP class; first-fit pin to the free spine; anti-flap | `app/elephants.py` |
-| ONOS-restart recovery | Every 5 s, compare ONOS's count of our flows/groups with what we installed; re-install if they differ | `fabric_app.check_integrity()` |
+| ONOS-restart recovery | Every 2 s (5 s before Phase 7b), compare ONOS's count **and states** of our flows/groups with what we installed; re-install if they are missing or FAILED, or still PENDING after 20 s (state checks added in the Phase 7 audit, not yet run live) | `fabric_app.check_integrity()` |
 
 **Design facts measured before building (Phase 0b spike, [D6], `results/spike0b/`):**
 - SELECT groups and METER + GROUP work through REST.
@@ -139,7 +139,9 @@ leaf = (pod, rail): lf1 = pod1/rail1, lf2 = pod1/rail2, lf3 = pod2/rail1, lf4 = 
 
 **C timing:**
 - detected 7.1 ± 1.0 s after bulk traffic started;
-- restriction REST call 15 ms;
+- restriction REST calls 15 ms (this is only the time to POST the meters and rules, not activation);
+- ONOS did not report the rules ADDED within the 4 s window used in these runs (`RESTRICT_UNCONFIRMED`);
+- the effect on traffic (Phase 7 re-analysis, [D14]): the elephants' 1 s receiver rate was at the 6 Mbps limit 0.3–1.1 s after the restriction;
 - restored 10.9 ± 1.1 s after bulk traffic stopped;
 - 1 restriction and 1 restore per run.
 
@@ -181,7 +183,9 @@ There were 3 attempts, all analysed from raw logs.
 2. **Link settle:** after ONOS answers again, or after a re-install, link changes are ignored for **10 s**. While ONOS rediscovers links, its `/links` list is incomplete, and in the earlier B7b run this triggered wrong bucket removals.
 3. **ONOS restart:** if our groups survived, the controller re-posts **only the flows** (`mode: flows_only`, no waiting). The integrity check runs every **2 s** instead of 5 s.
 
-**Runs:** S2 × 3 (one extra attempt was retried because no flow crossed sp1) and B7b × 2. Code paths for S1 and S3 are unchanged, so they were not re-run.
+**Runs:** S2 × 3 (one extra attempt was retried because no flow crossed sp1) and B7b × 2.
+
+**Phase 7 audit note [D14]:** S2 acceptance is now stricter: each flow's spine is read from the controller's counting rules, and a run needs at least one flow on the failed sp1 and one on sp2, with the sp2 flows undisturbed. Re-checked on the raw data: `final` S2 3/3 pass. In `final7b`, `S2_run2` fails because all 4 flows were on sp1, and the first attempt `S2_run1`, rejected by the old rule, passes. The no-stall result after link-up is unaffected, since it does not depend on a control flow. Code paths for S1 and S3 are unchanged, so they were not re-run.
 
 | Metric | `final` (before) | `final7b` (after) |
 |---|---:|---:|
@@ -201,6 +205,20 @@ There were 3 attempts, all analysed from raw logs.
 - **ONOS restart:** ONOS still purges our flows when the switches reconnect (confirmed: `FLOWS_MISSING` with 0 flows in both runs). They are back within about 0.2–0.4 s of being detected.
 - **Link-down outage varies:** one flow in `final7b` run 1 lost 3 s after link-down. The link-down path didn't change, so this is variation in TCP's recovery. Across both sets it is ≤ 1 s for all flows in 5 of 6 runs.
 
+## 6b. Phase 7 audit runs (2026-12-01, n = 1 each, [D15])
+
+These runs checked the audit's code fixes live and ran the boundary scenarios for the first time. They are single runs, so they show behaviour, not statistics.
+
+| Run | Result |
+|---|---|
+| `phase4_check` × 2 (S2 + B6) | All checks pass, including the stricter S2 acceptance. Recorded client ports reproduced the placement both times. Repair 0.27 / 0.10 s; flows on sp2 lost no 1 s bin; no zero 1 s bin after link-up. B6: `NO_PATH` 0.16 / 0.28 s, recovery 0.04 s |
+| Suite `audit1` (S1, S2, S3 × 1) | 5/5 valid. S1C reroute 7.16 s. S2: repair 0.24 s, 1 flow on sp1 and 3 on sp2 |
+| S3C restriction timing | REST calls **25.6 ms** → meter and rules present in OVS **1.99 s** → elephants at the 6 Mbps limit **2.2 s** (1 s bins) → ONOS reports ADDED **8.70 s**. The REST time is not the activation time; the effect follows the presence in OVS |
+| B4: 3 elephants, 2 uplinks | Pass: 0 moves, `NO_HEADROOM` while the other uplink was above 50%. The busy uplink carried two flows of the same host, h1, whose NIC was the real limit: the controller cannot tell the two cases apart |
+| B5: short bursts | Pass: 2 s and 4 s bursts did not trigger protection; 6 s and 8 s did (detection boundary about 6 s at 2 s polling) |
+| B8: 16 small flows | 0 reroutes (pass); uplink imbalance 0.375 (fails the planned 0.2). Host pairs carrying four 0.4 Mbps streams were announced as elephants |
+| B7a: REST blocked 43 s (v1 script) | Forwarding unaffected, no re-install; a link that failed during the block was repaired only 10.2 s after the unblock (38.3 s after the failure). The traffic impact was not observed (no ping crossed sp1); the script was fixed (v2), not re-run |
+
 ## 7. Measurement lessons (they changed numbers, so the report should mention them)
 
 1. **Sender-side iperf3 intervals are wrong for outages.** They count bytes written into the socket buffer, which stalls for seconds while the network is still delivering. All outages are measured **at the receiver** (`--get-server-output`).
@@ -210,6 +228,8 @@ There were 3 attempts, all analysed from raw logs.
 5. **ONOS confirms state slowly:** groups take 5–10 s and protect rules more than 4 s to show as ADDED, while OVS applies them in under 1 s. Timings report REST action time and the data-plane effect separately from ONOS confirmation.
 
 ## 8. Translation limits (what this does not show)
+
+- Boundary scenarios B4, B5, B8 and B7a were run **once** (§6b). B7a's traffic impact during an unrepaired link failure has not been observed yet.
 
 - No RoCE, PFC, ECN, NVLink or 400G. Elephants are iperf3 TCP flows at 10 Mbps, and ECMP is OVS's software hash over 2 paths, not a switch ASIC over hundreds [P1–P5].
 - The design is **rail-optimized**, inspired by [P1–P3]. It is not Rail-only, dual-ToR or dual-plane.

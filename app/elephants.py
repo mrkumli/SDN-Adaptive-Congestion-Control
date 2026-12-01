@@ -2,8 +2,10 @@
 """elephants.py - Phase 3: Hedera-inspired elephant rerouting on the leaf-spine fabric (REST only, S1 scope).
 
 Not Hedera: no natural-demand estimator, no simulated annealing, 2 paths, and flows are predefined classes.
-The app never sees packets, so it cannot learn 5-tuples. An elephant CLASS is a host pair carrying TCP,
-restricted to our traffic matrix (same rail, other pod: lf1<->lf3, lf2<->lf4), giving 16 classes.
+The app never sees packets, so it cannot learn 5-tuples. An elephant CLASS is a host pair carrying TCP (any port:
+all TCP connections of the pair are summed into one class), restricted to our traffic matrix (same rail, other pod:
+lf1<->lf3, lf2<->lf4), giving 16 classes. Consequence: many small TCP flows of one pair look like one elephant,
+and a pin moves all TCP of that pair.
 
 Counting rules (app org.onosproject.dcnelephant, prio 41500) on BOTH spines, one per class:
   ipv4, src, dst, TCP -> output toward dst's leaf    (same action as the base rule: forwarding unchanged)

@@ -1,0 +1,546 @@
+{
+ "flows": [
+  {
+   "flow": "h1->h5:5201",
+   "cport": 43441,
+   "error": null,
+   "t_launch": 1796115584.7181132,
+   "spine_before_down": "sp2",
+   "outage_s": 0.8,
+   "outage_start_rel_down_s": 2.8,
+   "mbps_before_down": 2.1,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 13,
+   "received_mbps": 2.46,
+   "intervals_side": "receiver",
+   "interval_s": 0.2,
+   "zero_1s_bins_after_down": []
+  },
+  {
+   "flow": "h1->h6:5201",
+   "cport": 25948,
+   "error": null,
+   "t_launch": 1796115584.719621,
+   "spine_before_down": "sp2",
+   "outage_s": 0.6,
+   "outage_start_rel_down_s": 2.0,
+   "mbps_before_down": 5.87,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 20,
+   "received_mbps": 3.44,
+   "intervals_side": "receiver",
+   "interval_s": 0.2,
+   "zero_1s_bins_after_down": []
+  },
+  {
+   "flow": "h2->h5:5202",
+   "cport": 36994,
+   "error": null,
+   "t_launch": 1796115584.7207413,
+   "spine_before_down": "sp1",
+   "outage_s": 2.2,
+   "outage_start_rel_down_s": 0.2,
+   "mbps_before_down": 7.56,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 24,
+   "received_mbps": 4.5,
+   "intervals_side": "receiver",
+   "interval_s": 0.2,
+   "zero_1s_bins_after_down": [
+    2
+   ]
+  },
+  {
+   "flow": "h2->h6:5202",
+   "cport": 30519,
+   "error": null,
+   "t_launch": 1796115584.7218401,
+   "spine_before_down": "sp2",
+   "outage_s": 1.2,
+   "outage_start_rel_down_s": 8.0,
+   "mbps_before_down": 1.89,
+   "min_mbps_after_up": 0.0,
+   "zero_intervals_after_up": 30,
+   "received_mbps": 1.53,
+   "intervals_side": "receiver",
+   "interval_s": 0.2,
+   "zero_1s_bins_after_down": []
+  }
+ ],
+ "pings": [
+  {
+   "ping": "h1->h5",
+   "replies": 2082,
+   "max_gap_s": 0.086,
+   "gap_start": 1796115601.681382,
+   "gap_start_rel_down_s": 1.96
+  },
+  {
+   "ping": "h2->h6",
+   "replies": 2074,
+   "max_gap_s": 0.241,
+   "gap_start": 1796115601.514953,
+   "gap_start_rel_down_s": 1.8
+  }
+ ],
+ "attempt": 1,
+ "discarded_attempts": [],
+ "cports": [
+  43441,
+  25948,
+  36994,
+  30519
+ ],
+ "placement": {
+  "h1->h5:5201": "sp2",
+  "h1->h6:5201": "sp2",
+  "h2->h5:5202": "sp1",
+  "h2->h6:5202": "sp2"
+ },
+ "link_down_detected_s": 0.162,
+ "repair_applied_s": 0.239,
+ "repair": {
+  "changes": [
+   [
+    "lf1",
+    "lf2",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf3",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf4",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf2",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf3",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ],
+   [
+    "lf4",
+    "lf1",
+    "remove",
+    [
+     3
+    ]
+   ]
+  ],
+  "no_path": [],
+  "rest_s": 0.077
+ },
+ "link_up_detected_s": 5.457,
+ "link_up_seen_s": 0.213,
+ "freeze": {
+  "classes": [
+   [
+    "h1->h5",
+    "sp2",
+    3.32
+   ],
+   [
+    "h1->h6",
+    "sp2",
+    2.71
+   ],
+   [
+    "h2->h5",
+    "sp2",
+    2.15
+   ],
+   [
+    "h2->h6",
+    "sp2",
+    1.58
+   ]
+  ]
+ },
+ "readd_applied_s": 5.546,
+ "readd": {
+  "changes": [
+   [
+    "lf1",
+    "lf2",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf3",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf1",
+    "lf4",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf2",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf3",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ],
+   [
+    "lf4",
+    "lf1",
+    "add",
+    [
+     3
+    ]
+   ]
+  ],
+  "no_path": [],
+  "rest_s": 0.05
+ },
+ "t_down": 1796115599.718224,
+ "t_up": 1796115619.718282,
+ "affected_flows": 1,
+ "unaffected_flows": 3,
+ "control_flows_undisrupted": true,
+ "outage_flows": 1,
+ "max_flow_outage_s": 2.2,
+ "events": [
+  [
+   1796115579.599,
+   "INSTALLED",
+   5070.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 4.02,
+    "flows_added_s": 0.83,
+    "total_s": 5.07,
+    "counting_rules": 32
+   }
+  ],
+  [
+   1796115587.436,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 2.98,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796115587.437,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h6",
+    "mbps": 4.12,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796115587.437,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h5",
+    "mbps": 7.03,
+    "spine": "sp1"
+   }
+  ],
+  [
+   1796115587.437,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h2->h6",
+    "mbps": 2.67,
+    "spine": "sp2"
+   }
+  ],
+  [
+   1796115599.88,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796115599.88,
+   "LINK_DOWN",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796115599.957,
+   "REPAIR_APPLIED",
+   77.8052806854248,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "remove",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.077
+   }
+  ],
+  [
+   1796115601.06,
+   "STATE_PENDING",
+   null,
+   {
+    "grace_s": 20.0,
+    "flows": 48,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "flow_states": [
+     "ADDED"
+    ],
+    "group_states": [
+     "ADDED",
+     "PENDING_UPDATE"
+    ]
+   }
+  ],
+  [
+   1796115619.932,
+   "LINK_UP_SEEN",
+   null,
+   {
+    "link": "sp1>lf1",
+    "hold_s": 5.0
+   }
+  ],
+  [
+   1796115619.932,
+   "LINK_UP_SEEN",
+   null,
+   {
+    "link": "lf1>sp1",
+    "hold_s": 5.0
+   }
+  ],
+  [
+   1796115625.175,
+   "LINK_UP",
+   null,
+   {
+    "link": "lf1>sp1"
+   }
+  ],
+  [
+   1796115625.175,
+   "LINK_UP",
+   null,
+   {
+    "link": "sp1>lf1"
+   }
+  ],
+  [
+   1796115625.214,
+   "FREEZE",
+   null,
+   {
+    "classes": [
+     [
+      "h1->h5",
+      "sp2",
+      3.32
+     ],
+     [
+      "h1->h6",
+      "sp2",
+      2.71
+     ],
+     [
+      "h2->h5",
+      "sp2",
+      2.15
+     ],
+     [
+      "h2->h6",
+      "sp2",
+      1.58
+     ]
+    ]
+   }
+  ],
+  [
+   1796115625.265,
+   "REPAIR_APPLIED",
+   89.59293365478516,
+   {
+    "changes": [
+     [
+      "lf1",
+      "lf2",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf3",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf1",
+      "lf4",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf2",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf3",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ],
+     [
+      "lf4",
+      "lf1",
+      "add",
+      [
+       3
+      ]
+     ]
+    ],
+    "no_path": [],
+    "rest_s": 0.05
+   }
+  ],
+  [
+   1796115627.18,
+   "STATE_PENDING",
+   null,
+   {
+    "grace_s": 20.0,
+    "flows": 48,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "flow_states": [
+     "ADDED"
+    ],
+    "group_states": [
+     "ADDED",
+     "PENDING_UPDATE"
+    ]
+   }
+  ]
+ ]
+}

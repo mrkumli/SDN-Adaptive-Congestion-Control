@@ -12,7 +12,8 @@ For each repetition i (one Mininet fabric for the whole suite, a fresh fabric_ap
 Validity per run (an invalid run is retried up to 2 times; every attempt is kept and marked):
   S1B: collision and 0 reroutes      S1C: collision and exactly 1 reroute
   S3B: 0 restrictions                S3C: exactly 1 restrict and 1 restore
-  S2:  repair applied and >= 1 flow crossed sp1 (failover-affected)
+  S2:  phase4_check.s2_pass: repair applied, >= 1 flow on sp1 and >= 1 on sp2 (measured placement), sp2 flows
+        undisrupted (no zero 1 s bin in the 3 s after link-down), bucket re-added after link-up
 Output: results/fabric/SET/<run>/ (result.json, raw output, controller log) + suite_log.json. Never overwrites a SET.
 """
 import argparse, json, os, pwd, random, sys, threading, time
@@ -51,7 +52,10 @@ def valid(kind, r):
     elif kind == 'S1C': ok = 'attempt' in r and len(r.get('reroutes', [])) == 1; why = f"attempt={r.get('attempt')} reroutes={len(r.get('reroutes', []))}"
     elif kind == 'S3B': ok = r['timing']['n_restrict'] == 0; why = f"restricts={r['timing']['n_restrict']}"
     elif kind == 'S3C': ok = r['timing']['n_restrict'] == 1 and r['timing']['n_restore'] == 1; why = f"restricts={r['timing']['n_restrict']} restores={r['timing']['n_restore']}"
-    else: ok = r.get('repair_applied_s') is not None and r.get('affected_flows', 0) > 0; why = f"repair={r.get('repair_applied_s')} affected={r.get('affected_flows')}"
+    else:
+        ok = all(P4.s2_pass(r).values())
+        why = (f"repair={r.get('repair_applied_s')} on_sp1={r.get('affected_flows')} on_sp2={r.get('unaffected_flows')} "
+               f"sp2_undisrupted={r.get('control_flows_undisrupted')} readd={r.get('readd_applied_s')}")
     return ok, why
 
 
