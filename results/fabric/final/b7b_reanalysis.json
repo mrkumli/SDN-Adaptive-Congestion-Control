@@ -1,0 +1,32 @@
+{
+ "method": "Re-analysis of raw files (2026-12-01). ONOS-down window = first..last SAMPLE_FAILED in the controller log; restart outage = longest gap between ping replies (h1->h5, 20 ms) after ONOS became reachable again. Supersedes the derived fields in final_b7b/*/result.json (auto-detected start moments were wrong) and complements final/B7b_run1/result_posthoc.json. Times in s relative to the run's INSTALLED event.",
+ "runs": [
+  {
+   "run": "final/B7b_run1",
+   "onos_down_s": 50.5,
+   "longest_ping_gap_while_down_s": 0.07,
+   "restart_outage_s": 20.87,
+   "outage_start_after_onos_reachable_s": 1.13,
+   "reinstalled_after_outage_start_s": 22.36,
+   "reinstall_failed_attempts": 0
+  },
+  {
+   "run": "final_b7b/B7b_run1",
+   "onos_down_s": 41.4,
+   "longest_ping_gap_while_down_s": 0.051,
+   "restart_outage_s": 20.44,
+   "outage_start_after_onos_reachable_s": 3.36,
+   "reinstalled_after_outage_start_s": 22.07,
+   "reinstall_failed_attempts": 1
+  },
+  {
+   "run": "final_b7b/B7b_run2",
+   "onos_down_s": 37.7,
+   "longest_ping_gap_while_down_s": 0.05,
+   "restart_outage_s": 60.94,
+   "outage_start_after_onos_reachable_s": 3.06,
+   "reinstalled_after_outage_start_s": 62.02,
+   "reinstall_failed_attempts": 2
+  }
+ ]
+}

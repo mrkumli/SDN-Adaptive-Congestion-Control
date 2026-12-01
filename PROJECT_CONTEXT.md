@@ -345,7 +345,24 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
 - Deadline **< 1 week**, so a reduced roadmap:
   1 → 2 (5 collision trials) → 4 (controller bucket pruning only) → 5 → 3 (S1 only, if time) → 6 (S2, S3, B7b, + S1; 3 runs each) → 7 (docs; dashboard only if time).
 
-## 17. Session handoff (2026-11-30): start here
+## 17. Session handoff (updated 2026-12-01): start here
+
+**Current state (2026-12-01):**
+- **Parts 2–3 are complete and documented.**
+  - Results write-up: [docs/RESULTS_PARTS_2_3.md](docs/RESULTS_PARTS_2_3.md).
+  - README: section "Parts 2–3".
+  - Dataset: `results/fabric/final/` (15/15 valid) + `b7b_reanalysis.json`.
+- **Part 1 is unchanged:** `results/final/`.
+- **Open items, none blocking:**
+  1. **Link-up stall** (S2, 1–5 s): add a hold-down before re-adding a bucket, or apply the restored path to new flows only.
+  2. **Slow re-install after an ONOS restart** (20–61 s outage): keep the surviving groups and re-post only the flows.
+  3. **Telemetry accuracy** checked on a saturated link only; B6 has n=1.
+  4. **Part 1 `monitor.py`** has the whole-second duration issue (§13 item 10). Documented, not changed.
+  5. **Dashboard** still shows Part 1 only (optional).
+- **ONOS state needed:** Parts 2–3 need `fwd` **off**; Part 1 needs it **on**.
+
+**History below (per phase, oldest first).**
+
 
 **Done and verified:**
 - Audit.
@@ -448,9 +465,22 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
     - when the protected traffic **shares** lf1's uplink with the elephants, the uplink caps the arrival at h5's port and RTT stays low (C1 early 14 ms; Phase 5 B 21 ms);
     - when it takes the **other** spine, or the elephants split, traffic converges on h5's port and RTT reaches 100–200 ms (all 3 B runs, C2/C3 early).
     - This reconciles Phase 5's mild B (shared path) with the suite's B (separate/split).
-  - **B7b: incomplete.** `B7b_run1` has a valid first half (ONOS stopped for about 10 s: ping kept flowing with max gap 0.05 s, TCP 9.5 Mbps; OVS forwarded with our rules). The run ended about 10 s after the stop, at the START prompt, with no `result.json` (interrupted); ONOS was left stopped. Needs a re-run under a new SET name or after moving `B7b_run1`.
+  - **B7b (ONOS stop/start), 3 attempts:** `final/B7b_run1` (no result.json; `result_posthoc.json`), `final_b7b/B7b_run1..2` (`b7b_check.py` now detects the stop/start itself, because Enter presses did not reach `input()` under sudo).
+    - Their derived fields disagree, so the authoritative numbers are **`results/fabric/final/b7b_reanalysis.json`**, computed from the raw ping and controller logs.
+    - **ONOS down 38–50 s:** forwarding and metering continue with our rules; longest ping gap ≤ 0.07 s in 3/3 runs.
+    - **After ONOS returns:** our flows are purged **as soon as the switches reconnect** (not about 25 s later as in spike T4), causing an outage of **20.9 / 20.4 / 60.9 s**.
+      - Each outage ends with the app's re-install (FLOWS_MISSING → REINSTALLED; traffic back about 1.5 s before REINSTALLED is logged).
+      - The 61 s run needed 3 re-install attempts.
+      - The re-install takes about 18 s because `install()` first waits for ONOS to delete and then confirm our groups (6–8 s + 10 s).
+      - Improvement left for later: keep the surviving groups and re-post only the flows.
+  - `final/B7b_run1_incomplete` = the first interrupted attempt (first half only).
 
-**Next: Phase 7** (README / report numbers from `results/fabric/final/` + Part 1 `results/final/`), after the B7b re-run.
+- Phase 7 docs (2026-12-01):
+  - `docs/RESULTS_PARTS_2_3.md` (report-ready: method, tables, figures, caveats, measurement lessons, translation limits, how to reproduce);
+  - README Parts 2–3 section (design, results table, figures, limitations, run instructions, repository structure, status);
+  - REFERENCES traceability matrix marked implemented/validated.
+
+**Next (optional, needs approval):** Phase 7b fixes for open items 1–2 above, then a re-run of S2 and B7b; or a dashboard refresh.
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

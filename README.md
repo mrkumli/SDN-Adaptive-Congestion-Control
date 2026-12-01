@@ -5,6 +5,8 @@ Data Communication and Networking (DCN) · Fall 2026 · Habib University
 
 A working, controller-driven congestion-management system built with **Mininet, Open vSwitch, ONOS 2.7.0, OpenFlow 1.3, and Python**. It monitors a constrained link, detects persistent congestion, selectively limits bulk traffic, and restores normal forwarding when demand subsides. A companion **React SDN Control Center** helps explain the architecture, inspect the topology, explore the control algorithm, and replay recorded experiments.
 
+> **Two parts.** **Part 1** (below): a 3-switch bottleneck with meter-based protection, dataset `results/final/`. **Parts 2–3** ([jump](#parts-23--rail-optimized-leaf-spine-fabric)): the same SDN ideas on a 2-spine / 4-leaf rail-optimized fabric, adding ECMP, link-failure repair, class-based meter protection, elephant rerouting and ONOS-restart recovery; dataset `results/fabric/final/`, full write-up in [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md).
+
 > **Dashboard modes:** The React dashboard currently offers *illustrative interactive simulations* and *replays of saved experimental measurements*. It **does not** connect live to ONOS or control the network. The working SDN control loop is implemented in `app/`.
 
 ## Project at a glance
@@ -94,6 +96,60 @@ These measurements describe this testbed, not guarantees for real-world networks
 - The selected thresholds and timing parameters were not exhaustively optimized.
 - The dashboard's simulation is **not** an emulation of TCP dynamics or an ONOS connection; use saved results for measured evidence.
 
+## Parts 2–3 — rail-optimized leaf-spine fabric
+
+Full write-up, with per-scenario method, figures and caveats: [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). Design analysis and verified references: [`docs/PARTS_2_3_ANALYSIS.md`](docs/PARTS_2_3_ANALYSIS.md), [`docs/REFERENCES.md`](docs/REFERENCES.md).
+
+```text
+        sp1           sp2            2 spines, 4 leaves (leaf = pod x rail), 8 hosts
+       / | | \       / | | \         all links 10 Mbps (1:1 non-blocking), 100-packet queues
+     lf1 lf2 lf3 lf4                 same-rail cross-pod traffic (lf1<->lf3) has 2 equal-cost paths
+    h1h2 h3h4 h5h6 h7h8
+```
+
+The design is **rail-optimized** (the spines are kept), inspired by Alibaba HPN, Meta's RoCE fabric and Rail-only. It is not Rail-only itself. The Python app drives ONOS **through REST only**, and ONOS `fwd` is switched **off** because the app owns forwarding:
+
+| Feature | How it works | Code |
+| --- | --- | --- |
+| ECMP | One SELECT group per (leaf, destination leaf), 12 in all; OVS hashes each flow to a spine | `app/fabric_ctl.py` |
+| Telemetry | Rates on 24 ports: uplinks discovered from ONOS `/links`, host ports from the config | `app/telemetry.py` |
+| Link failure | On link loss, the controller removes the dead uplink's bucket from the affected groups, and adds it back on recovery | `fabric_ctl.reconcile()` |
+| Meter protection | Part 1's loop per host port; **DSCP EF** traffic exempt, other traffic toward a congested host metered at its source leaf | `app/protect.py` |
+| Elephant reroute | Spine counters per host-pair TCP class find colliding elephants; one is pinned to the free spine (Hedera-*inspired*) | `app/elephants.py` |
+| ONOS restart | Every 5 s, an integrity check re-installs our state if ONOS has lost it | `app/fabric_app.py` |
+
+### Results
+
+Source: [`results/fabric/final/`](results/fabric/final/), 15/15 runs valid with 0 retries. Values are mean ± sd over n = 3 runs (`summary_fabric.csv`); B7b comes from `b7b_reanalysis.json`.
+
+| Scenario | Without the feature | With the feature |
+| --- | ---: | ---: |
+| **S1** ECMP collision (2 TCP flows on one spine): per-flow throughput | 4.77 ± 0.01 Mbps | **9.57 ± 0.02 Mbps**, one reroute at 7.60 ± 0.11 s |
+| **S2** uplink failure: repair applied after link down | — (no data-plane failover via REST) | **0.26 ± 0.06 s**; flows on the failed spine lose ≤ 1 s |
+| **S3** incast on a host port: protected (EF) ping RTT, steady window | 188 ± 9 ms, UDP loss 0.52% | **12.58 ± 0.07 ms** (idle 12.2), UDP loss 0% |
+| **B7b** ONOS stopped for 38–50 s | — | forwarding continues (ping gap ≤ 0.07 s, 3/3) |
+
+**Controller timing:**
+- S3: protection detected 7.1 ± 1.0 s after bulk traffic started, and restored 10.9 ± 1.1 s after it stopped.
+- S2: link-down noticed 0.19 s after it happened.
+
+**Known weaknesses, measured and reported:**
+- **S2:** re-adding the bucket after link-up re-hashes running flows, and one flow per run stalled for **1, 2 and 5 s**.
+- **B7b:** after ONOS restarts it purges our REST flows when the switches reconnect, giving a **20.9 / 20.4 / 60.9 s** outage until the app re-installs them.
+
+| | |
+| --- | --- |
+| ![S1 reroute](results/fabric/final/fig_s1_reroute.png) | ![S3 protection](results/fabric/final/fig_s3_protect.png) |
+
+### Limitations (Parts 2–3)
+
+- **REST only, no packet-in:** the app cannot learn flows, so elephants are predefined **host-pair TCP classes**. This is not Hedera: there's no demand estimation and only 2 paths.
+- **Emulation, not production hardware:** 10 Mbps links, OVS software hashing over 2 paths, TCP iperf3 instead of RoCE. There is no PFC, ECN or NVLink.
+- **Small samples:** n = 3 per scenario in a nearly deterministic emulation. Leaf partition (B6) and the telemetry accuracy check (one saturated link) are single runs.
+- **S3 baseline depends on ECMP placement:** unprotected RTT ranges from about 20 to 200 ms depending on whether the protected traffic shares the elephants' uplink.
+- **A pin is bypassed** while meter protection is active for the same destination.
+- **Not implemented:** a hold-down before re-adding a bucket, and a faster re-install that keeps the surviving groups. They are the obvious next steps for the two weaknesses above.
+
 ## Repository structure
 
 ```text
@@ -102,10 +158,23 @@ SDN-Adaptive-Congestion-Control/
 │   ├── controller_app.py    # Closed-loop decision logic and event logging
 │   ├── monitor.py           # ONOS statistics and utilization
 │   ├── onos_ctl.py          # ONOS REST flow/meter actions
-│   └── analyze.py           # Experimental aggregation and figures
+│   ├── analyze.py           # Experimental aggregation and figures (Part 1)
+│   ├── fabric_app.py        # Parts 2-3 controller loop (repair, protection, reroute, integrity)
+│   ├── fabric_ctl.py        # Proactive ECMP forwarding (SELECT groups) and bucket repair
+│   ├── telemetry.py         # Per-port rates from ONOS (24 fabric ports)
+│   ├── protect.py           # Class-based meter protection (DSCP EF exempt)
+│   ├── elephants.py         # Hedera-inspired elephant reroute
+│   └── analyze_fabric.py    # Parts 2-3 aggregation and figures
 ├── topology/
 │   ├── network.py           # Three-switch/five-host Mininet topology
-│   └── experiment.py       # Repeatable traffic experiments
+│   ├── experiment.py        # Repeatable traffic experiments (Part 1)
+│   ├── run_suite.py         # Part 1 validated suite
+│   ├── fabric_config.py     # Fabric single source of truth (switches, hosts, ports, rates, classes)
+│   ├── fabric.py            # Fabric topology (+ --check)
+│   ├── phase{2,3,4,5}_check.py  # Per-feature acceptance checks
+│   ├── run_fabric_suite.py  # Parts 2-3 validated suite (S1, S2, S3)
+│   └── b7b_check.py         # ONOS stop/start boundary test
+├── docs/                   # Parts 2-3 analysis, results write-up, references
 ├── results/                # Recorded experimental outputs and summaries
 ├── dashboard/              # Optional React visualization companion
 │   ├── frontend/           # Vite + React + Tailwind CSS
@@ -252,6 +321,44 @@ python3 app/analyze.py
 
 Run commands and scenario timing may need to be adapted to your local file layout and installed versions. Review console output and generated files before citing measurements.
 
+### Running the Parts 2–3 fabric
+
+The fabric needs ONOS with 2 s polling, as above, but **with `org.onosproject.fwd` deactivated**, because our app installs all forwarding. Part 1 needs `fwd` **active**, so switch it back afterwards.
+
+```bash
+curl -s -u onos:rocks -X DELETE http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd/active
+```
+
+Interactive fabric, with the controller loop in a second terminal:
+
+```bash
+cd ~/dcn-project && sudo python3 topology/fabric.py --static-arp
+```
+
+```bash
+cd ~/dcn-project && python3 app/fabric_app.py
+```
+
+Validated experiment suite (about 20 min, unattended), the ONOS-restart test (you stop and start ONOS in another terminal), then the analysis:
+
+```bash
+cd ~/dcn-project && sudo python3 topology/run_fabric_suite.py NEWSET
+```
+
+```bash
+cd ~/dcn-project && sudo python3 topology/b7b_check.py NEWSET --runs 1
+```
+
+```bash
+cd ~/dcn-project && python3 app/analyze_fabric.py NEWSET
+```
+
+Turn `fwd` back on before any Part 1 run:
+
+```bash
+curl -s -u onos:rocks -X POST http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd/active
+```
+
 ## SDN Control Center — React dashboard
 
 The optional React dashboard is a local interactive companion for **understanding and demonstrating** this project. It includes five pages:
@@ -297,6 +404,12 @@ The work was developed for the **Data Communication and Networking course, Fall 
 3. M. Al-Fares et al., “Hedera: Dynamic Flow Scheduling for Data Center Networks,” *USENIX NSDI*, 2010.
 4. J. Gettys and K. Nichols, “Bufferbloat: Dark Buffers in the Internet,” *ACM Queue*, 2011. DOI: `10.1145/2063166.2071893`.
 
+Parts 2–3 references (Alibaba HPN, Meta RoCE, Rail-only, Ethereal, STrack, Goteti et al.), with what each can and cannot support, are in [`docs/REFERENCES.md`](docs/REFERENCES.md).
+
 ## Status
 
-**SDN implementation, controlled experiments, final report, presentation, and local interactive dashboard completed.** The dashboard is an optional visualization component and is not required to operate the SDN controller.
+**Part 1:** SDN implementation, controlled experiments, final report, presentation and local interactive dashboard completed.
+
+**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). The dashboard covers Part 1 only.
+
+The dashboard is optional and is not required to operate the SDN controller.

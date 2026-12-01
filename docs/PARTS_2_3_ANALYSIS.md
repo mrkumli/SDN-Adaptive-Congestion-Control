@@ -389,7 +389,7 @@ Difficulty ratings are relative. No hour estimates.
 | 3 | Elephant reroute — **DONE 2026-12-01, S1 PASS** (`results/phase3/`; reroute 7.9 s, 4.7→9.55 Mbps per flow) | 2 | `app/elephants.py`, controller loop | S1 passes 5/5; path inference matches spine counters | High | R3, P4 |
 | 4 | Link-failure recovery — **DONE 2026-11-30** (`results/phase4/`; repair 0.30 s, outage 1–2 s on the failed spine, B6 recovery 0.06 s) | 2 | `fabric_ctl.py` | S2 and B6 pass; measured outage times | Medium | P1 §4, D2 |
 | 5 | Meter protection on the fabric — **DONE 2026-11-30, PASS** (`results/phase5/`; protection per host port, EF-exempt; placement caveat) | 2 (3 recommended) | `onos_ctl.py` generalized, controller | S3 and B4 pass; class-based (DSCP) matching | Medium | R4 |
-| 6 | Full Part 3 campaign — **DONE (reduced) 2026-12-01** (`results/fabric/final/`: S1/S2/S3 × 3, 15/15 valid; B7b pending re-run) | 3–5 | `experiment_fabric.py`, `analyze_fabric.py` | All 8 scenarios, the stated repetitions, figures, pass/fail table | High (time) | — |
+| 6 | Full Part 3 campaign — **DONE (reduced) 2026-12-01** (`results/fabric/final/`: S1/S2/S3 × 3, 15/15 valid; B7b × 3 via `b7b_reanalysis.json`) | 3–5 | `experiment_fabric.py`, `analyze_fabric.py` | All 8 scenarios, the stated repetitions, figures, pass/fail table | High (time) | — |
 | 7 | Docs, report, dashboard | 6 | README, `docs/`, dashboard | Updated documentation and minimal dashboard replay | Medium | all |
 
 **Most time-consuming:** Phase 3 (path inference and anti-flapping) and Phase 6 (number of runs). **Most likely blocker:** Phase 0b.
