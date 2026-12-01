@@ -20,7 +20,7 @@ export default function Topology() {
   const svgRef = useRef(null)
   const [tbl, setTbl] = useState([])
   useEffect(() => {
-    fetch('/data/results.json').then((r) => r.json()).then((d) => setTbl(d.table || [])).catch(() => {})
+    fetch(`${import.meta.env.BASE_URL}data/results.json`).then((r) => r.json()).then((d) => setTbl(d.table || [])).catch(() => {})
   }, [])
   const g = (w, m, s) => tbl.find((r) => r.window === w && r.metric === m)?.[`${s}_mean`]
   const f = (v, d = 1) => (v == null ? '–' : Number(v).toFixed(d))

@@ -276,7 +276,7 @@ function Loaded({ data }) {
 export default function Results() {
   const [state, setState] = useState({ status: 'loading', data: null })
   useEffect(() => {
-    fetch('/data/results.json').then((r) => { if (!r.ok) throw new Error(); return r.json() })
+    fetch(`${import.meta.env.BASE_URL}data/results.json`).then((r) => { if (!r.ok) throw new Error(); return r.json() })
       .then((data) => setState({ status: 'ok', data })).catch(() => setState({ status: 'missing', data: null }))
   }, [])
   if (state.status === 'loading') return <p className="text-sm text-zinc-500">Loading recorded results…</p>

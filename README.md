@@ -11,6 +11,8 @@ A working, controller-driven congestion-management system built with **Mininet, 
 
 > **Live demo:** step-by-step runbook for both parts (commands, expected controller output, fallbacks) in [`docs/DEMO.md`](docs/DEMO.md).
 
+> **Online dashboard:** https://mrkumli.github.io/SDN-Adaptive-Congestion-Control/ (GitHub Pages; it replays the recorded results of both parts and needs no ONOS or Mininet).
+
 > **Dashboard modes:** The React dashboard currently offers *illustrative interactive simulations* and *replays of saved experimental measurements*. It **does not** connect live to ONOS or control the network. The working SDN control loop is implemented in `app/`.
 
 ## Project at a glance
@@ -390,6 +392,10 @@ The optional React dashboard is a local interactive companion for **understandin
 | **Part 1 · Baseline** | **Overview**, **Network Topology**, **Task 1**, **Task 2**, **Experiments & Results** | The original 3-switch project: architecture, guided setup, simulated controller, replay of `results/final/` |
 
 **Important:** It has **no Live Lab backend**. The topology diagrams and the Part 1 Task 2 controller are educational illustrations; the results pages use snapshots derived from the recorded experiments.
+
+### Online version (GitHub Pages)
+
+The dashboard is published at **https://mrkumli.github.io/SDN-Adaptive-Congestion-Control/**. The workflow `.github/workflows/deploy-dashboard.yml` builds `dashboard/frontend` and deploys it on every push to `main` that changes the dashboard (or by hand from the Actions tab). One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. After new experiments, rebuild the data files (below), commit them, and push; the site updates itself.
 
 ### Start the dashboard
 

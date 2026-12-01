@@ -10,7 +10,7 @@ export function useFabric() {
   const [s, setS] = useState(cache ? { status: 'ok', data: cache } : { status: 'loading', data: null })
   useEffect(() => {
     if (cache) return
-    fetch('/data/fabric.json').then((r) => { if (!r.ok) throw new Error(); return r.json() })
+    fetch(`${import.meta.env.BASE_URL}data/fabric.json`).then((r) => { if (!r.ok) throw new Error(); return r.json() })
       .then((d) => { cache = d; setS({ status: 'ok', data: d }) }).catch(() => setS({ status: 'missing', data: null }))
   }, [])
   return s
