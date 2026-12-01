@@ -142,6 +142,22 @@ class Elephants:
             if (L, sp) not in live or (sp, D) not in live:
                 self._unpin(c, 'path_down')
 
+    def freeze(self, live, now=None):
+        """Phase 7b: before a restored uplink's bucket is re-added (which re-hashes running flows), pin every
+        active class to the spine it is using now, so only new/small flows move. Pins are released by step()
+        when the flow ends (UNPIN 'ended'). Runs even with act=False: it is part of repair, not of rerouting."""
+        now = time.time() if now is None else now
+        self.update_rates()
+        frozen = []
+        for s, d, L, D in self.cls:
+            c = (s, d)
+            r, sp = self.class_state(c)
+            if r <= ENDED_MBPS or sp is None or c in self.pins or (L, sp) not in live: continue
+            _req('POST', f'/flows?appId={APP}', json={'flows': [_rule(L, PRIO_PIN, s, d, live[(L, sp)])]})
+            self.pins[c] = (sp, live[(L, sp)], now); frozen.append((f'{s}->{d}', sp, round(r, 2)))
+        if frozen: self.log('FREEZE', classes=frozen)
+        return frozen
+
     def _unpin(self, c, reason):
         s, d = c
         for f in our_flows():

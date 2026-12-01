@@ -104,7 +104,7 @@ leaf = (pod, rail): lf1 = pod1/rail1, lf2 = pod1/rail2, lf3 = pod2/rail1, lf4 = 
 |---|---:|
 | Link-down seen by ONOS and the controller | 0.19 ± 0.05 s |
 | Repair applied after link-down (6 buckets removed) | **0.26 ± 0.06 s** |
-| Zero delivery after link-down (1 s bins) | ≤ 1 s (0–3 of 4 flows lose one 1 s bin) |
+| Zero delivery after link-down (1 s bins) | ≤ 1 s (0–3 of 4 flows lose one 1 s bin); in `final7b` one flow lost 3 s (see §6a) |
 | Longest ping gap (2 pings) | 0.12 ± 0.07 s |
 | Link-up seen / bucket re-added | 0.12 ± 0.06 s / 0.21 ± 0.05 s |
 | **Stall of one flow after link-up** | **1, 2, 5 s** (one flow in every run) |
@@ -114,7 +114,7 @@ leaf = (pod, rail): lf1 = pod1/rail1, lf2 = pod1/rail2, lf3 = pod2/rail1, lf4 = 
 **Interpretation:**
 - Controller-driven failover takes about a quarter of a second. TCP back-off turns that into at most about 1 s of lost delivery for flows on the failed spine. Flows on the other spine keep going, sharing the surviving uplink.
 - **Re-adding the bucket after recovery re-hashes running flows onto the other spine.** In every run one flow stalled for 1–5 s. The cause isn't established; TCP retransmission back-off after packets lost at the moment of the move is the leading hypothesis.
-- **Possible mitigation (not implemented):** wait before re-adding a bucket, or apply the restored path only to new flows.
+- **Fixed in Phase 7b (§6a):** a 5 s hold-down, plus freezing running elephants before the re-add, removed the stalls.
 - A failure of a whole leaf (B6, Phase 4, n=1) was handled cleanly: `NO_PATH` logged 0.32 s after the partition, no crash, and connectivity back 0.06 s after link-up.
 
 **Measurement note:** 0.2 s receiver intervals alias TCP delivery bursts into false zero intervals. The table therefore uses 1 s bins; the 0.2 s values are kept in the CSV, labelled as aliasing-prone.
@@ -172,7 +172,34 @@ There were 3 attempts, all analysed from raw logs.
 - **While ONOS is down:** the data plane keeps forwarding (and metering) with our rules, because OVS is in secure fail mode and ONOS has `purgeOnDisconnection=false`.
 - **When the switches reconnect:** the restarted ONOS deletes our REST flows **at once** (`allowExtraneousRules=false`). The outage lasts until the app's integrity check re-installs them.
 - **Why it takes so long:** the re-install is slow (about 18 s), because it first waits for ONOS to delete and then confirm the groups.
-- **Improvement (not implemented):** keep the surviving groups and re-post only the flows. A Java ONOS app with a persistent store would avoid the purge altogether.
+- **Fixed in Phase 7b (§6a):** keep the surviving groups, re-post only the flows, and check every 2 s. The outage fell to below 1 s.
+
+## 6a. Phase 7b — fixes for the two weaknesses ([D13], `results/fabric/final7b/`)
+
+**Changes:**
+1. **Link-up:** a restored uplink is used only after staying up for **5 s** (hold-down). Before its bucket is re-added, every running elephant is **frozen** (pinned) on its current spine, so only new or small flows move (`FREEZE`).
+2. **Link settle:** after ONOS answers again, or after a re-install, link changes are ignored for **10 s**. While ONOS rediscovers links, its `/links` list is incomplete, and in the earlier B7b run this triggered wrong bucket removals.
+3. **ONOS restart:** if our groups survived, the controller re-posts **only the flows** (`mode: flows_only`, no waiting). The integrity check runs every **2 s** instead of 5 s.
+
+**Runs:** S2 × 3 (one extra attempt was retried because no flow crossed sp1) and B7b × 2. Code paths for S1 and S3 are unchanged, so they were not re-run.
+
+| Metric | `final` (before) | `final7b` (after) |
+|---|---:|---:|
+| S2: flows stalled after link-up (per run) | 1, 1, 1 (1, 2, 5 s) | **0, 0, 0** |
+| S2: repair applied after link-down | 0.26 ± 0.06 s | 0.22 ± 0.09 s |
+| S2: bucket re-added after link-up | 0.21 s | 5.48 ± 0.04 s (hold-down) |
+| S2: total throughput of the 4 flows, link-up +6 to +10 s | 17.5 ± 1.3 Mbps | **9.4 ± 0.3 Mbps** (trade-off) |
+| B7b: outage after ONOS returned | 20.9 / 20.4 / 60.9 s | **0.13 / 0.79 s** |
+| B7b: re-install | full, about 18 s, 0–2 failed attempts | `flows_only`, 0.2–0.4 s REST, 0 failures |
+| B7b: longest ping gap while ONOS down | ≤ 0.07 s | ≤ 0.08 s |
+
+![B7b after the fix](../results/fabric/final7b/fig_b7b_onos.png)
+
+**Interpretation:**
+- **Stalls removed:** the link-up stalls disappeared in 3/3 runs. That is consistent with the stall being caused by re-hashing running flows onto the just-restored link, but these runs don't establish which part of the fix did it.
+- **The trade-off:** frozen elephants stay on the surviving spine until they end, so the fabric doesn't rebalance existing flows after recovery. With rerouting on, Phase 3 moves elephants one at a time instead.
+- **ONOS restart:** ONOS still purges our flows when the switches reconnect (confirmed: `FLOWS_MISSING` with 0 flows in both runs). They are back within about 0.2–0.4 s of being detected.
+- **Link-down outage varies:** one flow in `final7b` run 1 lost 3 s after link-down. The link-down path didn't change, so this is variation in TCP's recovery. Across both sets it is ≤ 1 s for all flows in 5 of 6 runs.
 
 ## 7. Measurement lessons (they changed numbers, so the report should mention them)
 

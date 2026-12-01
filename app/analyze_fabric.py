@@ -33,9 +33,11 @@ def style(ax, title, xl, yl):
     ax.tick_params(colors=INK2, labelsize=8)
 
 
-def vline(ax, x, label):
+def vline(ax, x, label, level=0):
+    """Dashed event marker; level staggers the label downwards so nearby markers do not overlap."""
     ax.axvline(x, color=INK2, linewidth=1, linestyle='--')
-    ax.text(x, ax.get_ylim()[1], f' {label}', color=INK2, fontsize=8, va='top')
+    y0, y1 = ax.get_ylim()
+    ax.text(x, y1 - level * 0.09 * (y1 - y0), f' {label}', color=INK2, fontsize=8, va='top')
 
 
 def server_iv(j):
@@ -73,8 +75,35 @@ def s2_bins(SET, name, r):
         if not os.path.exists(p) or 't_launch' not in fl: continue
         b = bins_1s([(fl['t_launch'] + t, m) for t, m in server_iv(json.load(open(p)))], r['t_down'])
         up = int(round(r['t_up'] - r['t_down']))
-        out.append({'flow': fl['flow'], 'down_zero_s': zero_run(b, 0, 2), 'up_zero_s': zero_run(b, up, up + 8)})
+        out.append({'flow': fl['flow'], 'down_zero_s': zero_run(b, 0, 2), 'up_zero_s': zero_run(b, up, up + 10),
+                    'after_up_mbps': round(sum(b.get(k, 0) for k in range(up + 6, up + 10)) / 4, 2)})
     return out
+
+
+def b7b_raw(d):
+    """B7b numbers from the raw ping file and controller log of one run directory (method of b7b_reanalysis.json)."""
+    fp, fl = os.path.join(d, 'ping_h1_h5.txt'), os.path.join(d, 'fabric_log.csv')
+    if not (os.path.exists(fp) and os.path.exists(fl)): return None
+    ts = [float(t) for t in re.findall(r'^\[(\d+\.\d+)\].*icmp_seq=', open(fp).read(), re.M)]
+    rows = list(csv.DictReader(open(fl)))
+    sf = [float(r['t_epoch']) for r in rows if r['event'] == 'SAMPLE_FAILED']
+    if not sf or len(ts) < 2: return None
+    blk = [sf[0]]
+    for x in sf[1:]:
+        if x - blk[-1] < 10: blk.append(x)
+        else: break
+    a, b = blk[0], blk[-1]
+    gd = max((ts[i + 1] - ts[i] for i in range(len(ts) - 1) if a <= ts[i] < b), default=None)
+    after = [(ts[i + 1] - ts[i], ts[i]) for i in range(len(ts) - 1) if b <= ts[i] < b + 300]
+    g = max(after) if after else (None, None)
+    ri = next((r for r in rows if r['event'] == 'REINSTALLED' and float(r['t_epoch']) > b), None)
+    det = json.loads(ri['detail']) if ri else {}
+    return {'run': os.path.basename(d), 't_reachable': b, 'onos_down_s': round(b - a, 1),
+            'longest_ping_gap_while_down_s': round(gd, 3) if gd else None, 'restart_outage_s': round(g[0], 2) if g[0] else None,
+            'outage_start': g[1], 'reinstalled_after_outage_start_s': round(float(ri['t_epoch']) - g[1], 2) if ri and g[1] else None,
+            'reinstall_failed_attempts': sum(1 for r in rows if r['event'] == 'REINSTALL_FAILED' and b < float(r['t_epoch']) < (float(ri['t_epoch']) if ri else 1e18)),
+            'reinstall_mode': det.get('mode', 'full' if ri else None), 'reinstall_rest_ms': float(ri['ms']) if ri and ri['ms'] else None,
+            't_reinstalled': float(ri['t_epoch']) if ri else None, 'dir': d}
 
 
 def protected_path(pl):
@@ -125,6 +154,8 @@ def main():
     add('S2', 'longest zero run after link down (s, 1 s bins)', [max((f['down_zero_s'] for f in v), default=None) for v in s2b.values()])
     add('S2', 'flows stalled after link up / bucket re-add (of 4)', [sum(f['up_zero_s'] > 0 for f in v) for v in s2b.values()])
     add('S2', 'longest stall after link up (s, 1 s bins)', [max((f['up_zero_s'] for f in v), default=None) for v in s2b.values()])
+    add('S2', 'total Mbps of the 4 flows, link up +6..+10 s', [round(sum(f['after_up_mbps'] for f in v), 2) for v in s2b.values()])
+    add('S2', 'FREEZE events at link up (runs with >= 1)', [int(any(e[1] == 'FREEZE' for e in r.get('events', []))) for k, r in sorted(runs.items()) if k.startswith('S2_')])
 
     S3B = [v for k, v in sorted(runs.items()) if k.startswith('S3B_')]; S3C = [v for k, v in sorted(runs.items()) if k.startswith('S3C_')]
     for nm, rs in (('B', S3B), ('C', S3C)):
@@ -148,14 +179,13 @@ def main():
     add('S3', 'C recover after bulk stop (s)', [r['timing']['recover_s'] for r in S3C])
     pairs = L.get('s3_pairs', [])
 
-    B7 = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(SET, 'B7b_run*', 'result.json')))]
-    B7 = [r for r in B7 if r.get('valid')]
-    for key, lab in (('ping_replies_while_down', 'ping replies while ONOS down'), ('ping_expected_while_down', 'pings sent while ONOS down'),
-                     ('longest_ping_gap_while_down_s', 'longest ping gap while down (s)'), ('tcp_mbps_while_down', 'TCP Mbps while down'),
-                     ('flows_missing_rel_s', 'FLOWS_MISSING after ONOS start (s)'), ('reinstalled_rel_s', 'REINSTALLED after ONOS start (s)'),
-                     ('reinstall_ms', 're-install duration (ms)'), ('longest_ping_gap_after_start_s', 'longest ping gap after ONOS start (s)'),
-                     ('tcp_zero_s_after_start', 'TCP zero time after ONOS start (s, 0.5 s res.)'), ('tcp_mbps_last_10s', 'TCP Mbps at the end')):
+    # B7b from RAW logs (the auto-detected stop/start moments in b7b result.json files proved unreliable)
+    B7 = [x for x in (b7b_raw(d) for d in sorted(glob.glob(os.path.join(SET, 'B7b_run*'))) if not d.endswith('_incomplete')) if x]
+    for key, lab in (('onos_down_s', 'ONOS unreachable (s)'), ('longest_ping_gap_while_down_s', 'longest ping gap while ONOS down (s)'),
+                     ('restart_outage_s', 'outage after ONOS returned (s, ping gap)'), ('reinstalled_after_outage_start_s', 'REINSTALLED after outage start (s)'),
+                     ('reinstall_failed_attempts', 'failed re-install attempts'), ('reinstall_rest_ms', 're-install REST time (ms)')):
         add('B7b', lab, [r.get(key) for r in B7])
+    add('B7b', 're-install mode flows_only (count)', [1 if r.get('reinstall_mode') == 'flows_only' else 0 for r in B7])
 
     with open(os.path.join(SET, 'summary_fabric.csv'), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['scenario', 'metric', 'n', 'mean', 'sd', 'values'])
@@ -213,15 +243,16 @@ def main():
         ax.legend(frameon=False, fontsize=8, loc='upper right')
         fig.tight_layout(); fig.savefig(os.path.join(SET, 'fig_s3_protect.png'), dpi=150); plt.close(fig)
     if B7:
-        r = B7[0]; d = os.path.join(SET, 'B7b_run1')
-        rx = [(float(ts), float(t)) for ts, t in re.findall(r'^\[(\d+\.\d+)\].*time=([\d.]+) ms', open(os.path.join(d, 'ping_h1_h5.txt')).read(), re.M)]
-        t0 = r['t_start_ack']
+        r = B7[0]
+        rx = [(float(ts), float(t)) for ts, t in re.findall(r'^\[(\d+\.\d+)\].*time=([\d.]+) ms', open(os.path.join(r['dir'], 'ping_h1_h5.txt')).read(), re.M)]
+        t0 = r['t_reachable']
         fig, ax = plt.subplots(figsize=(8, 3.2))
         ax.plot([a - t0 for a, _ in rx], [b for _, b in rx], '.', color=SER[0], markersize=2, label='ping h1->h5 (gaps = no reply)')
-        style(ax, 'B7b ping across an ONOS stop/start (0 s = ONOS start)', 'seconds since ONOS start', 'RTT (ms)')
-        vline(ax, r['t_stop_ack'] - t0, 'ONOS stopped'); vline(ax, 0, 'ONOS start')
-        if r.get('reinstalled_rel_s') is not None: vline(ax, r['reinstalled_rel_s'], 'reinstalled')
-        ax.legend(frameon=False, fontsize=8, loc='upper right')
+        style(ax, f"B7b ping across an ONOS stop/start ({r['run']}; 0 s = ONOS reachable again)", 'seconds', 'RTT (ms)')
+        ax.set_xlim(-r['onos_down_s'] - 15, max(40, (r['t_reinstalled'] - t0 + 20) if r.get('t_reinstalled') else 40))
+        vline(ax, -r['onos_down_s'], 'ONOS unreachable'); vline(ax, 0, 'reachable again', 1)
+        if r.get('t_reinstalled'): vline(ax, r['t_reinstalled'] - t0, f"reinstalled ({r.get('reinstall_mode')})", 2)
+        ax.legend(frameon=False, fontsize=8, loc='lower left')
         fig.tight_layout(); fig.savefig(os.path.join(SET, 'fig_b7b_onos.png'), dpi=150); plt.close(fig)
     print(f'{len(valid)} valid runs, {retries} retried attempts; wrote summary_fabric.csv, runs_fabric.csv and figures to {SET}')
     for r in rows: print(f'{r[0]:4} {r[1]:55} n={r[2]} mean={r[3]} sd={r[4]}')

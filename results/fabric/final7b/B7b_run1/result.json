@@ -1,0 +1,105 @@
+{
+ "installed_s": 9.5,
+ "t_stop_ack": 1796105558.6258528,
+ "ovs_lf1_flows_while_down": 8,
+ "t_start_ack": 1796105568.6432056,
+ "reinstalled_after_s": 18.5,
+ "events_rel_start": [
+  [
+   -67.87,
+   "INSTALLED",
+   9330.0,
+   {
+    "protection": false,
+    "reroute": false,
+    "links": 16,
+    "groups": 12,
+    "flows": 48,
+    "no_path": [],
+    "removed": {
+     "flows_gone_s": 0.01,
+     "groups_gone_s": 0.03
+    },
+    "groups_added_s": 7.46,
+    "flows_added_s": 1.63,
+    "total_s": 9.33,
+    "counting_rules": 32
+   }
+  ],
+  [
+   -59.69,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 8.78,
+    "spine": "sp2"
+   }
+  ],
+  [
+   16.93,
+   "LINK_SETTLE",
+   null,
+   {
+    "secs": 10.0
+   }
+  ],
+  [
+   17.84,
+   "FLOWS_MISSING",
+   null,
+   {
+    "flows": 0,
+    "groups": 12,
+    "expected": [
+     48,
+     12
+    ],
+    "states": []
+   }
+  ],
+  [
+   18.21,
+   "REINSTALLED",
+   362.7276420593262,
+   {
+    "mode": "flows_only",
+    "groups": 12,
+    "flows": 48,
+    "rest_s": 0.165,
+    "total_s": 0.165,
+    "counting_rules": 32
+   }
+  ],
+  [
+   22.1,
+   "REINSTALL_CONFIRMED",
+   3899.7533321380615,
+   {}
+  ],
+  [
+   22.17,
+   "ELEPHANT",
+   null,
+   {
+    "cls": "h1->h5",
+    "mbps": 9.77,
+    "spine": "sp2"
+   }
+  ]
+ ],
+ "sample_failed_events": 29,
+ "ping_replies_while_down": 401,
+ "ping_expected_while_down": 450,
+ "longest_ping_gap_while_down_s": 0.082,
+ "longest_ping_gap_after_start_s": 0.132,
+ "gap_after_start_begins_rel_s": 18.01,
+ "flows_missing_rel_s": 17.84,
+ "reinstalled_rel_s": 18.21,
+ "reinstall_ms": 362.7276420593262,
+ "tcp_mbps_while_down": 9.443,
+ "tcp_zero_s_after_start": 0.0,
+ "tcp_zero_first_rel_s": null,
+ "tcp_mbps_last_10s": 9.445,
+ "valid": true
+}

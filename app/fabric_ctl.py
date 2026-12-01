@@ -129,6 +129,27 @@ def install():
             'removed': rm, 'groups_added_s': g_s, 'flows_added_s': f_s, 'total_s': round(time.time() - t0, 2)}
 
 
+def repair_flows(links=None):
+    """Phase 7b fast path after an ONOS restart: ONOS purges our REST flows but our groups survive (Phase 0b T4,
+    B7b). If all our groups are present and ADDED, re-post only the flows, without waiting for ONOS to confirm them
+    (traffic resumes when the rules reach the switches). Returns None if the groups are not intact (caller then
+    does a full install()). Flow ports: discovered links, with fabric_config as fallback for links ONOS has not
+    re-discovered yet (right after a restart /links is incomplete)."""
+    t0 = time.time()
+    gr = our_groups()
+    if len(gr) != len(OUR_GIDS) or any(v != 'ADDED' for v in gr.values()):
+        return None
+    full = {}
+    for lf, lport, sp, sport in C.switch_links():
+        full[(lf, sp)] = lport; full[(sp, lf)] = sport
+    full.update(discover() if links is None else links)
+    _, flows, _ = plan(full)
+    if our_flows(): _req('DELETE', f'/flows/application/{APP}')
+    _req('POST', f'/flows?appId={APP}', json={'flows': flows})
+    return {'mode': 'flows_only', 'groups': len(gr), 'flows': len(flows), 'rest_s': round(time.time() - t0, 3),
+            'total_s': round(time.time() - t0, 3)}
+
+
 def group_ports():
     """{(leaf, dst_leaf): {out_port: bucketId}} for our installed groups (from ONOS)."""
     rev = {gid(a, b): (a, b) for a in C.LEAVES for b in C.LEAVES if a != b}

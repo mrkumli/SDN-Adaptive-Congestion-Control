@@ -9,8 +9,14 @@ Loop (every 0.25 s): telemetry sample (per-uplink rates + the live link set from
     protection per leaf->host port: RESTRICT_APPLIED / RESTRICT_CONFIRMED / GUARD / RESTORE_APPLIED / *_FAILED)
     and elephants.step() (Phase 3 reroute: ELEPHANT / REROUTE_APPLIED / UNPIN / NO_HEADROOM / REROUTE_FAILED).
     On a link change, after the repair, elephants.on_links() drops pins whose path is gone.
-Integrity (every 5 s): if ONOS lists fewer of our flows/groups than installed (e.g. after an ONOS restart, which
-purges REST flows - Phase 0b T4), log FLOWS_MISSING and re-install everything -> REINSTALLED (retried on failure).
+Integrity (every 2 s): if ONOS lists fewer of our flows/groups than installed (e.g. after an ONOS restart, which
+purges REST flows - Phase 0b T4), log FLOWS_MISSING and repair -> REINSTALLED (retried on failure). Phase 7b: if our
+groups survived, re-post only the flows (mode flows_only, no wait); else full install. REINSTALL_CONFIRMED is logged
+when ONOS reports the re-posted flows ADDED.
+Phase 7b link handling: a link-down is acted on at once; a restored link only after it stayed up HOLD_S (LINK_UP_SEEN
+-> LINK_UP), and running elephants are frozen on their spine first (FREEZE), so re-adding the bucket does not move
+them. After ONOS was unreachable or a re-install, link changes are ignored for SETTLE_S (ONOS /links is incomplete
+while it rediscovers), then one reconcile aligns the groups with the actual links.
 Ctrl-C: remove protect rules + meters, then our flows and groups.
 Run: python3 app/fabric_app.py [--no-protect] [--no-reroute]   (--no-reroute still measures and logs ELEPHANTs)
 
@@ -23,7 +29,9 @@ import fabric_ctl, telemetry, protect, elephants
 
 LOG = os.path.normpath(os.path.join(HERE, '..', 'results', 'fabric_log.csv'))
 PERIOD = 0.25
-CHECK_PERIOD = 5.0       # s between integrity checks of our forwarding state in ONOS
+CHECK_PERIOD = 2.0       # s between integrity checks of our forwarding state in ONOS (Phase 7b: was 5)
+HOLD_S = 5.0             # s a restored uplink must stay up before its bucket is re-added (Phase 7b)
+SETTLE_S = 10.0          # s after ONOS comes back / a re-install during which link changes are ignored (Phase 7b)
 
 
 class FabricApp:
@@ -32,6 +40,7 @@ class FabricApp:
         self.prot = protect.Protect(self.log) if protection else None
         self.eleph = elephants.Elephants(self.log, act=reroute)
         self.expected = (None, None)
+        self.settle_until, self.up_since, self.t_reinstall = 0.0, {}, None
         os.makedirs(os.path.dirname(log), exist_ok=True)
         new = not os.path.exists(log) or os.path.getsize(log) == 0
         self.f = open(log, 'a', newline=''); self.w = csv.writer(self.f)
@@ -62,6 +71,8 @@ class FabricApp:
         except Exception:
             return False                                       # ONOS not answering: nothing to compare yet
         if (st['flows'], st['groups']) == self.expected and st['flow_states'] == ['ADDED']:
+            if self.t_reinstall is not None:
+                self.log('REINSTALL_CONFIRMED', (time.time() - self.t_reinstall) * 1000); self.t_reinstall = None
             return False
         if st['flows'] == self.expected[0] and st['groups'] == self.expected[1]:
             return False                                       # only states pending: wait for ONOS to confirm
@@ -69,8 +80,12 @@ class FabricApp:
         t0 = time.time()
         try:
             protect.cleanup(); elephants.cleanup()
-            r = fabric_ctl.install(); r['counting_rules'] = self.eleph.install()
+            r = fabric_ctl.repair_flows()
+            if r is None:
+                r = fabric_ctl.install(); r['mode'] = 'full'
+            r['counting_rules'] = self.eleph.install()
             self.expected = (r['flows'], r['groups'])
+            self.t_reinstall, self.settle_until = time.time(), time.time() + SETTLE_S
             # rule state was lost with the flows: start the controllers' state machines afresh
             if self.prot: self.prot = protect.Protect(self.log)
             self.eleph = elephants.Elephants(self.log, act=self.eleph.act); self.eleph.P = elephants.flow_poll_period()
@@ -82,33 +97,53 @@ class FabricApp:
     def run(self):
         self.start()
         tel, handled = telemetry.Telemetry(), None
-        t_check = time.time()
+        t_check, onos_lost = time.time(), False
         while not self.stop:
             if time.time() - t_check >= CHECK_PERIOD:
                 t_check = time.time()
-                if self.check_integrity(): tel, handled = telemetry.Telemetry(), None
+                if self.check_integrity(): tel, handled = telemetry.Telemetry(), None   # settle_until set by the re-install
             try:
                 s = tel.sample()
             except Exception as e:
-                self.log('SAMPLE_FAILED', error=repr(e)); time.sleep(1); continue
+                self.log('SAMPLE_FAILED', error=repr(e)); onos_lost = True; time.sleep(1); continue
             t_seen = time.time()
+            if onos_lost:                                      # ONOS answers again: let it rediscover links first
+                onos_lost, handled = False, None
+                self.settle_until = max(self.settle_until, t_seen + SETTLE_S); self.log('LINK_SETTLE', secs=SETTLE_S)
             cur = dict(tel.live)
-            if handled is not None and cur != handled:
-                down = sorted(set(handled) - set(cur)); up = sorted(set(cur) - set(handled))
-                for l in down: self.log('LINK_DOWN', link=f'{l[0]}>{l[1]}')
-                for l in up: self.log('LINK_UP', link=f'{l[0]}>{l[1]}')
-                try:
-                    r = fabric_ctl.reconcile(cur)
-                    ms = (time.time() - t_seen) * 1000
-                    if r['no_path']: self.log('NO_PATH', ms, pairs=r['no_path'], changes=r['changes'])
-                    self.log('REPAIR_APPLIED', ms, **r)
-                    handled = cur
-                    try: self.eleph.on_links(cur)
-                    except Exception as e: self.log('REROUTE_ERROR', error=repr(e))
-                except Exception as e:
-                    self.log('REPAIR_FAILED', error=repr(e))           # handled unchanged -> retried next cycle
-            elif handled is None:
-                handled = cur
+            if handled is None:
+                if t_seen >= self.settle_until:
+                    handled, self.up_since = dict(cur), {}
+                    try:
+                        r = fabric_ctl.reconcile(cur)
+                        if r['changes'] or r['no_path']: self.log('REPAIR_APPLIED', after_settle=True, **r)
+                    except Exception as e:
+                        self.log('REPAIR_FAILED', error=repr(e)); handled = None
+            else:
+                for l in cur:
+                    if l not in handled and l not in self.up_since:
+                        self.up_since[l] = t_seen; self.log('LINK_UP_SEEN', link=f'{l[0]}>{l[1]}', hold_s=HOLD_S)
+                for l in list(self.up_since):
+                    if l not in cur: del self.up_since[l]       # flapped down again during the hold-down
+                eff = {l: p for l, p in cur.items() if l in handled or t_seen - self.up_since.get(l, t_seen) >= HOLD_S}
+                if eff != handled:
+                    down = sorted(set(handled) - set(eff)); up = sorted(set(eff) - set(handled))
+                    for l in down: self.log('LINK_DOWN', link=f'{l[0]}>{l[1]}')
+                    for l in up: self.log('LINK_UP', link=f'{l[0]}>{l[1]}')
+                    try:
+                        if up:                                 # keep running elephants where they are
+                            try: self.eleph.freeze({l: p for l, p in handled.items() if l in eff}, t_seen)
+                            except Exception as e: self.log('REROUTE_ERROR', error=repr(e))
+                        r = fabric_ctl.reconcile(eff)
+                        ms = (time.time() - t_seen) * 1000
+                        if r['no_path']: self.log('NO_PATH', ms, pairs=r['no_path'], changes=r['changes'])
+                        self.log('REPAIR_APPLIED', ms, **r)
+                        handled = eff
+                        for l in up: self.up_since.pop(l, None)
+                        try: self.eleph.on_links(eff)
+                        except Exception as e: self.log('REROUTE_ERROR', error=repr(e))
+                    except Exception as e:
+                        self.log('REPAIR_FAILED', error=repr(e))       # handled unchanged -> retried next cycle
             new = {u: v['mbps'] for u, v in s.items() if v['mbps'] is not None}
             if new:
                 self.log('SAMPLE', **new)

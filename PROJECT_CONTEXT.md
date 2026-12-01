@@ -353,9 +353,14 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - README: section "Parts 2–3".
   - Dataset: `results/fabric/final/` (15/15 valid) + `b7b_reanalysis.json`.
 - **Part 1 is unchanged:** `results/final/`.
+- **Phase 7b (2026-12-01), `results/fabric/final7b/`:** both weaknesses fixed and re-measured.
+  - Link-up: 5 s hold-down + FREEZE → 0 stalls in 3/3 runs (before 1–5 s); trade-off, no rebalancing of existing flows (17.5 → 9.4 Mbps).
+  - 10 s link settle after ONOS returns.
+  - ONOS restart: flows-only re-install + 2 s check → outage 0.13 / 0.79 s (before 20–61 s).
+  - One flow had a 3 s outage after link-down in final7b run 1: variation in TCP recovery; the link-down path is unchanged.
 - **Open items, none blocking:**
-  1. **Link-up stall** (S2, 1–5 s): add a hold-down before re-adding a bucket, or apply the restored path to new flows only.
-  2. **Slow re-install after an ONOS restart** (20–61 s outage): keep the surviving groups and re-post only the flows.
+  1. **Rebalancing after link-up:** frozen elephants stay put. Optional: release the freeze after a delay, or rely on reroute.
+  2. **Which part of the link-up fix matters** (hold-down or freeze) is not isolated.
   3. **Telemetry accuracy** checked on a saturated link only; B6 has n=1.
   4. **Part 1 `monitor.py`** has the whole-second duration issue (§13 item 10). Documented, not changed.
   5. **Dashboard** still shows Part 1 only (optional).
@@ -480,7 +485,9 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - README Parts 2–3 section (design, results table, figures, limitations, run instructions, repository structure, status);
   - REFERENCES traceability matrix marked implemented/validated.
 
-**Next (optional, needs approval):** Phase 7b fixes for open items 1–2 above, then a re-run of S2 and B7b; or a dashboard refresh.
+- Phase 7b (2026-12-01): hold-down + freeze + link settle (`fabric_app.py`, `elephants.freeze`), flows-only re-install (`fabric_ctl.repair_flows`), raw-log B7b analysis (`analyze_fabric.py`); validated in `results/fabric/final7b/` (D13).
+
+**Next (optional):** a dashboard refresh, or isolating the link-up fix's components. The reduced roadmap is complete.
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

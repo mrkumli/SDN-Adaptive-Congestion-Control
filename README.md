@@ -128,14 +128,15 @@ Source: [`results/fabric/final/`](results/fabric/final/), 15/15 runs valid with 
 | **S2** uplink failure: repair applied after link down | — (no data-plane failover via REST) | **0.26 ± 0.06 s**; flows on the failed spine lose ≤ 1 s |
 | **S3** incast on a host port: protected (EF) ping RTT, steady window | 188 ± 9 ms, UDP loss 0.52% | **12.58 ± 0.07 ms** (idle 12.2), UDP loss 0% |
 | **B7b** ONOS stopped for 38–50 s | — | forwarding continues (ping gap ≤ 0.07 s, 3/3) |
+| **B7b** after ONOS restarts (Phase 7b fix) | 20.9 / 20.4 / 60.9 s outage | **0.13 / 0.79 s** |
 
 **Controller timing:**
 - S3: protection detected 7.1 ± 1.0 s after bulk traffic started, and restored 10.9 ± 1.1 s after it stopped.
 - S2: link-down noticed 0.19 s after it happened.
 
-**Known weaknesses, measured and reported:**
-- **S2:** re-adding the bucket after link-up re-hashes running flows, and one flow per run stalled for **1, 2 and 5 s**.
-- **B7b:** after ONOS restarts it purges our REST flows when the switches reconnect, giving a **20.9 / 20.4 / 60.9 s** outage until the app re-installs them.
+**Two weaknesses found and fixed** (Phase 7b, [`results/fabric/final7b/`](results/fabric/final7b/), details in `docs/RESULTS_PARTS_2_3.md` §6a):
+- **S2 stall after link-up:** re-adding the bucket re-hashed running flows, and one flow per run stalled for 1, 2 and 5 s. A 5 s hold-down plus freezing running elephants brought this to **0 stalls in 3/3 runs**. The trade-off: existing flows are not rebalanced after recovery (4-flow total 17.5 → 9.4 Mbps).
+- **Outage after an ONOS restart:** ONOS purges our REST flows when the switches reconnect. The outage was 20.9 / 20.4 / 60.9 s; re-posting only the flows when the groups survived cut it to **0.13 / 0.79 s**.
 
 | | |
 | --- | --- |
@@ -148,7 +149,8 @@ Source: [`results/fabric/final/`](results/fabric/final/), 15/15 runs valid with 
 - **Small samples:** n = 3 per scenario in a nearly deterministic emulation. Leaf partition (B6) and the telemetry accuracy check (one saturated link) are single runs.
 - **S3 baseline depends on ECMP placement:** unprotected RTT ranges from about 20 to 200 ms depending on whether the protected traffic shares the elephants' uplink.
 - **A pin is bypassed** while meter protection is active for the same destination.
-- **Not implemented:** a hold-down before re-adding a bucket, and a faster re-install that keeps the surviving groups. They are the obvious next steps for the two weaknesses above.
+- **After link-up, existing flows stay where they are** (the Phase 7b freeze). The fabric rebalances only as flows end, or through deliberate one-at-a-time elephant moves.
+- **Link-down outage varies:** ≤ 1 s in 5 of 6 S2 runs, one flow at 3 s.
 
 ## Repository structure
 

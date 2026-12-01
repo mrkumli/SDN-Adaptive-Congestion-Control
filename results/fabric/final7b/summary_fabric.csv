@@ -1,0 +1,55 @@
+scenario,metric,n,mean,sd,values
+S1,B per-flow Mbps before (2 s..10 s),0,,,[]
+S1,B per-flow Mbps after (13 s..40 s),0,,,[]
+S1,C per-flow Mbps before reroute,0,,,[]
+S1,C per-flow Mbps after reroute (+3 s..40 s),0,,,[]
+S1,C reroute time after flow start (s),0,,,[]
+S1,C reroute REST action (ms),0,,,[]
+S1,collision attempts needed (B and C),0,,,[]
+S2,link-down detected (s),3,0.137,0.059,"[0.184, 0.156, 0.07]"
+S2,repair applied after link down (s),3,0.218,0.09,"[0.272, 0.267, 0.114]"
+S2,link-up detected (s),3,5.309,0.046,"[5.296, 5.271, 5.361]"
+S2,bucket re-added after link up (s),3,5.475,0.039,"[5.447, 5.458, 5.519]"
+S2,max outage of affected flows at 0.2 s res. (aliasing-prone),3,1.8,1.562,"[3.6, 1.0, 0.8]"
+S2,flows that crossed sp1 at 0.2 s res. (of 4),3,1.667,0.577,"[1, 2, 2]"
+S2,"longest ping gap, 2 pings (s)",3,0.077,0.026,"[0.084, 0.049, 0.099]"
+S2,flows with a zero 1 s bin right after link down (of 4),3,1,1.0,"[2, 1, 0]"
+S2,"longest zero run after link down (s, 1 s bins)",3,1.333,1.528,"[3, 1, 0]"
+S2,flows stalled after link up / bucket re-add (of 4),3,0,0.0,"[0, 0, 0]"
+S2,"longest stall after link up (s, 1 s bins)",3,0,0.0,"[0, 0, 0]"
+S2,"total Mbps of the 4 flows, link up +6..+10 s",3,9.43,0.265,"[9.42, 9.17, 9.7]"
+S2,FREEZE events at link up (runs with >= 1),3,1,0.0,"[1, 1, 1]"
+S3,B ping avg pre (ms),0,,,[]
+S3,B ping avg early (ms),0,,,[]
+S3,B ping avg steady (ms),0,,,[]
+S3,B ping avg post (ms),0,,,[]
+S3,B ping p95 steady (ms),0,,,[]
+S3,B ping p95 early (ms),0,,,[]
+S3,B ping loss steady (%),0,,,[]
+S3,B UDP loss steady (%),0,,,[]
+S3,B UDP jitter steady (ms),0,,,[]
+S3,B lf3>h5 utilization steady (%),0,,,[]
+S3,B elephants sum steady (Mbps),0,,,[]
+S3,C ping avg pre (ms),0,,,[]
+S3,C ping avg early (ms),0,,,[]
+S3,C ping avg steady (ms),0,,,[]
+S3,C ping avg post (ms),0,,,[]
+S3,C ping p95 steady (ms),0,,,[]
+S3,C ping p95 early (ms),0,,,[]
+S3,C ping loss steady (%),0,,,[]
+S3,C UDP loss steady (%),0,,,[]
+S3,C UDP jitter steady (ms),0,,,[]
+S3,C lf3>h5 utilization steady (%),0,,,[]
+S3,C elephants sum steady (Mbps),0,,,[]
+S3,C detect after bulk start (s),0,,,[]
+S3,C restrict REST action (ms),0,,,[]
+S3,C recover after bulk stop (s),0,,,[]
+B7b,ONOS unreachable (s),2,49.6,29.84,"[28.5, 70.7]"
+B7b,longest ping gap while ONOS down (s),2,0.077,0.006,"[0.082, 0.073]"
+B7b,"outage after ONOS returned (s, ping gap)",2,0.46,0.467,"[0.13, 0.79]"
+B7b,REINSTALLED after outage start (s),2,0.51,0.453,"[0.19, 0.83]"
+B7b,failed re-install attempts,2,0,0.0,"[0, 0]"
+B7b,re-install REST time (ms),2,284.3,110.874,"[362.7, 205.9]"
+B7b,re-install mode flows_only (count),2,1,0.0,"[1, 1]"
+suite,retried attempts,1,,,
+S3,paired B/C runs with matching ECMP placement,0,,,[]

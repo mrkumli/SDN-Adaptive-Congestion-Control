@@ -1,0 +1,44 @@
+{
+ "set": "final7b",
+ "started": "2026-12-01 11:06:25",
+ "runs_per_scenario": 3,
+ "only": [
+  "S2"
+ ],
+ "runs": [
+  {
+   "run": "S2_run1",
+   "kind": "S2",
+   "valid": false,
+   "why": "repair=0.401 affected=0",
+   "secs": 68.3
+  },
+  {
+   "run": "S2_run1_retry1",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.272 affected=1",
+   "secs": 66.7
+  },
+  {
+   "run": "S2_run2",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.267 affected=2",
+   "secs": 66.9
+  },
+  {
+   "run": "S2_run3",
+   "kind": "S2",
+   "valid": true,
+   "why": "repair=0.114 affected=2",
+   "secs": 66.7
+  }
+ ],
+ "setup": {
+  "devices_s": 0.0,
+  "links_s": 3.1
+ },
+ "finished": "2026-12-01 11:11:15",
+ "total_min": 4.8
+}

@@ -124,6 +124,8 @@ def run_s2(net, app, RAW):
                'repair_applied_s': round(rp[0] - t_down, 3) if rp else None,
                'repair': rp[2] if rp else None,
                'link_up_detected_s': round(lu[0] - t_up, 3) if lu else None,
+               'link_up_seen_s': (lambda x: round(x[0] - t_up, 3) if x else None)(first_event(app, 'LINK_UP_SEEN', t_up)),
+               'freeze': (lambda x: x[2] if x else None)(first_event(app, 'FREEZE', t_up)),
                'readd_applied_s': round(ru[0] - t_up, 3) if ru else None,
                'readd': ru[2] if ru else None, 't_down': t_down, 't_up': t_up,
                'affected_flows': len(affected),
