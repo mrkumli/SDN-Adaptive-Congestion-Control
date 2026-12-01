@@ -214,7 +214,7 @@ Earlier note on the empty host list: The control loop does not depend on the ONO
 - **Timing:** detect 6.8–8.5 s (mean 7.3), restrict action 521–552 ms, recover 10.4–11.2 s.
 - **G:** the guard held RESTRICTED for 11 readings per run at about 40% utilization, with h1 offering about 3.3 Mbps. Restore came 11.1–11.7 s after bulk stop. This is the **first experimental evidence for the guard.**
 - The README was updated to these numbers.
-- The dashboard still shows the old root-level data until Phase 7 (`build_data.py` reads `results/` root).
+- The dashboard reads `results/final/` since 2026-12-01 (`build_data.py [SET]`, default `final`; per-run controller-log slices; `verify_data.py` passes).
 
 The text below describes the earlier datasets (history).
 
@@ -363,7 +363,7 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   2. **Which part of the link-up fix matters** (hold-down or freeze) is not isolated.
   3. **Telemetry accuracy** checked on a saturated link only; B6 has n=1.
   4. **Part 1 `monitor.py`** has the whole-second duration issue (§13 item 10). Documented, not changed.
-  5. **Dashboard** still shows Part 1 only (optional).
+  5. **Dashboard:** Part 1 data now come from `results/final/` (refreshed 2026-12-01). There is no Parts 2–3 page (optional).
 - **ONOS state needed:** Parts 2–3 need `fwd` **off**; Part 1 needs it **on**.
 
 **History below (per phase, oldest first).**

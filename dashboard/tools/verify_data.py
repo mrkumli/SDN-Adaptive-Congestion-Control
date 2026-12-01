@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""verify_data.py - read-only cross-check of dashboard results.json against the raw files in ../../results."""
+"""verify_data.py - read-only cross-check of dashboard results.json against the raw files of the dataset it was
+built from (results.json 'dataset', e.g. results/final/; legacy files without it -> results/)."""
 import csv, json, os, re
-HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.normpath(os.path.join(HERE, '..', '..', 'results'))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..', 'results'))
 D = json.load(open(os.path.join(HERE, '..', 'frontend', 'public', 'data', 'results.json')))
+R = os.path.normpath(os.path.join(ROOT, '..', D['dataset'])) if D.get('dataset') else ROOT
+print('dataset:', os.path.relpath(R, os.path.dirname(ROOT)))
 K, INT, ok = D['constants'], 0.2, True
 def check(name, cond, detail=''):
     global ok; ok = ok and bool(cond); print(('OK       ' if cond else 'MISMATCH ') + name + ('' if cond else f'  {detail}'))
@@ -27,11 +30,15 @@ for run in D['runs']:
         avg = round(sum(got) / len(got), 3) if got else None; loss = round(100 * (1 - len(got) / len(seqs)), 2) if seqs else None
         check(f'{n} {w} ping avg/loss', S[w]['ping_avg_ms'] == avg and S[w]['ping_loss_pct'] == loss, f"summary.json {S[w]['ping_avg_ms']}/{S[w]['ping_loss_pct']} vs recomputed {avg}/{loss}")
 
-log = list(csv.DictReader(open(os.path.join(R, 'C_controller_log.csv'))))
+legacy = os.path.join(ROOT, 'C_controller_log.csv')
 for run in D['runs']:
     if run['controller']:
+        sl = os.path.join(R, run['id'], 'controller_log.csv')
+        log = list(csv.DictReader(open(sl if os.path.exists(sl) else legacy)))
         raw = [r['event'] for r in log if r['event'] and -5 <= float(r['t_epoch']) - run['t0'] <= run['duration'] + 10]
         got = [e['type'] for e in run['controller']['events']]
         check(f"{run['id']} controller events", raw == got, f'csv {raw} vs json {got}')
         print('         ', run['id'], [(e['type'], e['t']) for e in run['controller']['events']], run['controller']['timing'])
+C_runs = [r for r in D['runs'] if r['scenario'] == 'C']
+check('every C run has controller events', all(r['controller'] and r['controller']['events'] for r in C_runs), str([r['id'] for r in C_runs if not r['controller']]))
 print('\nALL CHECKS PASSED' if ok else '\nSOME CHECKS FAILED: paste the MISMATCH lines')

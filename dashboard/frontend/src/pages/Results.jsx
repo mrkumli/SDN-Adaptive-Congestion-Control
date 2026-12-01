@@ -158,7 +158,7 @@ function Loaded({ data }) {
   return (
     <div className="space-y-8">
       <PageHeader kicker="Experiments & Results" title="What the recorded runs show">
-        Everything on this page is recorded data from results/ ({nB} runs without control, {nC} with ONOS control). Nothing here is simulated.
+        Everything on this page is recorded data from {data.dataset ?? 'results/'} ({nB} runs without control, {nC} with ONOS control). Nothing here is simulated.
       </PageHeader>
 
       <section aria-label="Key results" className="space-y-2">

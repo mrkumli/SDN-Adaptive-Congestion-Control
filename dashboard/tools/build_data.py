@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """build_data.py - converts recorded experiment files into one JSON for the dashboard.
 READ-ONLY on ~/dcn-project/results. Writes dashboard/frontend/public/data/results.json
-Run: python3 ~/dcn-project/dashboard/tools/build_data.py   (re-run after any new experiment or analyze.py run)"""
-import csv, glob, json, os, re, time
+Run: python3 ~/dcn-project/dashboard/tools/build_data.py [SET]   (default SET = final -> results/final/, the validated
+Part 1 dataset the README reports; '.' = the legacy results/ root runs). Re-run after a new suite or analyze.py run.
+Controller events: each C run's own controller_log.csv slice; results/C_controller_log.csv only as a fallback."""
+import csv, glob, json, os, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R = os.path.normpath(os.path.join(HERE, '..', '..', 'results'))
+SET = sys.argv[1] if len(sys.argv) > 1 else 'final'
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..', 'results'))
+R = os.path.normpath(os.path.join(ROOT, SET))
 OUT = os.path.normpath(os.path.join(HERE, '..', 'frontend', 'public', 'data'))
 BS, BE, EARLY, INT, DUR_ANALYZE = 10, 40, 12, 0.2, 60   # same constants as topology/experiment.py and app/analyze.py
 
@@ -69,14 +73,16 @@ def main():
             table.append({'window': r['window'], 'metric': r['metric'], 'B_mean': num(r['B_mean']), 'B_sd': num(r['B_sd']),
                           'C_mean': num(r['C_mean']), 'C_sd': num(r['C_sd'])})
     except OSError: print('! summary_table.csv not found')
-    try: log = list(csv.DictReader(open(os.path.join(R, 'C_controller_log.csv'))))
-    except OSError: log = []; print('! C_controller_log.csv not found')
+    try: legacy = list(csv.DictReader(open(os.path.join(ROOT, 'C_controller_log.csv'))))
+    except OSError: legacy = []
     runs = []
     for p in ('B', 'C'):
         for d in sorted(glob.glob(os.path.join(R, p + '_run[0-9]'))):
             name, meta = os.path.basename(d), jload(os.path.join(d, 'meta.json')) or {}
             pg, pl, n = ping(d); dur = int(round(n * INT))
             if not dur: print(f'! {name}: no ping data, skipped'); continue
+            sl = os.path.join(d, 'controller_log.csv')                 # per-run slice (written since step 1)
+            log = list(csv.DictReader(open(sl))) if os.path.exists(sl) else legacy
             ctrl = controller(log, meta['t0'], dur) if p == 'C' and log and meta.get('t0') else None
             runs.append({'id': name, 'scenario': p, 't0': meta.get('t0'), 'duration': dur, 'summary': jload(os.path.join(d, 'summary.json')),
                          'ping': pg, 'pingLoss': pl, 'h2': intervals(os.path.join(d, 'srv_h2.json')),
@@ -86,7 +92,7 @@ def main():
                   + (f', timing {ctrl["timing"]}' if ctrl and ctrl['timing'] else ''))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'results.json'), 'w') as f:
-        json.dump({'generated': time.strftime('%Y-%m-%d %H:%M:%S'),
+        json.dump({'generated': time.strftime('%Y-%m-%d %H:%M:%S'), 'dataset': os.path.relpath(R, os.path.dirname(ROOT)) + '/',
                    'constants': {'bulk_start': BS, 'bulk_stop': BE, 'early_s': EARLY, 'ping_interval_s': INT},
                    'table': table, 'runs': runs}, f, separators=(',', ':'))
     print(f'wrote {os.path.join(OUT, "results.json")}  ({len(runs)} runs, {len(table)} table rows)')

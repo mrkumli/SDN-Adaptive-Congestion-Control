@@ -385,7 +385,7 @@ npm run dev
 
 Open the local address Vite prints, normally `http://localhost:5173/`.
 
-The dashboard can be explored **without starting ONOS or Mininet**. If experiment outputs have been updated locally, rebuild the dashboard's data snapshot using the provided tooling:
+The dashboard can be explored **without starting ONOS or Mininet**. Its Results page replays the validated Part 1 dataset `results/final/`, the same data as the tables above. To rebuild the data snapshot (optionally pass another dataset name, e.g. `build_data.py final2`):
 
 ```bash
 cd ~/dcn-project
@@ -412,6 +412,6 @@ Parts 2–3 references (Alibaba HPN, Meta RoCE, Rail-only, Ethereal, STrack, Got
 
 **Part 1:** SDN implementation, controlled experiments, final report, presentation and local interactive dashboard completed.
 
-**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). The dashboard covers Part 1 only.
+**Parts 2–3 (2026-12-01):** fabric, ECMP, telemetry, link-failure repair, meter protection, elephant reroute and ONOS-restart recovery are implemented and validated (S1, S2, S3 × 3, and B7b). See [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). The dashboard covers Part 1 only, using `results/final/`.
 
 The dashboard is optional and is not required to operate the SDN controller.
