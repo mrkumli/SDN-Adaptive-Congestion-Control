@@ -98,7 +98,7 @@ These measurements describe this testbed, not guarantees for real-world networks
 
 ## Parts 2–3 — rail-optimized leaf-spine fabric
 
-Full write-up, with per-scenario method, figures and caveats: [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). Design analysis and verified references: [`docs/PARTS_2_3_ANALYSIS.md`](docs/PARTS_2_3_ANALYSIS.md), [`docs/REFERENCES.md`](docs/REFERENCES.md).
+Full write-up, with per-scenario method, figures and caveats: [`docs/RESULTS_PARTS_2_3.md`](docs/RESULTS_PARTS_2_3.md). Design analysis and verified references: [`docs/PARTS_2_3_ANALYSIS.md`](docs/PARTS_2_3_ANALYSIS.md), [`docs/REFERENCES.md`](docs/REFERENCES.md). All test scenarios of both parts (worked, failed and fixed, limits, not tested): [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md).
 
 ```text
         sp1           sp2            2 spines, 4 leaves (leaf = pod x rail), 8 hosts
