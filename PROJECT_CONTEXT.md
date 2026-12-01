@@ -409,7 +409,23 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
     - Phase 6 must record the spine placement per run (and ideally control it).
   - `RESTRICT_UNCONFIRMED`: ONOS did not report rules + meter ADDED within 4 s, although OVS had them and the effect was visible within 0.7 s. Confirmation is still open.
 
-**Next: Phase 3 (elephant reroute, S1 only) if time allows, otherwise Phase 6 (S2, S3, B7b; 3 runs each).**
+- Phase 3 elephant reroute, S1 only (2026-12-01):
+  - Code:
+    - `app/elephants.py`: 16 host-pair TCP classes on the same-rail cross-pod pairs; 32 counting rules on the spines (prio 41500) give each class's rate and spine;
+    - elephant = > 1 Mbps with ≥ 80% on one spine;
+    - collision = uplink > 80% × 3 readings with ≥ 2 elephants and the other path < 50%;
+    - first fit pins the lowest class at its source leaf (prio 41800);
+    - 15 s cooldown per uplink, never move a pinned class, unpin on flow end or path failure;
+    - `fabric_app --no-reroute`; check script `topology/phase3_check.py`.
+  - **Run `results/phase3/check_20261201_090902.json`, all 5 checks PASS (n=1 each; both runs collided naturally on the first try):**
+    - C: collision from t=0 on sp2 (6.1 + 3.7 Mbps); `REROUTE_APPLIED` at **7.9 s** (REST 11 ms), h1→h5 moved sp2→sp1;
+    - C after the move: **9.55 + 9.55 Mbps**, both uplinks at 9.80;
+    - B (no reroute): stayed collided on sp2 for 40 s (5.9 + 3.7 Mbps after 10 s; sum 9.6);
+    - exactly 1 move, no flapping.
+  - Not Hedera: no demand estimation, 2 paths, predefined host-pair classes. A pin is bypassed if Phase 5 protection is active for the same destination.
+  - ONOS poll settings survived the 2026-12-01 reboot (`portStatsPollFrequency=2`).
+
+**Next: Phase 6 (campaign, reduced):** S1, S2, S3 and B7b, 3 runs each, recording the ECMP spine placement per run (S3 caveat). Then Phase 7 (docs/report numbers).
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

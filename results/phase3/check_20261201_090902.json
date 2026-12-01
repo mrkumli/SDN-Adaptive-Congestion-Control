@@ -1,0 +1,241 @@
+{
+ "time": "2026-12-01 09:09:03",
+ "flows": [
+  [
+   "h1",
+   "h5"
+  ],
+  [
+   "h2",
+   "h6"
+  ]
+ ],
+ "duration_s": 40,
+ "devices_s": 0.0,
+ "links_s": 3.1,
+ "B": {
+  "reroute": false,
+  "log": "fabric_log_20261201_090902_B.csv",
+  "discarded_attempts": [],
+  "installed_s": 10.0,
+  "attempt": 1,
+  "cports": [
+   33987,
+   50783
+  ],
+  "initial_spines": {
+   "h1->h5": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 583,
+     "sp2": 1777707
+    }
+   },
+   "h2->h6": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 1789948
+    }
+   }
+  },
+  "final_spines": {
+   "h1->h5": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 6480360
+    }
+   },
+   "h2->h6": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 3342414
+    }
+   }
+  },
+  "flows": {
+   "h1->h5": {
+    "received_mbps": 5.503,
+    "before_mbps": 4.716,
+    "after_mbps": 5.863,
+    "interval_s": 0.5
+   },
+   "h2->h6": {
+    "received_mbps": 4.016,
+    "before_mbps": 4.716,
+    "after_mbps": 3.727,
+    "interval_s": 0.5
+   }
+  },
+  "reroutes": [],
+  "t_reroute_s": null,
+  "events": [
+   [
+    1.71,
+    "ELEPHANT",
+    null,
+    {
+     "cls": "h1->h5",
+     "mbps": 3.44,
+     "spine": "sp2"
+    }
+   ],
+   [
+    1.71,
+    "ELEPHANT",
+    null,
+    {
+     "cls": "h2->h6",
+     "mbps": 3.47,
+     "spine": "sp2"
+    }
+   ]
+  ],
+  "uplink_mbps": {
+   "before": {
+    "lf1>sp1": 0.001,
+    "lf1>sp2": 9.814
+   },
+   "after": {
+    "lf1>sp1": 0.001,
+    "lf1>sp2": 9.804
+   }
+  }
+ },
+ "C": {
+  "reroute": true,
+  "log": "fabric_log_20261201_090902_C.csv",
+  "discarded_attempts": [],
+  "installed_s": 6.5,
+  "attempt": 1,
+  "cports": [
+   53285,
+   29509
+  ],
+  "initial_spines": {
+   "h1->h5": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 1799032
+    }
+   },
+   "h2->h6": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 1797584
+    }
+   }
+  },
+  "final_spines": {
+   "h1->h5": {
+    "spine": "sp1",
+    "bytes": {
+     "sp1": 9825216,
+     "sp2": 0
+    }
+   },
+   "h2->h6": {
+    "spine": "sp2",
+    "bytes": {
+     "sp1": 0,
+     "sp2": 9818228
+    }
+   }
+  },
+  "flows": {
+   "h1->h5": {
+    "received_mbps": 8.746,
+    "before_mbps": 5.59,
+    "after_mbps": 9.554,
+    "interval_s": 0.5
+   },
+   "h2->h6": {
+    "received_mbps": 8.465,
+    "before_mbps": 3.843,
+    "after_mbps": 9.554,
+    "interval_s": 0.5
+   }
+  },
+  "reroutes": [
+   {
+    "t_rel_s": 7.9,
+    "ms": 11.1,
+    "cls": "h1->h5",
+    "frm": "sp2",
+    "to": "sp1",
+    "uplink_util": 0.981,
+    "elephants_on_uplink": [
+     "h1->h5",
+     "h2->h6"
+    ],
+    "mbps": {
+     "h1->h5": 6.1,
+     "h2->h6": 3.74
+    }
+   }
+  ],
+  "t_reroute_s": 7.9,
+  "events": [
+   [
+    1.94,
+    "ELEPHANT",
+    null,
+    {
+     "cls": "h1->h5",
+     "mbps": 3.52,
+     "spine": "sp2"
+    }
+   ],
+   [
+    1.94,
+    "ELEPHANT",
+    null,
+    {
+     "cls": "h2->h6",
+     "mbps": 3.51,
+     "spine": "sp2"
+    }
+   ],
+   [
+    7.9,
+    "REROUTE_APPLIED",
+    11.143922805786133,
+    {
+     "cls": "h1->h5",
+     "frm": "sp2",
+     "to": "sp1",
+     "uplink_util": 0.981,
+     "elephants_on_uplink": [
+      "h1->h5",
+      "h2->h6"
+     ],
+     "mbps": {
+      "h1->h5": 6.1,
+      "h2->h6": 3.74
+     }
+    }
+   ]
+  ],
+  "uplink_mbps": {
+   "before": {
+    "lf1>sp1": 0.001,
+    "lf1>sp2": 9.808
+   },
+   "after": {
+    "lf1>sp1": 9.803,
+    "lf1>sp2": 9.802
+   }
+  }
+ },
+ "pass": {
+  "B_collided_no_reroute": true,
+  "C_collided_exactly_one_reroute": true,
+  "C_flows_on_different_spines_after": true,
+  "C_each_flow_ge_8_after": true,
+  "C_no_class_moved_twice": true
+ }
+}
