@@ -2,8 +2,8 @@
 """telemetry.py - per-uplink utilization for the leaf-spine fabric from ONOS (REST only).
 
 Each sample() makes 2 calls: GET /links (which directed uplinks exist; a missing one is DOWN) and
-GET /statistics/ports (TX byte counters of every port). Ports are discovered from /links, capacities come
-from topology/fabric_config.py. Nothing about ports is hard-coded.
+GET /statistics/ports (TX byte counters of every port). Uplink ports are discovered from /links; leaf->host
+ports and all capacities come from topology/fabric_config.py (ONOS does not learn hosts with fwd off).
 
 Rate = delta(bytesSent) / delta(t). ONOS 2.7 REST gives only an integer durationSec (no durationNano), so
 delta(durationSec) is quantized to whole seconds (a 2.0 s interval can read as 1 or 3). ONOS polls ports at a
@@ -20,7 +20,8 @@ import fabric_config as C
 ONOS = 'http://127.0.0.1:8181/onos/v1'; AUTH = ('onos', 'rocks'); TIMEOUT = 2
 NAME = {C.dev(n): n for n in list(C.SPINES) + list(C.LEAVES)}
 UPLINKS = [(lf, sp) for lf in C.LEAVES for sp in C.SPINES] + [(sp, lf) for lf in C.LEAVES for sp in C.SPINES]
-CAP = {u: C.UPLINK_BW for u in UPLINKS}                  # Mbps per directed uplink
+HOSTLINKS = [(lf, h) for lf, h, _ in C.host_links()]    # leaf -> host downlinks (ports from fabric_config)
+CAP = {**{u: C.UPLINK_BW for u in UPLINKS}, **{u: C.ACCESS_BW for u in HOSTLINKS}}   # Mbps per monitored port
 
 
 def _get(path):
@@ -39,10 +40,11 @@ class Telemetry:
     def __init__(self, period=None):
         self.P = period or onos_poll_period()
         self.prev = {}        # (src, dst) -> (bytes, durationSec, wall time first seen)
-        self.port = {}        # (src, dst) -> src port, remembered while the link is down
+        self.port = {(lf, h): p for lf, h, p in C.host_links()}   # (src, dst) -> src port; uplinks remembered while down
 
     def sample(self):
-        """{'lf1>sp1': {'up', 'mbps', 'util', 'dsec', 'k'}} for all 16 directed uplinks. mbps None = no new sample."""
+        """{'lf1>sp1': {'up', 'mbps', 'util', 'dsec', 'k'}} for the 16 directed uplinks and the 8 leaf->host ports
+        ('lf3>h5'). mbps None = no new sample. Host ports are always 'up' (not in ONOS /links)."""
         now = time.time()
         live = {}
         for l in _get('/links').get('links', []):
@@ -53,8 +55,8 @@ class Telemetry:
         self.live = live                                       # {(src, dst): src_port} of this sample, for the controller
         stats = {(st['device'], p['port']): p for st in _get('/statistics/ports')['statistics'] for p in st['ports']}
         out = {}
-        for u in UPLINKS:
-            row = {'up': u in live, 'mbps': None, 'util': None, 'dsec': None, 'k': None}
+        for u in UPLINKS + HOSTLINKS:
+            row = {'up': u in live or u in HOSTLINKS, 'mbps': None, 'util': None, 'dsec': None, 'k': None}
             p = stats.get((C.dev(u[0]), self.port.get(u)))
             if p is not None:
                 b, ds = p['bytesSent'], p['durationSec']
@@ -71,7 +73,7 @@ class Telemetry:
 
 if __name__ == '__main__':
     t = Telemetry()
-    names = [f'{a}>{b}' for a, b in UPLINKS]
+    names = [f'{a}>{b}' for a, b in UPLINKS + HOSTLINKS]
     print(f'ONOS port poll period {t.P} s; Mbps per directed uplink (DOWN = missing from ONOS /links)')
     print('time     ' + ' '.join(f'{n:>8}' for n in names))
     while True:

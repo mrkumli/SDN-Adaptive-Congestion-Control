@@ -51,6 +51,10 @@ ELEPHANT_THRESHOLD_MBPS = 0.1 * ACCESS_BW
 PROTECTED_DSCP = 46                     # EF: ping -Q 0xb8 / iperf3 --tos 0xb8
 PROTECTED_UDP_PORT = 5301
 
+# Phase 5 meter protection: when a monitored port is congested, non-EF traffic toward it is limited at its
+# source leaf to RESTRICT_FRACTION x that port's capacity (Part 1 equivalent: 2 x 3 Mbps = 0.6 x 10 Mbps).
+RESTRICT_FRACTION = 0.6
+
 # OpenFlow group ids owned by our app start here (the Phase 0b spike left group 4097 = 0x1001
 # PENDING_DELETE in ONOS on of:0000000000000201; stay clear of it).
 GROUP_ID_BASE = 0x2000
@@ -65,3 +69,14 @@ def dev(name):
 def switch_links():
     """Expected inter-switch links as (leaf, leaf_port, spine, spine_port); 8 physical = 16 directed."""
     return [(lf, LEAF_UPLINK_PORT[sp], sp, SPINE_DOWN_PORT[lf]) for lf in LEAVES for sp in SPINES]
+
+
+def host_links():
+    """Leaf -> host (downlink) ports as (leaf, host, leaf_port). Taken from this file: with fwd off and static
+    ARP, ONOS does not learn hosts, so these ports cannot be discovered."""
+    return [(lf, h, port) for h, (_, _, lf, port, _) in HOSTS.items()]
+
+
+def same_rail_leaves(leaf):
+    """Other leaves on the same rail (the only cross-leaf traffic in our matrix; cross-rail is excluded, §4.1)."""
+    return [l for l, (_, _, r) in LEAVES.items() if r == LEAVES[leaf][2] and l != leaf]

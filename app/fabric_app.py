@@ -5,24 +5,26 @@ Startup: clean install of our forwarding (fabric_ctl.install, retried until ONOS
 Loop (every 0.25 s): telemetry sample (per-uplink rates + the live link set from ONOS /links).
   - link set changed -> LINK_DOWN / LINK_UP events -> fabric_ctl.reconcile() -> REPAIR_APPLIED or NO_PATH.
     A failed repair is logged REPAIR_FAILED and retried next cycle (the change is not marked as handled).
-  - each new ONOS sample -> SAMPLE row with every uplink's Mbps (for analysis; Phases 5/3 hook in here).
-Ctrl-C: remove our flows and groups.
+  - each new ONOS sample -> SAMPLE row with every monitored port's Mbps; then protect.step() (Phase 5 meter
+    protection per leaf->host port: RESTRICT_APPLIED / RESTRICT_CONFIRMED / GUARD / RESTORE_APPLIED / *_FAILED).
+Ctrl-C: remove protect rules + meters, then our flows and groups.
+Run: python3 app/fabric_app.py [--no-protect]
 
 Log: results/fabric_log.csv, APPENDED (never truncated): t_epoch, event, ms, detail(json).
-Run: python3 app/fabric_app.py
 """
 import csv, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import fabric_ctl, telemetry
+import fabric_ctl, telemetry, protect
 
 LOG = os.path.normpath(os.path.join(HERE, '..', 'results', 'fabric_log.csv'))
 PERIOD = 0.25
 
 
 class FabricApp:
-    def __init__(self, log=LOG):
+    def __init__(self, log=LOG, protection=True):
         self.log_path, self.stop, self.events = log, False, []
+        self.prot = protect.Protect(self.log) if protection else None
         os.makedirs(os.path.dirname(log), exist_ok=True)
         new = not os.path.exists(log) or os.path.getsize(log) == 0
         self.f = open(log, 'a', newline=''); self.w = csv.writer(self.f)
@@ -37,7 +39,8 @@ class FabricApp:
     def start(self):
         while not self.stop:
             try:
-                r = fabric_ctl.install(); self.log('INSTALLED', r['total_s'] * 1000, **r); return
+                protect.cleanup()          # protect rules reference our groups: remove them before re-installing
+                r = fabric_ctl.install(); self.log('INSTALLED', r['total_s'] * 1000, protection=self.prot is not None, **r); return
             except Exception as e:
                 print(f'waiting for ONOS to accept the fabric install: {e}', flush=True); time.sleep(2)
 
@@ -66,18 +69,22 @@ class FabricApp:
             elif handled is None:
                 handled = cur
             new = {u: v['mbps'] for u, v in s.items() if v['mbps'] is not None}
-            if new: self.log('SAMPLE', **new)
+            if new:
+                self.log('SAMPLE', **new)
+                if self.prot:
+                    try: self.prot.step(s, t_seen)
+                    except Exception as e: self.log('PROTECT_ERROR', error=repr(e))   # never kill the loop
             time.sleep(PERIOD)
 
     def shutdown(self):
         self.stop = True
-        try: fabric_ctl.remove(); self.log('REMOVED')
+        try: protect.cleanup(); fabric_ctl.remove(); self.log('REMOVED')
         except Exception as e: self.log('REMOVE_FAILED', error=repr(e)); print('run: python3 app/fabric_ctl.py remove')
         self.f.close()
 
 
 if __name__ == '__main__':
-    app = FabricApp()
+    app = FabricApp(protection='--no-protect' not in sys.argv)
     print(f'logging to {app.log_path} (append)')
     try: app.run()
     except KeyboardInterrupt: pass

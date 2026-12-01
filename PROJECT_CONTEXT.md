@@ -391,7 +391,25 @@ It is **rail-optimized, not Rail-only**: the spines are kept.
   - Run `20261130_232429` is superseded for flow and ping outages: a never-read ping pipe blocked ping. Its controller timings and B6 are consistent with the valid run.
   - Both measurement bugs are fixed in the check script (servers `-i 0.2`, receiver text parsed, ping output to files, raw output kept), so Phase 6 S2 runs get 0.2 s resolution.
 
-**Next: Phase 5 (meters on the fabric).** Generalize Part 1's meter restriction to the source leaf, with class-based matching (DSCP EF protected). The instructions become METER + GROUP, validated in spike T2.
+- Phase 5 meter protection on the fabric (2026-11-30):
+  - Code:
+    - `app/protect.py`: Part 1's state machine per leaf→host port; restriction = 6 Mbps DROP meter + an EF-exempt rule (prio 43000) + a metered non-EF rule (prio 42000, METER + GROUP) on the same-rail source leaf;
+    - telemetry now monitors 24 ports (16 uplinks + 8 host ports);
+    - `fabric_app --no-protect` switch;
+    - check script `topology/phase5_check.py`.
+  - **Why host ports:** the 1:1 fabric cannot overload uplinks except by ECMP collision (Phase 3's job), so incast on a host port is the case meters must fix. B4 is recast as incast.
+  - **Run `results/phase5/check_20261130_234152.json`, all 7 checks PASS (n=1 each):**
+    - C: detect 5.87 s after bulk start; restrict REST 25 ms (no fixed sleep); recover 10.45 s after bulk stop; 1 restrict / 1 restore; rules + meter present on lf1;
+    - steady window C: ping 12.7 ms (idle 12.2), 0% loss, UDP loss 0%, jitter 0.32 ms, lf3→h5 at 70.3%, elephants 3.09 + 2.80 Mbps;
+    - steady window B: ping 21.2 ms, UDP loss 0.39%, jitter 1.07 ms, lf3→h5 at 98.2%.
+  - **Caveat: ECMP placement confounds B vs C.**
+    - In B, both elephants and the protected flow hashed onto sp2; in C they split across sp1/sp2.
+    - With that split, C's protected ping rose to **130–219 ms** in the 6 s before the restriction (B: ≤ 19 ms), then dropped to 12 ms about 0.7 s after RESTRICT_APPLIED.
+    - The cause of the placement-dependent queueing is not established.
+    - Phase 6 must record the spine placement per run (and ideally control it).
+  - `RESTRICT_UNCONFIRMED`: ONOS did not report rules + meter ADDED within 4 s, although OVS had them and the effect was visible within 0.7 s. Confirmation is still open.
+
+**Next: Phase 3 (elephant reroute, S1 only) if time allows, otherwise Phase 6 (S2, S3, B7b; 3 runs each).**
 
 **User rules:**
 - Never run git or GitHub write operations; give the user the commands instead.

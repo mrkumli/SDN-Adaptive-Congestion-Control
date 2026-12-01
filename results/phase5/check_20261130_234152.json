@@ -1,0 +1,431 @@
+{
+ "time": "2026-11-30 23:41:52",
+ "windows": {
+  "pre": [
+   0,
+   10
+  ],
+  "early": [
+   10,
+   22
+  ],
+  "steady": [
+   22,
+   40
+  ],
+  "post": [
+   40,
+   60
+  ]
+ },
+ "port": "lf3>h5",
+ "restrict_mbps": 6.0,
+ "devices_s": 0.0,
+ "links_s": 3.1,
+ "B": {
+  "protection": false,
+  "log": "fabric_log_20261130_234152_B.csv",
+  "installed_s": 9.5,
+  "ovs_lf1_at_30s": {
+   "protect_flows": [],
+   "meters": []
+  },
+  "ping": {
+   "pre": {
+    "sent": 50,
+    "recv": 50,
+    "loss_pct": 0.0,
+    "avg_ms": 12.23,
+    "p95_ms": 12.4,
+    "max_ms": 15.0
+   },
+   "early": {
+    "sent": 60,
+    "recv": 60,
+    "loss_pct": 0.0,
+    "avg_ms": 15.41,
+    "p95_ms": 18.7,
+    "max_ms": 18.8
+   },
+   "steady": {
+    "sent": 90,
+    "recv": 90,
+    "loss_pct": 0.0,
+    "avg_ms": 21.23,
+    "p95_ms": 24.7,
+    "max_ms": 25.7
+   },
+   "post": {
+    "sent": 100,
+    "recv": 100,
+    "loss_pct": 0.0,
+    "avg_ms": 12.33,
+    "p95_ms": 12.4,
+    "max_ms": 24.9
+   }
+  },
+  "udp": {
+   "pre": {
+    "mbps": 1.0,
+    "jitter_ms": 0.012,
+    "loss_pct": 0.2
+   },
+   "early": {
+    "mbps": 0.978,
+    "jitter_ms": 1.011,
+    "loss_pct": 0.59
+   },
+   "steady": {
+    "mbps": 0.997,
+    "jitter_ms": 1.069,
+    "loss_pct": 0.39
+   },
+   "post": {
+    "mbps": 1.009,
+    "jitter_ms": 0.018,
+    "loss_pct": 0.0
+   }
+  },
+  "elephants": {
+   "5201": {
+    "received_mbps": 4.308,
+    "windows": {
+     "pre": null,
+     "early": 3.669,
+     "steady": 4.776,
+     "post": 0.0
+    }
+   },
+   "5202": {
+    "received_mbps": 4.226,
+    "windows": {
+     "pre": null,
+     "early": 4.806,
+     "steady": 3.845,
+     "post": null
+    }
+   }
+  },
+  "util_lf3_h5_pct": {
+   "pre": 10.1,
+   "early": 96.6,
+   "steady": 98.2,
+   "post": 12.6
+  },
+  "events": [],
+  "guard_rows": [],
+  "timing": {
+   "detect_s": null,
+   "restrict_action_ms": null,
+   "restrict_confirmed_ms": null,
+   "recover_s": null,
+   "n_restrict": 0,
+   "n_restore": 0
+  }
+ },
+ "C": {
+  "protection": true,
+  "log": "fabric_log_20261130_234152_C.csv",
+  "installed_s": 6.0,
+  "ovs_lf1_at_30s": {
+   "protect_flows": [
+    "cookie=0xb40000dcf78a31, duration=14.067s, table=0, n_packets=1302, n_bytes=1841148, send_flow_rem priority=43000,ip,nw_dst=10.0.0.5,nw_tos=184 actions=group:8194",
+    "cookie=0xb400004dcfa9c6, duration=14.067s, table=0, n_packets=5287, n_bytes=12002446, send_flow_rem priority=42000,ip,nw_dst=10.0.0.5 actions=meter:2,group:8194"
+   ],
+   "meters": [
+    "meter=2 kbps burst bands=",
+    "type=drop rate=6000 burst_size=600"
+   ]
+  },
+  "ping": {
+   "pre": {
+    "sent": 50,
+    "recv": 50,
+    "loss_pct": 0.0,
+    "avg_ms": 12.21,
+    "p95_ms": 12.4,
+    "max_ms": 15.1
+   },
+   "early": {
+    "sent": 60,
+    "recv": 59,
+    "loss_pct": 1.67,
+    "avg_ms": 85.77,
+    "p95_ms": 209.0,
+    "max_ms": 219.0
+   },
+   "steady": {
+    "sent": 90,
+    "recv": 90,
+    "loss_pct": 0.0,
+    "avg_ms": 12.7,
+    "p95_ms": 14.3,
+    "max_ms": 17.6
+   },
+   "post": {
+    "sent": 100,
+    "recv": 100,
+    "loss_pct": 0.0,
+    "avg_ms": 12.15,
+    "p95_ms": 12.4,
+    "max_ms": 12.4
+   }
+  },
+  "udp": {
+   "pre": {
+    "mbps": 1.0,
+    "jitter_ms": 0.011,
+    "loss_pct": 0.03
+   },
+   "early": {
+    "mbps": 0.999,
+    "jitter_ms": 0.936,
+    "loss_pct": 0.19
+   },
+   "steady": {
+    "mbps": 1.0,
+    "jitter_ms": 0.322,
+    "loss_pct": 0.0
+   },
+   "post": {
+    "mbps": 1.001,
+    "jitter_ms": 0.013,
+    "loss_pct": 0.0
+   }
+  },
+  "elephants": {
+   "5201": {
+    "received_mbps": 3.319,
+    "windows": {
+     "pre": null,
+     "early": 3.67,
+     "steady": 3.09,
+     "post": null
+    }
+   },
+   "5202": {
+    "received_mbps": 3.074,
+    "windows": {
+     "pre": null,
+     "early": 3.494,
+     "steady": 2.799,
+     "post": null
+    }
+   }
+  },
+  "util_lf3_h5_pct": {
+   "pre": 10.1,
+   "early": 86.1,
+   "steady": 70.3,
+   "post": 11.1
+  },
+  "events": [
+   [
+    15.874,
+    "RESTRICT_APPLIED",
+    24.801969528198242,
+    {
+     "port": "lf3>h5",
+     "util": 0.984,
+     "limit_mbps": 6.0,
+     "meters": {}
+    }
+   ],
+   [
+    20.08,
+    "RESTRICT_UNCONFIRMED",
+    null,
+    {
+     "port": "lf3>h5"
+    }
+   ],
+   [
+    50.453,
+    "RESTORE_APPLIED",
+    520.8449363708496,
+    {
+     "port": "lf3>h5"
+    }
+   ]
+  ],
+  "guard_rows": [
+   [
+    20.34,
+    {
+     "port": "lf3>h5",
+     "util": 0.757,
+     "offered": null,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    21.88,
+    {
+     "port": "lf3>h5",
+     "util": 0.705,
+     "offered": 6.549,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    23.93,
+    {
+     "port": "lf3>h5",
+     "util": 0.702,
+     "offered": 6.546,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    25.99,
+    {
+     "port": "lf3>h5",
+     "util": 0.703,
+     "offered": 6.569,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    28.05,
+    {
+     "port": "lf3>h5",
+     "util": 0.703,
+     "offered": 6.571,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    29.85,
+    {
+     "port": "lf3>h5",
+     "util": 0.705,
+     "offered": 6.608,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    31.91,
+    {
+     "port": "lf3>h5",
+     "util": 0.703,
+     "offered": 6.604,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    33.97,
+    {
+     "port": "lf3>h5",
+     "util": 0.703,
+     "offered": 6.573,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    36.03,
+    {
+     "port": "lf3>h5",
+     "util": 0.703,
+     "offered": 6.545,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    37.83,
+    {
+     "port": "lf3>h5",
+     "util": 0.705,
+     "offered": 6.564,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    39.9,
+    {
+     "port": "lf3>h5",
+     "util": 0.7,
+     "offered": 6.531,
+     "pinned": true,
+     "lo": 0
+    }
+   ],
+   [
+    41.96,
+    {
+     "port": "lf3>h5",
+     "util": 0.184,
+     "offered": 2.008,
+     "pinned": false,
+     "lo": 1
+    }
+   ],
+   [
+    44.01,
+    {
+     "port": "lf3>h5",
+     "util": 0.103,
+     "offered": 0.0,
+     "pinned": false,
+     "lo": 2
+    }
+   ],
+   [
+    46.07,
+    {
+     "port": "lf3>h5",
+     "util": 0.104,
+     "offered": 0.0,
+     "pinned": false,
+     "lo": 3
+    }
+   ],
+   [
+    47.87,
+    {
+     "port": "lf3>h5",
+     "util": 0.103,
+     "offered": 0.0,
+     "pinned": false,
+     "lo": 4
+    }
+   ],
+   [
+    49.93,
+    {
+     "port": "lf3>h5",
+     "util": 0.103,
+     "offered": 0.0,
+     "pinned": false,
+     "lo": 5
+    }
+   ]
+  ],
+  "timing": {
+   "detect_s": 5.87,
+   "restrict_action_ms": 24.801969528198242,
+   "restrict_confirmed_ms": null,
+   "recover_s": 10.45,
+   "n_restrict": 1,
+   "n_restore": 1
+  }
+ },
+ "pass": {
+  "B_no_restrictions": true,
+  "C_one_restrict_one_restore": true,
+  "C_rules_and_meter_on_lf1": true,
+  "C_steady_ping_le_2x_pre": true,
+  "C_steady_ping_loss_le_1pct": true,
+  "C_steady_udp_loss_le_1pct": true,
+  "B_worse_than_C_steady_ping": true
+ }
+}

@@ -239,6 +239,8 @@ Phase 1 still tests `fwd` on the fabric first (pingall), as the PDF asks. That g
 
 ### 5.5 Keeping and extending meter protection
 
+**As implemented (Phase 5, 2026-11-30):** the protected port is the destination host's port, not an uplink. With 10 Mbps access links and uplinks the fabric is 1:1, so an uplink only overloads through an ECMP collision, which rerouting fixes. Incast toward one host is the congestion a meter must handle. The restriction runs on the same-rail source leaf: EF traffic is sent unmetered, and all other traffic toward that host goes through METER + GROUP. See PROJECT_CONTEXT §17 for the results.
+
 - **Protected class:** a small latency-sensitive "heartbeat / parameter-sync" stream: ping plus 1 Mbps UDP. **Not "checkpoint"**, which is bulk.
   - Identify it by **DSCP EF** (sender sets `--tos` / `ping -Q`) or by UDP port, instead of hard-coded IPs. This also fixes the "h2 sends bulk" gap.
 - **Placement:** at the **source leaf ingress**, per elephant class. This is the same as today's s1 meters, generalized: instructions = METER + (GROUP | pinned OUTPUT).
@@ -386,7 +388,7 @@ Difficulty ratings are relative. No hour estimates.
 | 2 | Proactive ECMP + telemetry — **DONE 2026-11-30, PASS** (`results/phase2/`; collisions 4/5, telemetry 0.0% vs OVS) | 1 | `app/fabric_ctl.py`, `app/telemetry.py` | `fwd` off, static ARP, pingall OK; per-uplink rates within ±10% of iperf3; S1b collision trials | Medium | P1, P2, P5, D2 |
 | 3 | Elephant reroute | 2 | `app/elephants.py`, controller loop | S1 passes 5/5; path inference matches spine counters | High | R3, P4 |
 | 4 | Link-failure recovery — **DONE 2026-11-30** (`results/phase4/`; repair 0.30 s, outage 1–2 s on the failed spine, B6 recovery 0.06 s) | 2 | `fabric_ctl.py` | S2 and B6 pass; measured outage times | Medium | P1 §4, D2 |
-| 5 | Meter protection on the fabric | 2 (3 recommended) | `onos_ctl.py` generalized, controller | S3 and B4 pass; class-based (DSCP) matching | Medium | R4 |
+| 5 | Meter protection on the fabric — **DONE 2026-11-30, PASS** (`results/phase5/`; protection per host port, EF-exempt; placement caveat) | 2 (3 recommended) | `onos_ctl.py` generalized, controller | S3 and B4 pass; class-based (DSCP) matching | Medium | R4 |
 | 6 | Full Part 3 campaign | 3–5 | `experiment_fabric.py`, `analyze_fabric.py` | All 8 scenarios, the stated repetitions, figures, pass/fail table | High (time) | — |
 | 7 | Docs, report, dashboard | 6 | README, `docs/`, dashboard | Updated documentation and minimal dashboard replay | Medium | all |
 
