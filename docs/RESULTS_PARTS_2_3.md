@@ -217,7 +217,7 @@ These runs checked the audit's code fixes live and ran the boundary scenarios fo
 | B4: 3 elephants, 2 uplinks | Pass: 0 moves, `NO_HEADROOM` while the other uplink was above 50%. The busy uplink carried two flows of the same host, h1, whose NIC was the real limit: the controller cannot tell the two cases apart |
 | B5: short bursts | Pass: 2 s and 4 s bursts did not trigger protection; 6 s and 8 s did (detection boundary about 6 s at 2 s polling) |
 | B8: 16 small flows | 0 reroutes (pass); uplink imbalance 0.375 (fails the planned 0.2). Host pairs carrying four 0.4 Mbps streams were announced as elephants |
-| B7a: REST blocked 43 s (v1 script) | Forwarding unaffected, no re-install; a link that failed during the block was repaired only 10.2 s after the unblock (38.3 s after the failure). The traffic impact was not observed (no ping crossed sp1); the script was fixed (v2), not re-run |
+| B7a: REST blocked 49 s (v2 script, `boundary/audit2`) | All checks pass: no decisions while blocked, forwarding unaffected while the links were intact, no re-install. A link that failed during the block was repaired 10.2 s after the unblock, **44.4 s after the failure**; the 2 flows on that spine delivered nothing until then, while the 2 flows on sp2 were undisturbed. (The v1 run, `audit1b`, did not observe the traffic impact.) |
 
 ## 7. Measurement lessons (they changed numbers, so the report should mention them)
 
@@ -229,7 +229,7 @@ These runs checked the audit's code fixes live and ran the boundary scenarios fo
 
 ## 8. Translation limits (what this does not show)
 
-- Boundary scenarios B4, B5, B8 and B7a were run **once** (§6b). B7a's traffic impact during an unrepaired link failure has not been observed yet.
+- Boundary scenarios B4, B5, B8 and B7a were run **once** (§6b).
 
 - No RoCE, PFC, ECN, NVLink or 400G. Elephants are iperf3 TCP flows at 10 Mbps, and ECMP is OVS's software hash over 2 paths, not a switch ASIC over hundreds [P1–P5].
 - The design is **rail-optimized**, inspired by [P1–P3]. It is not Rail-only, dual-ToR or dual-plane.

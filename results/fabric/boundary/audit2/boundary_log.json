@@ -1,0 +1,22 @@
+{
+ "set": "audit2",
+ "started": "2026-12-01 14:50:53",
+ "only": [
+  "B7a"
+ ],
+ "results": {
+  "B7a": {
+   "pass": {
+    "controller_alive": true,
+    "no_decisions_while_blocked": true,
+    "forwarding_while_blocked": true,
+    "repair_after_unblock": true,
+    "sp2_flows_undisturbed_by_link_down": true
+   },
+   "error": null
+  }
+ },
+ "devices_s": 0.0,
+ "links_s": 3.1,
+ "finished": "2026-12-01 14:54:13"
+}
