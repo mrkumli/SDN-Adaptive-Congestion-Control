@@ -142,7 +142,7 @@ sudo ovs-ofctl -O OpenFlow13 dump-meters s1
   curl -s -u onos:rocks -X DELETE http://127.0.0.1:8181/onos/v1/applications/org.onosproject.fwd/active > /dev/null
   ```
 
-**Fallback:** `results/fig2_rtt_timeline.png`.
+**Fallback:** `results/final/fig2_rtt_timeline.png`.
 
 ---
 
