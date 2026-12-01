@@ -39,3 +39,26 @@ Thumbs.db
 /dashboard/frontend/*.local
 /dashboard/**/__pycache__/
 
+
+# Claude Code and other AI-assistant files (local only, not part of the project)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+**/CLAUDE.local.md
+.claudeignore
+.mcp.json
+AGENTS.md
+GEMINI.md
+.gemini/
+.codex/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.aider*
+.continue/
+.github/copilot-instructions.md
+# AI session handoff document
+PROJECT_CONTEXT.md
