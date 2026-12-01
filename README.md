@@ -9,6 +9,8 @@ A working, controller-driven congestion-management system built with **Mininet, 
 
 > **Scope and boundaries:** every test scenario of both parts, including the ones that failed (and how they were fixed), the limits found and the cases not tested, is listed in [`docs/TEST_SCENARIOS.md`](docs/TEST_SCENARIOS.md).
 
+> **Live demo:** step-by-step runbook for both parts (commands, expected controller output, fallbacks) in [`docs/DEMO.md`](docs/DEMO.md).
+
 > **Dashboard modes:** The React dashboard currently offers *illustrative interactive simulations* and *replays of saved experimental measurements*. It **does not** connect live to ONOS or control the network. The working SDN control loop is implemented in `app/`.
 
 ## Project at a glance
@@ -181,6 +183,7 @@ SDN-Adaptive-Congestion-Control/
 ├── docs/
 │   ├── RESULTS_PARTS_2_3.md # Parts 2-3 results write-up
 │   ├── TEST_SCENARIOS.md    # All test scenarios: pass, fail -> fixed, limits, not tested
+│   ├── DEMO.md              # Live-demonstration runbook
 │   ├── PARTS_2_3_ANALYSIS.md  # Parts 2-3 design analysis
 │   └── REFERENCES.md        # Verified references and evidence entries
 ├── results/                # Recorded experimental outputs and summaries
